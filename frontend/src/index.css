@@ -31,6 +31,59 @@ body {
   border-radius: 9999px;
 }
 
+.subscriber-row[aria-pressed="false"]:hover {
+  background-color: #f8fafc;
+}
+
+.subscriber-row[aria-pressed="true"] {
+  background-color: #f1f6ff;
+  --selected-edge: #2563eb;
+  --selected-horizontal-edges: inset 0 1px var(--selected-edge),
+    inset 0 -1px var(--selected-edge);
+}
+
+.subscriber-row[aria-pressed="true"] > td {
+  box-shadow: var(--selected-horizontal-edges);
+}
+
+.subscriber-row[aria-pressed="true"] > td:first-child {
+  box-shadow: var(--selected-horizontal-edges), inset 4px 0 #1d4ed8;
+}
+
+.subscriber-row[aria-pressed="true"] > td:last-child {
+  box-shadow: var(--selected-horizontal-edges), inset -1px 0 var(--selected-edge);
+}
+
+.subscriber-row[aria-pressed="true"] > td:first-child > div:first-child {
+  color: #1e40af;
+}
+
+.subscriber-row.is-approved[aria-pressed] {
+  background-color: #dcfce7;
+}
+
+.subscriber-row.is-rejected[aria-pressed] {
+  background-color: #fee2e2;
+}
+
+.filter-dropdown {
+  width: fit-content;
+  white-space: nowrap;
+}
+
+.filter-dropdown > button {
+  width: max-content;
+}
+
+.filter-dropdown .dropdown-arrow {
+  flex-shrink: 0;
+}
+
+.filter-dropdown-menu {
+  width: max-content;
+  min-width: 100%;
+}
+
 .dashboard-tab {
   align-self: stretch;
   border-bottom: 2px solid transparent;
@@ -91,8 +144,10 @@ html[data-theme="dark"] {
   --dark-action-hover: #e5e5e5;
   --dark-positive: #86efac;
   --dark-positive-surface: #193324;
+  --dark-positive-row: #07451f;
   --dark-negative: #fdb4be;
   --dark-negative-surface: #500813;
+  --dark-negative-row: #5d0818;
   --dark-pending: #fde68a;
   --dark-pending-surface: #3c301e;
   background-color: var(--dark-page);
@@ -129,6 +184,18 @@ html[data-theme="dark"] :is(.bg-amber-50, .bg-amber-100, [class~="bg-[#fffbeb]"]
   background-color: var(--dark-pending-surface);
 }
 
+html[data-theme="dark"] [class~="bg-[#047857]"] {
+  background-color: var(--dark-positive);
+}
+
+html[data-theme="dark"] :is([class~="bg-[#b91c1c]"], [class~="bg-[#dc2626]"]) {
+  background-color: var(--dark-negative);
+}
+
+html[data-theme="dark"] [class~="bg-[#d97706]"] {
+  background-color: var(--dark-pending);
+}
+
 html[data-theme="dark"] :is(.text-slate-900, .text-slate-800, .text-slate-700) {
   color: var(--dark-text);
 }
@@ -142,15 +209,15 @@ html[data-theme="dark"]
   color: var(--dark-text);
 }
 
-html[data-theme="dark"] :is(.text-emerald-700, .text-emerald-800, .text-emerald-900) {
+html[data-theme="dark"] :is(.text-emerald-700, .text-emerald-800, .text-emerald-900, [class~="text-[#047857]"]) {
   color: var(--dark-positive);
 }
 
-html[data-theme="dark"] :is(.text-rose-600, .text-rose-700, .text-rose-800, .text-rose-900) {
+html[data-theme="dark"] :is(.text-rose-600, .text-rose-700, .text-rose-800, .text-rose-900, [class~="text-[#b91c1c]"], [class~="text-[#dc2626]"]) {
   color: var(--dark-negative);
 }
 
-html[data-theme="dark"] :is(.text-amber-700, .text-amber-800, .text-amber-900) {
+html[data-theme="dark"] :is(.text-amber-700, .text-amber-800, .text-amber-900, [class~="text-[#d97706]"]) {
   color: var(--dark-pending);
 }
 
@@ -184,6 +251,47 @@ html[data-theme="dark"] [class~="hover:bg-slate-50"]:hover {
 
 html[data-theme="dark"] :is([class~="hover:text-slate-600"], [class~="hover:text-slate-700"]):hover {
   color: var(--dark-text);
+}
+
+html[data-theme="dark"] .placeholder-slate-400::placeholder {
+  color: var(--dark-muted);
+}
+
+html[data-theme="dark"] #searchInput,
+html[data-theme="dark"] .filter-dropdown > button {
+  background-color: var(--dark-control);
+  border-color: var(--dark-edge);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .filter-dropdown > button:hover,
+html[data-theme="dark"] .filter-dropdown-menu > button.bg-blue-50\/50 {
+  background-color: var(--dark-selected);
+}
+
+html[data-theme="dark"] .subscriber-row[aria-pressed="false"]:hover {
+  background-color: var(--dark-control);
+}
+
+html[data-theme="dark"] .subscriber-row[aria-pressed="true"] {
+  --selected-edge: var(--dark-edge);
+  background-color: var(--dark-selected);
+}
+
+html[data-theme="dark"] .subscriber-row[aria-pressed="true"] > td:first-child {
+  box-shadow: var(--selected-horizontal-edges), inset 4px 0 var(--selected-edge);
+}
+
+html[data-theme="dark"] .subscriber-row[aria-pressed="true"] > td:first-child > div:first-child {
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .subscriber-row.is-approved[aria-pressed] {
+  background-color: var(--dark-positive-row);
+}
+
+html[data-theme="dark"] .subscriber-row.is-rejected[aria-pressed] {
+  background-color: var(--dark-negative-row);
 }
 
 html[data-theme="dark"] #themeToggle [data-theme-icon="sun"] {

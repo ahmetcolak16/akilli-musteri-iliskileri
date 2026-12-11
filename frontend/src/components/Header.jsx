@@ -18,24 +18,36 @@ export const DEMO_ROLES = [
 ];
 
 const NAV_TABS = [
-  { id: "subscribersTab", label: "Aboneler", active: false },
-  { id: "interventionsTab", label: "Müdahale Sonuçları", active: false },
-  { id: "outcomePreviewTab", label: "Sonuç Önizleme", active: false },
+  {
+    id: "subscribersTab",
+    key: "subscribers",
+    label: "Aboneler",
+    controls: "subscribersView",
+    interactive: true,
+  },
+  { id: "interventionsTab", key: "interventions", label: "Müdahale Sonuçları" },
+  { id: "outcomePreviewTab", key: "outcomePreview", label: "Sonuç Önizleme" },
   {
     id: "dataUploadTab",
+    key: "dataUpload",
     label: "Veri Yükle",
-    active: true,
     controls: "dataUploadView",
+    interactive: true,
   },
   {
     id: "systemManagementTab",
+    key: "systemManagement",
     label: "Sistem Yönetimi",
-    active: false,
     adminOnly: true,
   },
 ];
 
-export default function Header({ currentRole, onRoleChange }) {
+export default function Header({
+  activeTab,
+  onTabChange,
+  currentRole,
+  onRoleChange,
+}) {
   const [isDark, setIsDark] = useState(
     () => document.documentElement.dataset.theme === "dark"
   );
@@ -122,20 +134,49 @@ export default function Header({ currentRole, onRoleChange }) {
             role="tablist"
             aria-label="Ana ekranlar"
           >
-            {visibleTabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                className={`dashboard-tab${tab.id === "interventionsTab" ? " relative" : ""}`}
-                id={tab.id}
-                role="tab"
-                aria-selected={tab.active ? "true" : "false"}
-                aria-controls={tab.controls}
-                tabIndex={tab.active ? 0 : -1}
-              >
-                {tab.label}
-              </button>
-            ))}
+            {visibleTabs.map((tab) => {
+              const isSelected = tab.key === activeTab;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={`dashboard-tab${tab.id === "interventionsTab" ? " relative" : ""}`}
+                  id={tab.id}
+                  role="tab"
+                  aria-selected={isSelected ? "true" : "false"}
+                  aria-controls={tab.controls}
+                  tabIndex={isSelected ? 0 : -1}
+                  onClick={() => {
+                    if (tab.interactive) onTabChange(tab.key);
+                  }}
+                  onKeyDown={(event) => {
+                    const interactiveTabs = visibleTabs.filter(
+                      (item) => item.interactive
+                    );
+                    const index = interactiveTabs.findIndex(
+                      (item) => item.key === tab.key
+                    );
+                    if (index === -1) return;
+                    const nextMap = {
+                      ArrowLeft:
+                        (index + interactiveTabs.length - 1) %
+                        interactiveTabs.length,
+                      ArrowRight: (index + 1) % interactiveTabs.length,
+                      Home: 0,
+                      End: interactiveTabs.length - 1,
+                    };
+                    const nextIndex = nextMap[event.key];
+                    if (nextIndex === undefined) return;
+                    event.preventDefault();
+                    const nextTab = interactiveTabs[nextIndex];
+                    onTabChange(nextTab.key);
+                    document.getElementById(nextTab.id)?.focus();
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
         </nav>
       </div>
