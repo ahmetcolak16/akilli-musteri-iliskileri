@@ -33,59 +33,6 @@ const RISK_STYLES = {
   },
 };
 
-function readStoredDecisions(subscribers) {
-  const decisions = {};
-  const validIds = new Set(subscribers.map((s) => s.id));
-  try {
-    const approvedRaw = JSON.parse(
-      localStorage.getItem("churn-prototype-approved-subscribers")
-    );
-    if (Array.isArray(approvedRaw)) {
-      approvedRaw
-        .map(String)
-        .filter((id) => validIds.has(id))
-        .forEach((id) => {
-          decisions[id] = "approved";
-        });
-    }
-    const rejectedRaw = JSON.parse(
-      localStorage.getItem("churn-prototype-rejected-subscribers")
-    );
-    if (Array.isArray(rejectedRaw)) {
-      rejectedRaw
-        .map(String)
-        .filter((id) => validIds.has(id))
-        .forEach((id) => {
-          decisions[id] = "rejected";
-        });
-    }
-  } catch {
-    // Local storage may be unavailable.
-  }
-  return decisions;
-}
-
-function persistDecisions(decisions) {
-  try {
-    const approvedIds = Object.entries(decisions)
-      .filter(([, state]) => state === "approved")
-      .map(([id]) => id);
-    const rejectedIds = Object.entries(decisions)
-      .filter(([, state]) => state === "rejected")
-      .map(([id]) => id);
-    localStorage.setItem(
-      "churn-prototype-approved-subscribers",
-      JSON.stringify(approvedIds)
-    );
-    localStorage.setItem(
-      "churn-prototype-rejected-subscribers",
-      JSON.stringify(rejectedIds)
-    );
-  } catch {
-    // Keep decisions in memory if local storage is unavailable.
-  }
-}
-
 function isDemoModeEnabled() {
   try {
     return new URLSearchParams(window.location.search).get("demo") === "1";
@@ -118,6 +65,8 @@ function buildPageList(currentPage, pageCount) {
 export default function SubscribersView({
   subscribers = SUBSCRIBERS,
   canDecide = false,
+  decisions = {},
+  onDecisionSaved,
 }) {
   const showDemoControls = isDemoModeEnabled();
   const [searchQuery, setSearchQuery] = useState("");
@@ -132,9 +81,6 @@ export default function SubscribersView({
   const [viewportHeight, setViewportHeight] = useState(null);
   const [emptyTopOffset, setEmptyTopOffset] = useState(40);
 
-  const [decisions, setDecisions] = useState(() =>
-    readStoredDecisions(subscribers)
-  );
   const [inFlightBySubscriber, setInFlightBySubscriber] = useState({});
   const [decisionErrors, setDecisionErrors] = useState({});
   const [animatedDecisionBySubscriber, setAnimatedDecisionBySubscriber] =
@@ -317,11 +263,7 @@ export default function SubscribersView({
       setDecisionRequestCount(getMockDecisionRequestCount());
 
       if (result.ok) {
-        setDecisions((prev) => {
-          const next = { ...prev, [targetSubscriberId]: decision };
-          persistDecisions(next);
-          return next;
-        });
+        onDecisionSaved?.(targetSubscriberId, decision);
         setAnimatedDecisionBySubscriber((prev) => ({
           ...prev,
           [targetSubscriberId]: decision,

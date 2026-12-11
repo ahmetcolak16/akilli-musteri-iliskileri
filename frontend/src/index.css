@@ -280,6 +280,78 @@ body {
   outline-offset: 2px;
 }
 
+#interventionResultBadge {
+  display: grid;
+  place-items: center;
+  min-inline-size: 1rem;
+  block-size: 1rem;
+  padding-inline: 0.1875rem;
+  text-align: center;
+  line-height: 1;
+}
+
+#interventionResultBadgeCount {
+  transform: translateY(1px);
+}
+
+#interventionResultBadge[hidden] {
+  display: none;
+}
+
+#interventionDistribution > span {
+  transform: translate(-50%, -50%) scale(var(--slice-label-scale, 1));
+}
+
+#interventionDistribution {
+  --slice-hover-growth: 3px;
+}
+
+.distribution-slice {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.distribution-slice[data-hovered] {
+  inset: calc(-1 * var(--slice-hover-growth));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .distribution-slice {
+    transition: inset 140ms ease-out;
+  }
+  #interventionDistribution > span {
+    transition: transform 140ms ease-out;
+  }
+}
+
+[aria-labelledby="interventionSummaryTitle"] {
+  --returned-color: #047857;
+  --not-returned-color: #be123c;
+  --pending-color: #b45309;
+}
+
+.outcome-key {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-end: 0.375rem;
+  border-radius: 50%;
+}
+
+.outcome-key[data-outcome="returned"] {
+  background: var(--returned-color);
+}
+
+.outcome-key[data-outcome="not-returned"] {
+  background: var(--not-returned-color);
+}
+
+.outcome-key[data-outcome="pending"] {
+  background: var(--pending-color);
+}
+
 #dataUploadView {
   width: 100%;
   max-width: 84rem;
@@ -535,6 +607,21 @@ html[data-theme="dark"] .dashboard-tab:is(:hover, [aria-selected="true"]) {
 
 html[data-theme="dark"] .dashboard-tab[aria-selected="true"] {
   border-bottom-color: var(--dark-edge);
+}
+
+html[data-theme="dark"] #interventionResultBadge {
+  background-color: var(--dark-action);
+  color: var(--dark-page);
+}
+
+html[data-theme="dark"] [aria-labelledby="interventionSummaryTitle"] {
+  --returned-color: var(--dark-positive);
+  --not-returned-color: var(--dark-negative);
+  --pending-color: var(--dark-pending);
+}
+
+html[data-theme="dark"] #interventionDistribution > span {
+  color: var(--dark-page);
 }
 
 html[data-theme="dark"] :is(button, input, select, [tabindex]):focus-visible {

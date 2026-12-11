@@ -27,7 +27,13 @@ const NAV_TABS = [
     controls: "subscribersView",
     interactive: true,
   },
-  { id: "interventionsTab", key: "interventions", label: "Müdahale Sonuçları" },
+  {
+    id: "interventionsTab",
+    key: "interventions",
+    label: "Müdahale Sonuçları",
+    controls: "interventionsView",
+    interactive: true,
+  },
   { id: "outcomePreviewTab", key: "outcomePreview", label: "Sonuç Önizleme" },
   {
     id: "dataUploadTab",
