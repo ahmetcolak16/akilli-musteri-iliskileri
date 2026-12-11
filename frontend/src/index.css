@@ -1,0 +1,241 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  height: 100vh;
+  height: 100dvh;
+  font-family: "Inter", sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.dashboard-tab {
+  align-self: stretch;
+  border-bottom: 2px solid transparent;
+  color: #475569;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.35rem 0.125rem;
+  text-align: start;
+}
+
+.dashboard-tab:hover,
+.dashboard-tab[aria-selected="true"] {
+  color: #1d4ed8;
+}
+
+.dashboard-tab[aria-selected="true"] {
+  border-bottom-color: #1d4ed8;
+}
+
+.dashboard-tab:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+#dataUploadView {
+  width: 100%;
+  max-width: 84rem;
+  align-self: center;
+}
+
+#dataUploadDropZone[data-dragging] {
+  border-color: #1d4ed8;
+  background: #eff6ff;
+}
+
+#themeToggle [data-theme-icon="sun"] {
+  display: none;
+}
+
+html[data-theme-switching],
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --dark-page: #000000;
+  --dark-card: #141414;
+  --dark-control: #202020;
+  --dark-divider: #3a3a3a;
+  --dark-text: #f5f5f5;
+  --dark-muted: #b5b5b5;
+  --dark-selected: #303030;
+  --dark-edge: #a3a3a3;
+  --dark-action: #d4d4d4;
+  --dark-action-hover: #e5e5e5;
+  --dark-positive: #86efac;
+  --dark-positive-surface: #193324;
+  --dark-negative: #fdb4be;
+  --dark-negative-surface: #500813;
+  --dark-pending: #fde68a;
+  --dark-pending-surface: #3c301e;
+  background-color: var(--dark-page);
+  scrollbar-color: var(--dark-edge) var(--dark-control);
+}
+
+html[data-theme="dark"] body {
+  background-color: var(--dark-page);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] :is(body > header, #root > header, .bg-white, .bg-slate-50) {
+  background-color: var(--dark-card);
+}
+
+html[data-theme="dark"]
+  :is(.bg-slate-100, .bg-slate-200, [class~="bg-slate-50/70"], [class~="bg-slate-50/75"], [class~="bg-[#0d2352]"]) {
+  background-color: var(--dark-control);
+}
+
+html[data-theme="dark"] :is(.bg-brand-50, .bg-blue-50, [class~="bg-blue-50/50"], .bg-blue-100) {
+  background-color: var(--dark-selected);
+}
+
+html[data-theme="dark"] :is(.bg-emerald-50, .bg-emerald-100) {
+  background-color: var(--dark-positive-surface);
+}
+
+html[data-theme="dark"] :is(.bg-rose-50, .bg-rose-100, [class~="bg-[#fef2f2]"]) {
+  background-color: var(--dark-negative-surface);
+}
+
+html[data-theme="dark"] :is(.bg-amber-50, .bg-amber-100, [class~="bg-[#fffbeb]"]) {
+  background-color: var(--dark-pending-surface);
+}
+
+html[data-theme="dark"] :is(.text-slate-900, .text-slate-800, .text-slate-700) {
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] :is(.text-slate-600, .text-slate-500, .text-slate-400) {
+  color: var(--dark-muted);
+}
+
+html[data-theme="dark"]
+  :is(.text-brand-600, .text-blue-600, .text-blue-700, .text-blue-800, [class~="text-[#1d4ed8]"], [class~="text-[#2563eb]"]) {
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] :is(.text-emerald-700, .text-emerald-800, .text-emerald-900) {
+  color: var(--dark-positive);
+}
+
+html[data-theme="dark"] :is(.text-rose-600, .text-rose-700, .text-rose-800, .text-rose-900) {
+  color: var(--dark-negative);
+}
+
+html[data-theme="dark"] :is(.text-amber-700, .text-amber-800, .text-amber-900) {
+  color: var(--dark-pending);
+}
+
+html[data-theme="dark"]
+  :is(
+    .border-slate-100,
+    .border-slate-200,
+    .border-slate-300,
+    .border-blue-100,
+    .border-blue-200,
+    .border-emerald-100,
+    .border-emerald-200,
+    .border-rose-100,
+    .border-rose-200,
+    .border-amber-100,
+    .border-amber-200
+  ) {
+  border-color: var(--dark-divider);
+}
+
+html[data-theme="dark"]
+  :is(.divide-slate-100, .divide-slate-200, .divide-slate-300)
+  > :not([hidden])
+  ~ :not([hidden]) {
+  border-color: var(--dark-divider);
+}
+
+html[data-theme="dark"] [class~="hover:bg-slate-50"]:hover {
+  background-color: var(--dark-selected);
+}
+
+html[data-theme="dark"] :is([class~="hover:text-slate-600"], [class~="hover:text-slate-700"]):hover {
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] #themeToggle [data-theme-icon="sun"] {
+  display: block;
+}
+
+html[data-theme="dark"] #themeToggle [data-theme-icon="moon"] {
+  display: none;
+}
+
+html[data-theme="dark"] .dashboard-tab {
+  color: var(--dark-muted);
+}
+
+html[data-theme="dark"] .dashboard-tab:is(:hover, [aria-selected="true"]) {
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .dashboard-tab[aria-selected="true"] {
+  border-bottom-color: var(--dark-edge);
+}
+
+html[data-theme="dark"] :is(button, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--dark-edge);
+  outline-offset: 2px;
+  --tw-ring-color: transparent;
+}
+
+html[data-theme="dark"] select {
+  background-color: var(--dark-control);
+  border-color: var(--dark-edge);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] button:is(.border-slate-200, .border-blue-200) {
+  border-color: var(--dark-edge);
+}
+
+html[data-theme="dark"] button.bg-brand-600 {
+  background-color: var(--dark-action);
+  color: var(--dark-page);
+}
+
+html[data-theme="dark"] button.bg-brand-600:hover:not(:disabled) {
+  background-color: var(--dark-action-hover);
+}
+
+html[data-theme="dark"] #dataUploadDropZone {
+  border-color: var(--dark-edge);
+}
+
+html[data-theme="dark"] #dataUploadDropZone[data-dragging] {
+  background: var(--dark-selected);
+  border-color: var(--dark-text);
+}
