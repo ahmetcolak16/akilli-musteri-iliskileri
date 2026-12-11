@@ -4,6 +4,7 @@ import DataUploadView from "./components/DataUploadView";
 import SubscribersView from "./components/SubscribersView";
 import InterventionsView from "./components/InterventionsView";
 import OutcomePreviewView from "./components/OutcomePreviewView";
+import SystemManagementView from "./components/SystemManagementView";
 import { SUBSCRIBERS } from "./data/subscribers";
 import { DETAIL_EDGE_TEST_SUBSCRIBERS } from "./data/detailTestFixtures";
 
@@ -147,7 +148,23 @@ export default function App() {
     });
   }, []);
 
+  function handleRoleChange(nextRole) {
+    setCurrentRole(nextRole);
+    if (activeTab === "systemManagement" && !nextRole.canViewSystemManagement) {
+      setActiveTab("subscribers");
+      requestAnimationFrame(() => {
+        if (mainRef.current) {
+          mainRef.current.scrollTop =
+            scrollPositionsRef.current.get("subscribers") ?? 0;
+        }
+      });
+    }
+  }
+
   function handleTabChange(nextTab) {
+    if (nextTab === "systemManagement" && !currentRole.canViewSystemManagement) {
+      return;
+    }
     if (nextTab === activeTab) return;
     if (mainRef.current) {
       scrollPositionsRef.current.set(activeTab, mainRef.current.scrollTop);
@@ -166,7 +183,7 @@ export default function App() {
         activeTab={activeTab}
         onTabChange={handleTabChange}
         currentRole={currentRole}
-        onRoleChange={setCurrentRole}
+        onRoleChange={handleRoleChange}
       />
       <main
         ref={mainRef}
@@ -195,6 +212,8 @@ export default function App() {
           />
         )}
         {activeTab === "dataUpload" && <DataUploadView />}
+        {activeTab === "systemManagement" &&
+          currentRole.canViewSystemManagement && <SystemManagementView />}
       </main>
     </>
   );

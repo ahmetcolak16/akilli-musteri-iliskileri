@@ -52,6 +52,8 @@ const NAV_TABS = [
     id: "systemManagementTab",
     key: "systemManagement",
     label: "Sistem Yönetimi",
+    controls: "systemManagementView",
+    interactive: true,
     adminOnly: true,
   },
 ];
