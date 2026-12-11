@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { SUBSCRIBERS } from "../data/subscribers";
 import FilterDropdown from "./FilterDropdown";
+import SubscriberDetailPanel from "./SubscriberDetailPanel";
 
 const PAGE_SIZE = 6;
 
@@ -77,14 +78,15 @@ function buildPageList(currentPage, pageCount) {
   return [1, null, currentPage - 1, currentPage, currentPage + 1, null, pageCount];
 }
 
-export default function SubscribersView() {
+export default function SubscribersView({ subscribers = SUBSCRIBERS }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [reviewFilter, setReviewFilter] = useState("Tümü");
   const [riskFilter, setRiskFilter] = useState("Tümü");
   const [probSort, setProbSort] = useState("Azalan");
   const [dateFilter, setDateFilter] = useState("Herhangi bir gün");
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedId, setSelectedId] = useState("1");
+  const [selectedId, setSelectedId] = useState(() => subscribers[0]?.id ?? "1");
+  const [isDetailOpen, setIsDetailOpen] = useState(true);
   const [openDropdown, setOpenDropdown] = useState(null);
   const [viewportHeight, setViewportHeight] = useState(null);
   const [emptyTopOffset, setEmptyTopOffset] = useState(40);
@@ -94,6 +96,7 @@ export default function SubscribersView() {
   const filtersGroupRef = useRef(null);
   const tableRef = useRef(null);
   const tableHeadRef = useRef(null);
+  const tableBodyRef = useRef(null);
   const paginationRef = useRef(null);
   const shouldFocusCurrentPageRef = useRef(false);
 
@@ -146,7 +149,7 @@ export default function SubscribersView() {
   const matchingSubscribers = useMemo(() => {
     const normalizedQuery = searchQuery.toLocaleLowerCase("tr").trim();
 
-    const filtered = SUBSCRIBERS.filter((subscriber) => {
+    const filtered = subscribers.filter((subscriber) => {
       if (normalizedQuery) {
         const nameLower = subscriber.name.toLocaleLowerCase("tr");
         const signalLower = subscriber.signal.toLocaleLowerCase("tr");
@@ -189,6 +192,7 @@ export default function SubscribersView() {
         : a.probabilityVal - b.probabilityVal
     );
   }, [
+    subscribers,
     searchQuery,
     reviewFilter,
     riskFilter,
@@ -213,6 +217,28 @@ export default function SubscribersView() {
       : hasSubscribers
         ? pageSubscribers[0].id
         : null;
+
+  const selectedSubscriber = useMemo(
+    () =>
+      subscribers.find((item) => item.id === activeSelectedId) ??
+      subscribers[0] ??
+      null,
+    [subscribers, activeSelectedId]
+  );
+
+  function handleSelectRow(id) {
+    setSelectedId(id);
+    setIsDetailOpen(true);
+  }
+
+  function handleCloseDetail() {
+    setIsDetailOpen(false);
+    if (!activeSelectedId || !tableBodyRef.current) return;
+    const row = tableBodyRef.current.querySelector(
+      `tr[data-id="${CSS.escape(activeSelectedId)}"]`
+    );
+    row?.focus();
+  }
 
   useEffect(() => {
     if (shouldFocusCurrentPageRef.current) {
@@ -388,11 +414,13 @@ export default function SubscribersView() {
                   </tr>
                 </thead>
                 <tbody
+                  ref={tableBodyRef}
                   className="divide-y divide-slate-300 text-[13px]"
                   id="subscriberListBody"
                 >
                   {pageSubscribers.map((subscriber) => {
-                    const isSelected = subscriber.id === activeSelectedId;
+                    const isSelected =
+                      isDetailOpen && subscriber.id === activeSelectedId;
                     const riskStyle =
                       RISK_STYLES[subscriber.riskLevel] ?? RISK_STYLES.Orta;
                     const decisionClass = approved.has(subscriber.id)
@@ -409,11 +437,11 @@ export default function SubscribersView() {
                         data-id={subscriber.id}
                         role="button"
                         tabIndex={0}
-                        onClick={() => setSelectedId(subscriber.id)}
+                        onClick={() => handleSelectRow(subscriber.id)}
                         onKeyDown={(event) => {
                           if (event.key === "Enter" || event.key === " ") {
                             event.preventDefault();
-                            setSelectedId(subscriber.id);
+                            handleSelectRow(subscriber.id);
                           }
                         }}
                       >
@@ -546,10 +574,11 @@ export default function SubscribersView() {
           </nav>
         </section>
 
-        <div
-          className="hidden lg:block lg:col-span-4"
-          aria-hidden="true"
-          data-purpose="detail-panel-slot"
+        <SubscriberDetailPanel
+          subscriber={selectedSubscriber}
+          isOpen={isDetailOpen}
+          isVisible={hasSubscribers}
+          onClose={handleCloseDetail}
         />
       </div>
     </section>

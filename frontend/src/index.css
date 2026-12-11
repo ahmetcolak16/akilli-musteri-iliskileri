@@ -8,6 +8,10 @@ body {
   overscroll-behavior: none;
 }
 
+#detailPanel[hidden] {
+  display: none;
+}
+
 body {
   height: 100vh;
   height: 100dvh;
@@ -84,6 +88,26 @@ body {
   min-width: 100%;
 }
 
+#btnApprove,
+#btnReject {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 7rem);
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.375rem;
+  text-align: start;
+}
+
+.approval-symbol {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.approval-undo {
+  opacity: 0;
+}
+
 .dashboard-tab {
   align-self: stretch;
   border-bottom: 2px solid transparent;
@@ -145,9 +169,13 @@ html[data-theme="dark"] {
   --dark-positive: #86efac;
   --dark-positive-surface: #193324;
   --dark-positive-row: #07451f;
+  --dark-positive-hover: #20452e;
+  --dark-positive-edge: #78b98c;
   --dark-negative: #fdb4be;
   --dark-negative-surface: #500813;
   --dark-negative-row: #5d0818;
+  --dark-negative-hover: #562c32;
+  --dark-negative-edge: #e8919b;
   --dark-pending: #fde68a;
   --dark-pending-surface: #3c301e;
   background-color: var(--dark-page);
@@ -164,7 +192,7 @@ html[data-theme="dark"] :is(body > header, #root > header, .bg-white, .bg-slate-
 }
 
 html[data-theme="dark"]
-  :is(.bg-slate-100, .bg-slate-200, [class~="bg-slate-50/70"], [class~="bg-slate-50/75"], [class~="bg-[#0d2352]"]) {
+  :is(.bg-slate-100, .bg-slate-200, [class~="bg-slate-50/70"], [class~="bg-slate-50/75"], [class~="bg-[#f0f7ff]"], [class~="bg-[#0d2352]"]) {
   background-color: var(--dark-control);
 }
 
@@ -226,12 +254,15 @@ html[data-theme="dark"]
     .border-slate-100,
     .border-slate-200,
     .border-slate-300,
+    [class~="border-slate-200/60"],
+    [class~="border-slate-200/80"],
     .border-blue-100,
     .border-blue-200,
     .border-emerald-100,
     .border-emerald-200,
     .border-rose-100,
     .border-rose-200,
+    .border-red-100,
     .border-amber-100,
     .border-amber-200
   ) {
@@ -292,6 +323,30 @@ html[data-theme="dark"] .subscriber-row.is-approved[aria-pressed] {
 
 html[data-theme="dark"] .subscriber-row.is-rejected[aria-pressed] {
   background-color: var(--dark-negative-row);
+}
+
+html[data-theme="dark"] #btnApprove {
+  --decision-surface: var(--dark-positive-surface);
+  --decision-hover: var(--dark-positive-hover);
+  --decision-text: var(--dark-positive);
+  --decision-edge: var(--dark-positive-edge);
+}
+
+html[data-theme="dark"] #btnReject {
+  --decision-surface: var(--dark-negative-surface);
+  --decision-hover: var(--dark-negative-hover);
+  --decision-text: var(--dark-negative);
+  --decision-edge: var(--dark-negative-edge);
+}
+
+html[data-theme="dark"] :is(#btnApprove, #btnReject) {
+  background-color: var(--decision-surface);
+  border-color: var(--decision-edge);
+  color: var(--decision-text);
+}
+
+html[data-theme="dark"] :is(#btnApprove, #btnReject):hover {
+  background-color: var(--decision-hover);
 }
 
 html[data-theme="dark"] #themeToggle [data-theme-icon="sun"] {

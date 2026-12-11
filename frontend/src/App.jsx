@@ -1,13 +1,31 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Header, { DEMO_ROLES } from "./components/Header";
 import DataUploadView from "./components/DataUploadView";
 import SubscribersView from "./components/SubscribersView";
+import { SUBSCRIBERS } from "./data/subscribers";
+import { DETAIL_EDGE_TEST_SUBSCRIBERS } from "./data/detailTestFixtures";
+
+function isDetailEdgeTestEnabled() {
+  try {
+    return new URLSearchParams(window.location.search).get("detailTest") === "1";
+  } catch {
+    return false;
+  }
+}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("subscribers");
   const [currentRole, setCurrentRole] = useState(DEMO_ROLES[0]);
   const mainRef = useRef(null);
   const scrollPositionsRef = useRef(new Map());
+
+  const subscribersData = useMemo(
+    () =>
+      isDetailEdgeTestEnabled()
+        ? [...DETAIL_EDGE_TEST_SUBSCRIBERS, ...SUBSCRIBERS]
+        : SUBSCRIBERS,
+    []
+  );
 
   function handleTabChange(nextTab) {
     if (nextTab === activeTab) return;
@@ -34,7 +52,9 @@ export default function App() {
         ref={mainRef}
         className="flex min-h-0 flex-1 w-full max-w-[1536px] mx-auto px-6 pt-6 flex-col space-y-4 overflow-y-auto overscroll-contain"
       >
-        {activeTab === "subscribers" && <SubscribersView />}
+        {activeTab === "subscribers" && (
+          <SubscribersView subscribers={subscribersData} />
+        )}
         {activeTab === "dataUpload" && <DataUploadView />}
       </main>
     </>
