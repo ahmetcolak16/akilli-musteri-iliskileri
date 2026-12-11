@@ -15,6 +15,7 @@ from ml.generate_data import (
     SubscriptionPeriod,
     active_plan_on,
     compute_churn_label,
+    derive_login_metrics,
     generate_training_lifecycle_bundle,
 )
 from ml.schema import (
@@ -281,6 +282,71 @@ def test_multiline_csv_physical_line_numbers_and_duplicate_isolation(tmp_path: P
     malformed_res = validate_csv_file(malformed_path, expect_label=False)
     assert malformed_res.valid is False
     assert malformed_res.code == "invalid_csv"
+
+
+def test_cross_snapshot_login_history_consistency() -> None:
+    bundle = generate_training_lifecycle_bundle(seed=42)
+    sub_periods = bundle["subscriber_periods"]
+    sub_events = bundle["subscriber_login_events"]
+
+    # 1) Ortak giriş olayları her zaman abonenin aktif ücretli bir döneminin içinde olmalı
+    for sub_id, events in sub_events.items():
+        periods = sub_periods[sub_id]
+        for ev in events:
+            ev_date = ev.timestamp_utc.date()
+            assert any(
+                p.subscription_started_at <= ev_date
+                and (p.subscription_end_date is None or ev_date < p.subscription_end_date)
+                for p in periods
+            ), f"{sub_id} için aktif olmayan tarihte giriş olayı üretildi: {ev_date}"
+
+    # 2) Her satırın giriş sayıları ve kullanım süresi ortak olay geçmişinden birebir türemeli
+    for row in bundle["rows"]:
+        sub_id = str(row["subscriber_id"])
+        snap_dt = date.fromisoformat(str(row["snapshot_date"]))
+        track = bool(row["last_login_at"])
+        derived = derive_login_metrics(sub_events[sub_id], snap_dt, track_last_login=track)
+        assert row["logins_last_30d"] == derived["logins_last_30d"]
+        assert row["logins_prev_30d"] == derived["logins_prev_30d"]
+        assert row["usage_minutes_last_30d"] == derived["usage_minutes_last_30d"]
+        if track:
+            assert row["last_login_at"] == derived["last_login_at"]
+
+    # 3) Üretilen CSV dosyasında aynı müşterinin kayıtları arasında son giriş geriye gitmemeli
+    #    ve bilinen önceki girişler sonraki kaydın ilgili penceresinde yer almalı
+    train_path = PROJECT_ROOT / "data" / "training" / "subscribers_training.csv"
+    with train_path.open("r", encoding="utf-8") as f:
+        csv_rows = list(csv.DictReader(f))
+
+    by_sub: dict[str, list[dict[str, str]]] = {}
+    for r in csv_rows:
+        by_sub.setdefault(r["subscriber_id"], []).append(r)
+
+    assert "TRN-0020" in by_sub
+    for sub_id, snaps in by_sub.items():
+        if len(snaps) < 2:
+            continue
+        snaps_sorted = sorted(snaps, key=lambda x: x["snapshot_date"])
+        s1, s2 = snaps_sorted[0], snaps_sorted[1]
+        snap1_dt = date.fromisoformat(s1["snapshot_date"])
+        snap2_dt = date.fromisoformat(s2["snapshot_date"])
+
+        if s1["last_login_at"]:
+            assert s2["last_login_at"], f"{sub_id}: ilk kayıtta bilinen last_login_at ikinci kayıtta kayboldu"
+            t1 = datetime.fromisoformat(s1["last_login_at"].replace("Z", "+00:00"))
+            t2 = datetime.fromisoformat(s2["last_login_at"].replace("Z", "+00:00"))
+            assert t2 >= t1, f"{sub_id}: last_login_at geriye gitti ({t1} -> {t2})"
+
+            d1 = t1.astimezone(timezone.utc).date()
+            days_from_s2 = (snap2_dt - d1).days
+            if 0 <= days_from_s2 <= 29:
+                assert int(s2["logins_last_30d"]) >= 1
+                assert int(s2["usage_minutes_last_30d"]) > 0
+            elif 30 <= days_from_s2 <= 59:
+                assert int(s2["logins_prev_30d"]) >= 1
+
+        if (snap2_dt - snap1_dt).days == 30:
+            assert int(s2["logins_prev_30d"]) == int(s1["logins_last_30d"])
 
 
 def test_baseline_metrics_disjoint_splits_and_untouched_test_split() -> None:

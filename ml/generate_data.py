@@ -75,6 +75,14 @@ class SubscriptionPeriod:
     cancel_requested_at: date | None = None
 
 
+@dataclass(frozen=True)
+class LoginEvent:
+    """Abone bazlı ortak giriş geçmişindeki tekil oturum olayı (CSV veya modele aktarılmaz)."""
+
+    timestamp_utc: datetime
+    duration_minutes: int
+
+
 def _sigmoid(x: np.ndarray | float) -> np.ndarray | float:
     return 1.0 / (1.0 + np.exp(-np.clip(x, -20.0, 20.0)))
 
@@ -136,117 +144,181 @@ def _active_dates_in_range(
     return active_days
 
 
-def _generate_consistent_behavior(
+def _generate_login_events_for_interval(
     rng: np.random.Generator,
+    active_dates: list[date],
+    count: int,
+    min_duration: int = 8,
+    max_duration: int = 28,
+) -> list[LoginEvent]:
+    """Verilen aktif ücretli günler üzerinde kronolojik sentetik giriş olayları üretir."""
+    if not active_dates or count <= 0:
+        return []
+    events: list[LoginEvent] = []
+    for _ in range(count):
+        chosen_dt = active_dates[int(rng.integers(0, len(active_dates)))]
+        ts = datetime(
+            chosen_dt.year,
+            chosen_dt.month,
+            chosen_dt.day,
+            int(rng.integers(6, 23)),
+            int(rng.integers(0, 60)),
+            int(rng.integers(0, 60)),
+            tzinfo=timezone.utc,
+        )
+        duration = int(rng.integers(min_duration, max_duration + 1))
+        events.append(LoginEvent(timestamp_utc=ts, duration_minutes=duration))
+    return events
+
+
+def derive_login_metrics(
+    events: list[LoginEvent],
+    snapshot_date: date,
+    track_last_login: bool,
+) -> dict[str, Any]:
+    """Ortak giriş olayları geçmişinden kayıt tarihine ait giriş ve kullanım alanlarını türetir."""
+    events_upto = [e for e in events if e.timestamp_utc.date() <= snapshot_date]
+    last_30_start = snapshot_date - timedelta(days=29)
+    prev_30_start = snapshot_date - timedelta(days=59)
+    prev_30_end = snapshot_date - timedelta(days=30)
+
+    events_last_30 = [
+        e for e in events_upto if last_30_start <= e.timestamp_utc.date() <= snapshot_date
+    ]
+    events_prev_30 = [
+        e for e in events_upto if prev_30_start <= e.timestamp_utc.date() <= prev_30_end
+    ]
+
+    logins_last = len(events_last_30)
+    logins_prev = len(events_prev_30)
+    usage_mins = sum(e.duration_minutes for e in events_last_30)
+
+    last_login_dt = max((e.timestamp_utc for e in events_upto), default=None)
+    if track_last_login and last_login_dt is not None:
+        last_login_str = last_login_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    else:
+        last_login_str = ""
+
+    effective_days = (
+        float((snapshot_date - last_login_dt.date()).days) if last_login_dt is not None else 75.0
+    )
+    return {
+        "last_login_at": last_login_str,
+        "logins_last_30d": logins_last,
+        "logins_prev_30d": logins_prev,
+        "usage_minutes_last_30d": usage_mins,
+        "_effective_days_since_login": effective_days,
+    }
+
+
+def _append_initial_login_events(
+    rng: np.random.Generator,
+    events: list[LoginEvent],
     segment: str,
     periods: list[SubscriptionPeriod],
-    current_period: SubscriptionPeriod,
     snapshot_date: date,
-    null_login_rate: float,
-) -> dict[str, Any]:
-    """Son giriş tarihi, giriş sayıları, kullanım süresi ve ödeme alanlarını tutarlı üretir."""
-    last_30_dates = _active_dates_in_range(
-        periods, snapshot_date - timedelta(days=29), snapshot_date
+) -> None:
+    """İlk kayıt tarihine kadar olan ayrık pencereler için ortak giriş olaylarını ekler."""
+    older_dates = _active_dates_in_range(
+        periods, snapshot_date - timedelta(days=110), snapshot_date - timedelta(days=60)
     )
     prev_30_dates = _active_dates_in_range(
         periods, snapshot_date - timedelta(days=59), snapshot_date - timedelta(days=30)
     )
-    older_dates = _active_dates_in_range(
-        periods, snapshot_date - timedelta(days=120), snapshot_date - timedelta(days=60)
+    last_30_dates = _active_dates_in_range(
+        periods, snapshot_date - timedelta(days=29), snapshot_date
     )
+
+    if older_dates:
+        older_count = int(rng.integers(1, 5))
+        events.extend(_generate_login_events_for_interval(rng, older_dates, older_count, 8, 25))
+
+    if segment == "healthy":
+        prev_count = int(rng.integers(8, 24)) if prev_30_dates else 0
+        last_count = int(rng.integers(6, 26))
+        dur_range = (14, 32)
+        recent_dates = [d for d in last_30_dates if (snapshot_date - d).days <= 6] or last_30_dates
+        events.extend(_generate_login_events_for_interval(rng, prev_30_dates, prev_count, 12, 28))
+        events.extend(
+            _generate_login_events_for_interval(rng, recent_dates, last_count, dur_range[0], dur_range[1])
+        )
+    elif segment == "declining":
+        prev_count = int(rng.integers(10, 24)) if prev_30_dates else 0
+        last_count = int(rng.integers(1, 6))
+        dur_range = (8, 20)
+        older_last_dates = [d for d in last_30_dates if (snapshot_date - d).days >= 5] or last_30_dates
+        events.extend(_generate_login_events_for_interval(rng, prev_30_dates, prev_count, 10, 24))
+        events.extend(
+            _generate_login_events_for_interval(rng, older_last_dates, last_count, dur_range[0], dur_range[1])
+        )
+    elif segment == "dormant_prev":
+        prev_count = int(rng.integers(2, 14)) if prev_30_dates else 0
+        events.extend(_generate_login_events_for_interval(rng, prev_30_dates, prev_count, 8, 20))
+    elif segment == "dormant_old":
+        pass
+    else:  # payment_risk
+        prev_count = int(rng.integers(4, 16)) if prev_30_dates else 0
+        last_count = int(rng.integers(1, 12))
+        events.extend(_generate_login_events_for_interval(rng, prev_30_dates, prev_count, 10, 24))
+        events.extend(_generate_login_events_for_interval(rng, last_30_dates, last_count, 10, 24))
+
+
+def _append_followup_login_events(
+    rng: np.random.Generator,
+    events: list[LoginEvent],
+    segment: str,
+    periods: list[SubscriptionPeriod],
+    prev_snapshot_date: date,
+    snapshot_date: date,
+) -> None:
+    """Önceki kayıt tarihinden sonraki (prev_snapshot_date, snapshot_date] aralığına yeni girişler ekler."""
+    after_start = prev_snapshot_date + timedelta(days=1)
+    if after_start > snapshot_date:
+        return
+
+    last_30_start = max(after_start, snapshot_date - timedelta(days=29))
+    mid_end = last_30_start - timedelta(days=1)
+
+    if mid_end >= after_start and segment not in ("dormant_prev", "dormant_old"):
+        mid_dates = _active_dates_in_range(periods, after_start, mid_end)
+        if mid_dates:
+            mid_count = int(rng.integers(1, max(2, min(8, len(mid_dates))) + 1))
+            events.extend(_generate_login_events_for_interval(rng, mid_dates, mid_count, 10, 25))
+
+    last_dates = _active_dates_in_range(periods, last_30_start, snapshot_date)
+    if not last_dates:
+        return
+
+    if segment == "healthy":
+        recent_dates = [d for d in last_dates if (snapshot_date - d).days <= 6] or last_dates
+        events.extend(
+            _generate_login_events_for_interval(rng, recent_dates, int(rng.integers(6, 22)), 14, 32)
+        )
+    elif segment == "declining":
+        older_last = [d for d in last_dates if (snapshot_date - d).days >= 5] or last_dates
+        events.extend(
+            _generate_login_events_for_interval(rng, older_last, int(rng.integers(1, 5)), 8, 20)
+        )
+    elif segment in ("dormant_prev", "dormant_old"):
+        pass
+    else:  # payment_risk
+        events.extend(
+            _generate_login_events_for_interval(rng, last_dates, int(rng.integers(1, 10)), 10, 24)
+        )
+
+
+def _generate_payment_and_support(
+    rng: np.random.Generator,
+    segment: str,
+    periods: list[SubscriptionPeriod],
+    snapshot_date: date,
+    login_metrics: dict[str, Any],
+) -> dict[str, Any]:
+    """Ödeme alanlarını ve destek mesajını abonelik dönemleriyle tutarlı üretir."""
     active_90d_count = len(
         _active_dates_in_range(periods, snapshot_date - timedelta(days=89), snapshot_date)
     )
 
-    if segment == "healthy":
-        logins_prev = (
-            int(rng.integers(max(2, min(8, len(prev_30_dates))), max(3, min(26, len(prev_30_dates)) + 1)))
-            if prev_30_dates
-            else 0
-        )
-        upper_last = max(2, min(30, len(last_30_dates)))
-        low_last = min(max(4, logins_prev - 3), upper_last)
-        logins_last = int(rng.integers(low_last, upper_last + 1))
-        usage_mins = int(logins_last * rng.uniform(14, 32))
-    elif segment == "declining":
-        logins_prev = (
-            int(rng.integers(max(2, min(10, len(prev_30_dates))), max(3, min(24, len(prev_30_dates)) + 1)))
-            if prev_30_dates
-            else 0
-        )
-        max_last = max(1, min(len(last_30_dates), max(2, logins_prev // 2) if logins_prev > 0 else 6))
-        logins_last = int(rng.integers(1, max_last + 1))
-        usage_mins = int(logins_last * rng.uniform(8, 20))
-    elif segment == "dormant_prev":
-        logins_last = 0
-        usage_mins = 0
-        if prev_30_dates:
-            logins_prev = int(rng.integers(1, max(2, min(16, len(prev_30_dates)) + 1)))
-        else:
-            logins_prev = 0
-    elif segment == "dormant_old":
-        logins_last = 0
-        logins_prev = 0
-        usage_mins = 0
-    else:  # payment_risk
-        logins_prev = (
-            int(rng.integers(max(1, min(5, len(prev_30_dates))), max(2, min(18, len(prev_30_dates)) + 1)))
-            if prev_30_dates
-            else 0
-        )
-        upper_last = max(1, min(12, len(last_30_dates)))
-        logins_last = int(rng.integers(1, upper_last + 1))
-        usage_mins = int(logins_last * rng.uniform(10, 24))
-
-    # Son giriş tarihi (biliniyorsa kesin pencere tutarlılığı)
-    last_login_str = ""
-    effective_days_since_login = 65.0
-    is_known_login = rng.random() >= null_login_rate
-
-    if logins_last > 0:
-        usage_mins = max(usage_mins, logins_last * 4)
-        if is_known_login and last_30_dates:
-            if segment == "healthy":
-                candidate_dates = [d for d in last_30_dates if (snapshot_date - d).days <= 6] or last_30_dates
-            elif segment == "declining":
-                candidate_dates = [d for d in last_30_dates if (snapshot_date - d).days >= 5] or last_30_dates
-            else:
-                candidate_dates = last_30_dates
-            chosen_dt = candidate_dates[int(rng.integers(0, len(candidate_dates)))]
-            effective_days_since_login = float((snapshot_date - chosen_dt).days)
-            last_login_str = datetime(
-                chosen_dt.year, chosen_dt.month, chosen_dt.day,
-                int(rng.integers(6, 23)), int(rng.integers(0, 60)), 0,
-                tzinfo=timezone.utc,
-            ).strftime("%Y-%m-%dT%H:%M:%SZ")
-        else:
-            effective_days_since_login = 15.0
-    elif logins_prev > 0:
-        usage_mins = 0
-        if is_known_login and prev_30_dates:
-            chosen_dt = prev_30_dates[int(rng.integers(0, len(prev_30_dates)))]
-            effective_days_since_login = float((snapshot_date - chosen_dt).days)
-            last_login_str = datetime(
-                chosen_dt.year, chosen_dt.month, chosen_dt.day,
-                int(rng.integers(6, 23)), int(rng.integers(0, 60)), 0,
-                tzinfo=timezone.utc,
-            ).strftime("%Y-%m-%dT%H:%M:%SZ")
-        else:
-            effective_days_since_login = 42.0
-    else:
-        usage_mins = 0
-        if is_known_login and older_dates:
-            chosen_dt = older_dates[int(rng.integers(0, len(older_dates)))]
-            effective_days_since_login = float((snapshot_date - chosen_dt).days)
-            last_login_str = datetime(
-                chosen_dt.year, chosen_dt.month, chosen_dt.day,
-                int(rng.integers(6, 23)), int(rng.integers(0, 60)), 0,
-                tzinfo=timezone.utc,
-            ).strftime("%Y-%m-%dT%H:%M:%SZ")
-        else:
-            effective_days_since_login = 75.0
-
-    # Ödeme alanları: abonelik döneminin aktif günleriyle tutarlı
     if active_90d_count < 20:
         payments_due = 0
         late_payments = 0
@@ -271,7 +343,6 @@ def _generate_consistent_behavior(
             late_payments = 1 if rng.random() < 0.06 else 0
         late_payments = min(late_payments, payments_due)
 
-    # Destek mesajı
     if rng.random() < 0.22:
         if segment == "payment_risk":
             cat = str(rng.choice(["Ödeme", "İptal Talebi"], p=[0.7, 0.3]))
@@ -286,14 +357,10 @@ def _generate_consistent_behavior(
         support_msg = ""
 
     return {
-        "last_login_at": last_login_str,
-        "logins_last_30d": logins_last,
-        "logins_prev_30d": logins_prev,
-        "usage_minutes_last_30d": usage_mins,
+        **login_metrics,
         "payments_due_last_90d": payments_due,
         "late_payments_last_90d": late_payments,
         "latest_support_message": support_msg,
-        "_effective_days_since_login": effective_days_since_login,
     }
 
 
@@ -358,6 +425,7 @@ def generate_training_lifecycle_bundle(seed: int = 42) -> dict[str, Any]:
     rng = np.random.default_rng(seed)
     all_periods: list[SubscriptionPeriod] = []
     subscriber_periods_map: dict[str, list[SubscriptionPeriod]] = {}
+    subscriber_events_map: dict[str, list[LoginEvent]] = {}
     training_rows: list[dict[str, Any]] = []
     resubscribed_ids: set[str] = set()
     resubscribed_within_30d_ids: set[str] = set()
@@ -372,6 +440,7 @@ def generate_training_lifecycle_bundle(seed: int = 42) -> dict[str, Any]:
         full_name = f"{rng.choice(FIRST_NAMES)} {rng.choice(LAST_NAMES)}"
         plan_1 = str(rng.choice(["Basic", "Standard", "Premium"], p=[0.40, 0.38, 0.22]))
         unobserved_risk = float(rng.normal(0.0, 0.80))
+        track_last_login = bool(rng.random() >= 0.05)
         is_two_snap = idx <= n_two_snapshot_subs
 
         if is_two_snap:
@@ -390,6 +459,7 @@ def generate_training_lifecycle_bundle(seed: int = 42) -> dict[str, Any]:
             plan_history=[(start_1, plan_1)],
         )
         sub_periods = [p1]
+        sub_events: list[LoginEvent] = []
 
         segment_1 = str(
             rng.choice(
@@ -397,14 +467,10 @@ def generate_training_lifecycle_bundle(seed: int = 42) -> dict[str, Any]:
                 p=[0.45, 0.23, 0.11, 0.07, 0.14],
             )
         )
-        beh_1 = _generate_consistent_behavior(
-            rng=rng,
-            segment=segment_1,
-            periods=sub_periods,
-            current_period=p1,
-            snapshot_date=snap_1,
-            null_login_rate=0.05,
-        )
+        _append_initial_login_events(rng, sub_events, segment_1, sub_periods, snap_1)
+        login_m_1 = derive_login_metrics(sub_events, snap_1, track_last_login=track_last_login)
+        beh_1 = _generate_payment_and_support(rng, segment_1, sub_periods, snap_1, login_m_1)
+
         prob_1 = _compute_churn_probability(
             beh_1, tenure_days=(snap_1 - start_1).days, plan=plan_1, unobserved_risk=unobserved_risk
         )
@@ -421,7 +487,6 @@ def generate_training_lifecycle_bundle(seed: int = 42) -> dict[str, Any]:
             training_rows.append(_row_from_snapshot(p1, snap_1, beh_1, churn_label=label_1))
 
             if is_two_snap:
-                # Yeniden abonelik: bazıları 30 gün içinde, bazıları 30 gün sonrasında
                 if rng.random() < 0.35:
                     gap = int(rng.integers(5, max(6, 29 - end_offset + 1))) if end_offset < 25 else int(rng.integers(5, 16))
                 else:
@@ -454,14 +519,12 @@ def generate_training_lifecycle_bundle(seed: int = 42) -> dict[str, Any]:
                         p=[0.55, 0.22, 0.10, 0.13],
                     )
                 )
-                beh_2 = _generate_consistent_behavior(
-                    rng=rng,
-                    segment=segment_2,
-                    periods=sub_periods,
-                    current_period=p2,
-                    snapshot_date=snap_2,
-                    null_login_rate=0.05,
+                _append_followup_login_events(
+                    rng, sub_events, segment_2, sub_periods, snap_1, snap_2
                 )
+                login_m_2 = derive_login_metrics(sub_events, snap_2, track_last_login=track_last_login)
+                beh_2 = _generate_payment_and_support(rng, segment_2, sub_periods, snap_2, login_m_2)
+
                 prob_2 = _compute_churn_probability(
                     beh_2,
                     tenure_days=(snap_2 - start_2).days,
@@ -477,8 +540,6 @@ def generate_training_lifecycle_bundle(seed: int = 42) -> dict[str, Any]:
                 assert label_2 in (0, 1)
                 training_rows.append(_row_from_snapshot(p2, snap_2, beh_2, churn_label=label_2))
         else:
-            # Dönem 1 en az snap_1 + 31 güne kadar devam ediyor -> label_1 == 0
-            # Bazı abonelerde iptal talebi verilmiş ama bitiş tarihi 30 günün ötesinde
             if rng.random() < 0.04:
                 p1.cancel_requested_at = snap_1 - timedelta(days=int(rng.integers(1, 5)))
                 cancel_after_30d_ids.add(sub_id)
@@ -491,11 +552,10 @@ def generate_training_lifecycle_bundle(seed: int = 42) -> dict[str, Any]:
             training_rows.append(_row_from_snapshot(p1, snap_1, beh_1, churn_label=label_1))
 
             if is_two_snap:
-                snap_2 = snap_1 + timedelta(days=int(rng.integers(32, 48)))
+                snap_2 = snap_1 + timedelta(days=int(rng.integers(30, 48)))
                 if snap_2 > date(2026, 11, 5):
                     snap_2 = date(2026, 11, 5)
 
-                # Bazı aboneler ücretli paket değiştirir (churn değil, aynı başlangıç tarihi korunur)
                 if rng.random() < 0.15:
                     other_plans = [pl for pl in ("Basic", "Standard", "Premium") if pl != plan_1]
                     new_plan = str(rng.choice(other_plans))
@@ -509,14 +569,12 @@ def generate_training_lifecycle_bundle(seed: int = 42) -> dict[str, Any]:
                         p=[0.44, 0.24, 0.11, 0.07, 0.14],
                     )
                 )
-                beh_2 = _generate_consistent_behavior(
-                    rng=rng,
-                    segment=segment_2,
-                    periods=sub_periods,
-                    current_period=p1,
-                    snapshot_date=snap_2,
-                    null_login_rate=0.05,
+                _append_followup_login_events(
+                    rng, sub_events, segment_2, sub_periods, snap_1, snap_2
                 )
+                login_m_2 = derive_login_metrics(sub_events, snap_2, track_last_login=track_last_login)
+                beh_2 = _generate_payment_and_support(rng, segment_2, sub_periods, snap_2, login_m_2)
+
                 active_plan_2 = active_plan_on(p1, snap_2)
                 prob_2 = _compute_churn_probability(
                     beh_2,
@@ -533,13 +591,16 @@ def generate_training_lifecycle_bundle(seed: int = 42) -> dict[str, Any]:
                 assert label_2 in (0, 1)
                 training_rows.append(_row_from_snapshot(p1, snap_2, beh_2, churn_label=label_2))
 
+        sub_events.sort(key=lambda e: e.timestamp_utc)
         all_periods.extend(sub_periods)
         subscriber_periods_map[sub_id] = sub_periods
+        subscriber_events_map[sub_id] = sub_events
 
     return {
         "rows": training_rows,
         "periods": all_periods,
         "subscriber_periods": subscriber_periods_map,
+        "subscriber_login_events": subscriber_events_map,
         "resubscribed_ids": sorted(resubscribed_ids),
         "resubscribed_within_30d_ids": sorted(resubscribed_within_30d_ids),
         "plan_switched_ids": sorted(plan_switched_ids),
@@ -548,7 +609,7 @@ def generate_training_lifecycle_bundle(seed: int = 42) -> dict[str, Any]:
 
 
 def _generate_upload_1000_rows(rng: np.random.Generator) -> list[dict[str, Any]]:
-    """1.000 satırlık, tüm tutarlılık kurallarına uyan yükleme CSV verisi üretir."""
+    """1.000 satırlık, ortak giriş geçmişi mantığıyla uyumlu yükleme CSV verisi üretir."""
     rows: list[dict[str, Any]] = []
     base_snapshot = OBSERVATION_END_DATE
 
@@ -557,8 +618,8 @@ def _generate_upload_1000_rows(rng: np.random.Generator) -> list[dict[str, Any]]
         full_name = f"{rng.choice(FIRST_NAMES)} {rng.choice(LAST_NAMES)}"
         plan = str(rng.choice(["Basic", "Standard", "Premium"], p=[0.40, 0.38, 0.22]))
         snap_dt = base_snapshot - timedelta(days=int(rng.integers(0, 5)))
+        track_last_login = bool(rng.random() >= 0.05)
 
-        # %6 oranında yeni abone (< 20 gün -> payments_due=0 olabilsin)
         if rng.random() < 0.06:
             started_dt = snap_dt - timedelta(days=int(rng.integers(5, 19)))
         else:
@@ -577,14 +638,10 @@ def _generate_upload_1000_rows(rng: np.random.Generator) -> list[dict[str, Any]]
                 p=[0.46, 0.23, 0.11, 0.06, 0.14],
             )
         )
-        beh = _generate_consistent_behavior(
-            rng=rng,
-            segment=segment,
-            periods=[period],
-            current_period=period,
-            snapshot_date=snap_dt,
-            null_login_rate=0.05,
-        )
+        events: list[LoginEvent] = []
+        _append_initial_login_events(rng, events, segment, [period], snap_dt)
+        login_m = derive_login_metrics(events, snap_dt, track_last_login=track_last_login)
+        beh = _generate_payment_and_support(rng, segment, [period], snap_dt, login_m)
         rows.append(_row_from_snapshot(period, snap_dt, beh, churn_label=None))
 
     return rows

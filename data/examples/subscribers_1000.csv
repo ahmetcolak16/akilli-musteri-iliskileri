@@ -1,1001 +1,1001 @@
 subscriber_id,full_name,snapshot_date,last_login_at,logins_last_30d,logins_prev_30d,usage_minutes_last_30d,subscription_started_at,payments_due_last_90d,late_payments_last_90d,latest_support_message,subscription_plan
-SUB-0001,Kerem Aydın,2026-12-05,2026-12-02T08:50:00Z,30,18,831,2025-04-26,3,0,,Standard
-SUB-0002,İrem Çelik,2026-12-03,2026-12-02T17:21:00Z,28,18,710,2026-08-31,4,0,,Standard
-SUB-0003,Oğuz Kılıç,2026-12-05,2026-11-28T12:04:00Z,9,23,176,2026-10-03,2,1,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Standard
-SUB-0004,Zeynep Karaca,2026-12-03,2026-10-14T13:48:00Z,0,2,0,2026-01-21,3,0,,Standard
-SUB-0005,Ceren Aksoy,2026-12-03,2026-11-21T14:34:00Z,3,10,52,2026-10-25,1,1,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Basic
-SUB-0006,Kaan Polat,2026-12-05,2026-11-13T22:12:00Z,8,18,66,2025-11-01,3,1,,Standard
-SUB-0007,Eren Yıldız,2026-12-03,2026-11-14T19:19:00Z,7,17,111,2026-04-23,3,0,,Basic
-SUB-0008,Arda Şahin,2026-12-05,2026-10-11T12:14:00Z,0,3,0,2025-03-05,3,0,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Basic
-SUB-0009,Emre Bulut,2026-12-05,2026-11-28T10:04:00Z,10,8,200,2025-08-06,4,1,,Premium
-SUB-0010,Buse Karaca,2026-12-03,2026-09-04T18:39:00Z,0,0,0,2025-10-21,3,0,,Basic
-SUB-0011,Burak Demir,2026-12-07,2026-12-02T15:47:00Z,6,0,99,2026-11-30,0,0,,Standard
-SUB-0012,Arda Bulut,2026-12-05,2026-11-20T10:29:00Z,6,5,125,2026-04-24,3,2,,Basic
-SUB-0013,Serkan Yılmaz,2026-12-05,2026-11-29T15:08:00Z,18,17,519,2025-11-14,3,0,,Basic
-SUB-0014,Derya Koç,2026-12-04,,29,19,526,2025-07-19,3,0,,Standard
-SUB-0015,İrem Arslan,2026-12-06,2026-11-20T06:17:00Z,3,23,57,2025-02-25,4,1,,Basic
-SUB-0016,İrem Arslan,2026-12-03,2026-10-17T12:53:00Z,0,6,0,2025-12-31,3,0,,Premium
-SUB-0017,Kerem Kurt,2026-12-06,2026-12-04T10:18:00Z,15,10,446,2025-04-05,3,0,,Basic
-SUB-0018,İrem Aksoy,2026-12-07,2026-11-27T15:25:00Z,2,24,28,2026-06-07,3,0,,Basic
-SUB-0019,Arda Arslan,2026-12-07,2026-12-04T14:17:00Z,14,15,363,2026-09-11,4,1,,Basic
-SUB-0020,Mert Demir,2026-12-04,2026-11-17T13:38:00Z,8,7,184,2026-08-01,3,3,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Basic
-SUB-0021,Aslı Tekin,2026-12-06,2026-11-17T07:39:00Z,4,23,49,2025-03-10,3,0,,Standard
-SUB-0022,Canan Karaca,2026-12-03,2026-11-29T11:55:00Z,24,17,399,2025-05-21,4,0,,Standard
-SUB-0023,Mert Kaya,2026-12-07,2026-12-04T17:48:00Z,4,0,59,2026-11-23,0,0,,Basic
-SUB-0024,Elif Bulut,2026-12-05,2026-11-30T22:24:00Z,28,8,517,2025-11-19,3,0,,Premium
-SUB-0025,Murat Aksoy,2026-12-07,2026-12-03T19:34:00Z,29,23,877,2026-09-30,2,0,,Premium
-SUB-0026,Aslı Öztürk,2026-12-07,2026-11-17T07:08:00Z,9,22,141,2025-02-17,3,0,,Standard
-SUB-0027,Emre Erdem,2026-12-04,2026-11-26T14:46:00Z,2,13,38,2026-04-02,3,0,,Basic
-SUB-0028,Zeynep Karaca,2026-12-03,2026-10-22T17:30:00Z,0,5,0,2026-09-13,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Standard
-SUB-0029,Melis Yıldız,2026-12-04,2026-09-02T19:59:00Z,0,0,0,2026-08-03,4,0,,Premium
-SUB-0030,Aslı Yıldız,2026-12-07,2026-11-19T21:47:00Z,5,18,71,2026-08-11,3,0,,Standard
-SUB-0031,Gamze Aksoy,2026-12-04,2026-12-03T21:49:00Z,28,25,730,2026-09-04,3,0,,Basic
-SUB-0032,Oğuz Doğan,2026-12-07,2026-12-06T12:46:00Z,15,16,359,2025-11-10,3,0,,Basic
-SUB-0033,Deniz Öztürk,2026-12-05,2026-11-19T06:05:00Z,1,11,15,2026-08-16,3,0,,Premium
-SUB-0034,İrem Doğan,2026-12-05,2026-12-05T19:50:00Z,23,22,685,2025-07-12,3,0,,Basic
-SUB-0035,Mert Şahin,2026-12-04,2026-11-29T06:54:00Z,10,0,279,2026-11-17,0,0,,Basic
-SUB-0036,Seda Örnek,2026-12-07,2026-10-02T20:14:00Z,0,0,0,2026-09-30,2,0,,Basic
-SUB-0037,Ece Aksoy,2026-12-04,2026-11-28T15:37:00Z,7,8,161,2026-01-15,3,0,,Standard
-SUB-0038,Ece Kılıç,2026-12-07,,1,17,15,2025-08-02,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Basic
-SUB-0039,Arda Erdem,2026-12-03,2026-11-07T13:34:00Z,5,19,96,2026-05-18,3,0,,Standard
-SUB-0040,Mert Aksoy,2026-12-04,2026-12-02T13:47:00Z,24,26,456,2026-02-12,3,0,,Standard
-SUB-0041,Tolga Arslan,2026-12-06,2026-12-03T11:33:00Z,17,8,307,2025-03-18,3,0,,Standard
-SUB-0042,Tolga Doğan,2026-12-06,2026-11-20T21:07:00Z,3,17,42,2025-11-12,3,0,,Premium
-SUB-0043,Seda Karaca,2026-12-06,2026-12-05T15:20:00Z,27,10,405,2026-10-06,2,0,,Premium
-SUB-0044,Ece Öztürk,2026-12-05,2026-12-02T12:30:00Z,19,21,471,2025-05-16,4,0,,Basic
-SUB-0045,Serkan Aydın,2026-12-04,2026-11-29T18:09:00Z,26,20,609,2025-03-12,3,0,,Standard
-SUB-0046,Selin Arslan,2026-12-04,2026-12-01T13:55:00Z,12,14,331,2026-07-31,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Premium
-SUB-0047,Arda Koç,2026-12-03,2026-11-30T17:24:00Z,15,13,437,2025-10-16,3,1,,Standard
-SUB-0048,Yusuf Öztürk,2026-12-05,2026-10-18T14:25:00Z,0,8,0,2026-04-01,3,1,,Basic
-SUB-0049,Seda Kaya,2026-12-05,2026-11-24T11:11:00Z,8,10,99,2026-10-17,2,1,,Standard
-SUB-0050,Deniz Şahin,2026-12-05,2026-12-03T19:37:00Z,9,8,228,2025-10-31,3,0,,Basic
-SUB-0051,Ayşe Öztürk,2026-12-04,2026-12-04T17:25:00Z,26,17,569,2025-06-13,4,0,,Premium
-SUB-0052,Defne Bulut,2026-12-04,2026-11-01T22:51:00Z,0,1,0,2026-04-21,4,0,,Basic
-SUB-0053,İrem Demir,2026-12-07,,0,0,0,2026-05-15,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Standard
-SUB-0054,Oğuz Öztürk,2026-12-07,,0,0,0,2025-04-23,3,0,,Standard
-SUB-0055,İrem Örnek,2026-12-06,2026-12-06T13:51:00Z,12,0,313,2026-11-22,0,0,,Standard
-SUB-0056,Aslı Polat,2026-12-04,2026-12-02T11:26:00Z,29,18,503,2025-10-15,3,0,,Basic
-SUB-0057,Buse Aydın,2026-12-05,2026-10-08T12:29:00Z,0,16,0,2026-07-03,3,0,,Basic
-SUB-0058,Seda Yıldız,2026-12-07,2026-12-02T22:57:00Z,3,0,36,2026-11-28,0,0,,Basic
-SUB-0059,Oğuz Bulut,2026-12-06,2026-11-22T16:39:00Z,4,9,81,2025-11-05,3,3,,Premium
-SUB-0060,Barış Kılıç,2026-12-07,2026-10-28T13:51:00Z,0,9,0,2026-09-24,4,0,,Premium
-SUB-0061,Kaan Şahin,2026-12-03,2026-12-01T21:25:00Z,21,18,655,2026-07-11,3,0,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Premium
-SUB-0062,Barış Kaya,2026-12-07,2026-12-01T21:41:00Z,27,13,564,2025-06-11,3,0,,Standard
-SUB-0063,Selin Çelik,2026-12-06,2026-12-02T13:33:00Z,19,10,433,2026-08-21,3,0,,Basic
-SUB-0064,Aslı Kaya,2026-12-06,2026-12-06T20:42:00Z,14,12,208,2026-03-31,3,1,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Standard
-SUB-0065,Deniz Kurt,2026-12-07,2026-12-04T14:00:00Z,17,19,418,2025-08-04,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
-SUB-0066,Gamze Koç,2026-12-06,2026-11-17T15:47:00Z,1,13,21,2025-02-15,3,1,,Premium
-SUB-0067,Selin Demir,2026-12-06,2026-12-05T18:18:00Z,8,0,135,2026-11-21,0,0,,Basic
-SUB-0068,Oğuz Aksoy,2026-12-03,2026-10-28T14:07:00Z,0,3,0,2025-06-16,3,0,,Standard
-SUB-0069,Defne Kaya,2026-12-05,2026-11-21T13:35:00Z,2,23,22,2026-09-03,3,0,,Basic
-SUB-0070,Arda Örnek,2026-12-07,2026-12-06T17:31:00Z,25,19,599,2026-06-06,3,0,,Standard
-SUB-0071,Buse Aksoy,2026-12-05,2026-11-30T19:53:00Z,5,0,64,2026-11-30,0,0,,Standard
-SUB-0072,Mert Şahin,2026-12-06,2026-12-02T13:52:00Z,29,25,882,2025-02-19,3,0,,Basic
-SUB-0073,Oğuz Yıldız,2026-12-04,2026-12-04T14:05:00Z,27,18,798,2025-02-25,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
-SUB-0074,Elif Arslan,2026-12-04,2026-11-19T15:56:00Z,4,14,51,2025-09-21,3,0,,Premium
-SUB-0075,Emre Erdem,2026-12-06,2026-12-03T18:35:00Z,29,8,533,2026-07-19,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
-SUB-0076,Ece Tekin,2026-12-07,2026-11-15T10:08:00Z,8,8,135,2026-10-04,2,1,,Basic
-SUB-0077,Zeynep Polat,2026-12-07,2026-11-14T15:25:00Z,1,13,11,2025-02-05,3,1,,Premium
-SUB-0078,Burak Yılmaz,2026-12-07,2026-09-09T18:44:00Z,0,0,0,2026-05-23,3,0,,Basic
-SUB-0079,Canan Örnek,2026-12-04,2026-11-08T16:10:00Z,9,6,123,2026-02-09,3,1,,Basic
-SUB-0080,İrem Polat,2026-12-04,2026-11-11T06:56:00Z,6,15,65,2025-07-06,3,0,,Premium
-SUB-0081,Canan Tekin,2026-12-06,2026-12-05T22:08:00Z,13,14,404,2025-11-20,3,0,,Standard
-SUB-0082,Mert Polat,2026-12-07,2026-11-21T15:39:00Z,1,7,13,2026-11-01,1,0,,Basic
-SUB-0083,Arda Arslan,2026-12-04,2026-11-28T17:37:00Z,27,25,544,2025-05-14,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Standard
-SUB-0084,İrem Koç,2026-12-04,2026-12-01T19:37:00Z,18,13,293,2026-05-02,3,0,,Basic
-SUB-0085,Burak Öztürk,2026-12-06,2026-11-09T17:59:00Z,9,19,109,2025-09-02,3,0,,Standard
-SUB-0086,Gamze Öztürk,2026-12-04,2026-12-04T12:24:00Z,22,20,453,2025-07-03,3,0,,Premium
-SUB-0087,Buse Kurt,2026-12-07,2026-12-03T17:07:00Z,20,16,325,2025-09-11,3,1,,Standard
-SUB-0088,Ceren Arslan,2026-12-07,2026-11-11T10:17:00Z,2,13,22,2025-07-06,3,1,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Standard
-SUB-0089,Buse Aydın,2026-12-03,2026-12-03T15:01:00Z,26,19,551,2026-04-14,3,0,,Standard
-SUB-0090,Emre Çelik,2026-12-03,2026-11-24T10:24:00Z,5,20,77,2025-04-27,4,0,,Premium
-SUB-0091,Seda Örnek,2026-12-04,2026-11-29T11:15:00Z,25,17,640,2026-08-24,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Standard
-SUB-0092,Gamze Kaya,2026-12-07,2026-09-26T17:46:00Z,0,0,0,2026-01-13,3,0,,Basic
-SUB-0093,Canan Kılıç,2026-12-07,2026-11-25T19:14:00Z,12,9,131,2026-02-03,3,1,,Basic
-SUB-0094,İrem Aksoy,2026-12-05,2026-11-06T22:01:00Z,4,13,64,2026-07-10,3,0,,Premium
-SUB-0095,Defne Aksoy,2026-12-03,2026-12-01T17:49:00Z,19,16,386,2026-07-07,3,0,,Basic
-SUB-0096,Barış Öztürk,2026-12-07,2026-12-03T15:16:00Z,29,18,456,2025-12-21,3,1,,Premium
-SUB-0097,Kerem Polat,2026-12-04,2026-11-29T15:32:00Z,20,23,589,2025-07-06,3,0,,Basic
-SUB-0098,Onur Öztürk,2026-12-06,2026-10-21T12:13:00Z,0,12,0,2025-07-04,3,0,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Basic
-SUB-0099,Arda Kılıç,2026-12-07,2026-12-05T09:52:00Z,30,26,662,2025-08-09,4,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Premium
-SUB-0100,Ceren Kurt,2026-12-06,2026-09-10T13:01:00Z,0,0,0,2025-07-08,3,0,,Standard
-SUB-0101,Tolga Koç,2026-12-06,2026-11-11T11:27:00Z,3,12,33,2025-07-01,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Standard
-SUB-0102,Melis Polat,2026-12-04,2026-11-13T09:28:00Z,6,22,115,2026-07-12,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Standard
-SUB-0103,Burak Karaca,2026-12-05,2026-11-21T12:20:00Z,4,7,60,2026-07-10,3,1,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Standard
-SUB-0104,Seda Şahin,2026-12-07,2026-12-06T17:31:00Z,18,19,496,2026-01-10,4,1,,Basic
-SUB-0105,Ece Doğan,2026-12-07,2026-12-03T22:57:00Z,30,23,689,2025-10-26,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Premium
-SUB-0106,Selin Kılıç,2026-12-04,2026-11-30T21:48:00Z,22,20,478,2025-04-20,3,0,,Basic
-SUB-0107,Seda Bulut,2026-12-05,2026-12-01T11:09:00Z,30,18,624,2026-03-19,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
-SUB-0108,Oğuz Yılmaz,2026-12-06,2026-11-08T07:55:00Z,9,18,174,2026-07-07,3,0,Bu ay sonunda aboneliğimin iptal edilmesini talep ediyorum.,Premium
-SUB-0109,Onur Yıldız,2026-12-07,2026-11-08T20:52:00Z,4,17,69,2026-06-01,3,0,,Standard
-SUB-0110,Yusuf Kılıç,2026-12-07,2026-12-05T16:57:00Z,12,6,263,2025-12-17,3,3,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Standard
-SUB-0111,Kaan Karaca,2026-12-05,2026-12-01T09:50:00Z,15,16,241,2025-03-24,3,0,,Premium
-SUB-0112,Ece Örnek,2026-12-05,2026-11-29T06:34:00Z,26,19,540,2026-01-05,3,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Standard
-SUB-0113,Kaan Doğan,2026-12-05,2026-08-21T07:34:00Z,0,0,0,2025-02-27,3,0,,Basic
-SUB-0114,Ceren Aksoy,2026-12-05,2026-11-07T14:54:00Z,8,18,159,2026-03-07,3,1,,Basic
-SUB-0115,Serkan Kurt,2026-12-07,2026-11-30T19:26:00Z,1,12,14,2025-03-08,3,1,,Basic
-SUB-0116,Aslı Kılıç,2026-12-07,2026-11-26T20:21:00Z,9,6,194,2025-02-18,3,3,,Basic
-SUB-0117,Zeynep Yılmaz,2026-12-03,2026-10-19T20:23:00Z,0,13,0,2025-03-29,3,0,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Standard
-SUB-0118,Aslı Öztürk,2026-12-05,2026-11-30T12:30:00Z,27,8,852,2026-09-06,4,0,,Premium
-SUB-0119,Onur Örnek,2026-12-03,2026-11-23T09:30:00Z,7,15,101,2026-09-19,3,1,,Basic
-SUB-0120,Eren Aksoy,2026-12-06,2026-11-18T13:10:00Z,11,11,228,2026-02-12,3,1,,Basic
-SUB-0121,Ceren Kılıç,2026-12-05,2026-11-11T15:31:00Z,10,7,115,2025-03-28,3,3,,Basic
-SUB-0122,İrem Yıldız,2026-12-05,2026-11-11T16:58:00Z,2,11,31,2025-02-11,3,1,,Standard
-SUB-0123,Buse Yıldız,2026-12-04,2026-11-30T11:26:00Z,24,16,705,2025-09-07,3,0,,Premium
-SUB-0124,Ceren Kaya,2026-12-05,2026-11-30T12:11:00Z,24,21,657,2026-10-02,2,0,,Premium
-SUB-0125,Selin Polat,2026-12-05,2026-11-30T21:43:00Z,14,13,269,2026-08-21,3,0,,Basic
-SUB-0126,Oğuz Aydın,2026-12-05,2026-12-02T13:28:00Z,24,13,640,2026-05-24,3,0,,Basic
-SUB-0127,Selin Çelik,2026-12-06,2026-12-06T18:10:00Z,19,12,400,2026-05-30,3,0,,Premium
-SUB-0128,Zeynep Öztürk,2026-12-06,2026-11-21T16:59:00Z,5,15,95,2025-11-19,3,2,,Basic
-SUB-0129,Murat Yılmaz,2026-12-04,2026-11-17T18:33:00Z,3,10,38,2025-07-29,3,0,,Standard
-SUB-0130,Arda Aydın,2026-12-04,2026-11-29T16:37:00Z,4,7,62,2025-01-27,3,3,,Premium
-SUB-0131,Tolga Koç,2026-12-06,2026-12-02T17:11:00Z,7,0,151,2026-11-29,0,0,Bu ay sonunda aboneliğimin iptal edilmesini talep ediyorum.,Basic
-SUB-0132,Barış Kurt,2026-12-03,2026-11-28T06:25:00Z,30,23,940,2025-01-23,3,0,,Basic
-SUB-0133,Tolga Aydın,2026-12-04,,24,18,765,2025-05-10,3,0,,Basic
-SUB-0134,Aslı Yıldız,2026-12-06,2026-12-05T20:31:00Z,12,11,256,2025-07-08,3,0,,Basic
-SUB-0135,Ceren Şahin,2026-12-05,2026-10-19T13:07:00Z,0,12,0,2025-01-29,3,0,,Premium
-SUB-0136,Selin Kılıç,2026-12-04,2026-11-29T14:24:00Z,12,13,197,2025-09-15,3,0,,Premium
-SUB-0137,Barış Örnek,2026-12-04,2026-11-28T09:31:00Z,29,15,850,2025-09-13,3,0,,Basic
-SUB-0138,Ece Yılmaz,2026-12-04,2026-10-07T20:11:00Z,0,16,0,2026-07-20,3,0,,Basic
-SUB-0139,Ayşe Demir,2026-12-06,2026-11-21T22:54:00Z,5,17,63,2026-04-16,3,0,,Basic
-SUB-0140,Barış Yılmaz,2026-12-06,2026-11-04T12:21:00Z,0,14,0,2025-06-07,3,0,,Basic
-SUB-0141,Selin Yıldız,2026-12-04,2026-10-17T14:53:00Z,0,10,0,2025-04-14,3,0,,Standard
-SUB-0142,Barış Demir,2026-12-03,2026-12-01T14:03:00Z,16,0,386,2026-11-17,0,0,,Standard
-SUB-0143,Eren Polat,2026-12-03,2026-11-28T18:44:00Z,25,14,465,2026-02-16,3,0,,Basic
-SUB-0144,Murat Aydın,2026-12-06,,0,0,0,2026-11-27,0,0,,Basic
-SUB-0145,Serkan Kurt,2026-12-05,2026-12-05T22:34:00Z,17,20,486,2026-09-22,3,0,,Standard
-SUB-0146,Yusuf Kurt,2026-12-03,2026-11-27T07:01:00Z,10,11,152,2026-07-12,3,0,,Basic
-SUB-0147,Derya Örnek,2026-12-04,2026-10-27T11:10:00Z,0,9,0,2026-01-20,3,0,,Premium
-SUB-0148,Kaan Çelik,2026-12-07,2026-11-29T09:18:00Z,5,14,44,2025-08-15,3,0,,Basic
-SUB-0149,Derya Koç,2026-12-06,2026-11-15T17:37:00Z,5,16,77,2026-04-29,3,0,,Standard
-SUB-0150,Yusuf Yıldız,2026-12-05,2026-11-01T20:27:00Z,0,8,0,2026-04-01,3,0,,Basic
-SUB-0151,Onur Yıldız,2026-12-04,2026-11-23T17:28:00Z,8,17,70,2025-02-19,4,0,,Premium
-SUB-0152,Defne Bulut,2026-12-05,2026-12-02T18:42:00Z,16,19,348,2026-07-07,3,0,,Standard
-SUB-0153,Deniz Bulut,2026-12-07,2026-12-06T22:30:00Z,21,20,381,2026-02-21,3,0,,Standard
-SUB-0154,Eren Karaca,2026-12-06,2026-11-15T16:43:00Z,10,21,198,2026-05-24,4,0,,Basic
-SUB-0155,Gamze Şahin,2026-12-03,2026-12-01T06:19:00Z,12,18,254,2026-05-27,3,1,,Basic
-SUB-0156,Onur Kaya,2026-12-04,2026-11-28T22:26:00Z,21,14,365,2025-05-28,3,0,,Standard
-SUB-0157,Arda Örnek,2026-12-07,2026-12-06T06:01:00Z,18,21,269,2026-07-11,3,0,,Basic
-SUB-0158,Gamze Şahin,2026-12-05,2026-11-30T17:09:00Z,26,24,787,2025-09-22,3,0,,Basic
-SUB-0159,Arda Kaya,2026-12-03,,4,21,42,2025-12-15,3,0,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Premium
-SUB-0160,Ceren Karaca,2026-12-04,2026-12-01T09:02:00Z,29,21,720,2026-06-10,3,0,,Standard
-SUB-0161,Kerem Kılıç,2026-12-05,2026-11-21T06:52:00Z,1,12,22,2025-03-13,4,4,,Premium
-SUB-0162,Selin Bulut,2026-12-04,2026-11-17T08:39:00Z,8,24,104,2026-09-10,3,0,,Standard
-SUB-0163,Oğuz Yılmaz,2026-12-05,2026-11-05T08:22:00Z,0,16,0,2025-03-12,3,1,,Standard
-SUB-0164,Selin Yıldız,2026-12-06,2026-12-04T07:41:00Z,26,24,797,2026-06-26,4,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Premium
-SUB-0165,Emre Doğan,2026-12-07,2026-12-06T06:26:00Z,10,13,233,2026-08-04,4,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Standard
-SUB-0166,Kaan Koç,2026-12-07,2026-12-01T15:31:00Z,16,8,351,2026-08-09,3,1,,Basic
-SUB-0167,Zeynep Erdem,2026-12-04,2026-12-01T06:22:00Z,5,0,105,2026-11-28,0,0,,Standard
-SUB-0168,Selin Kaya,2026-12-04,2026-11-30T06:58:00Z,20,22,561,2025-12-02,3,0,,Basic
-SUB-0169,Tolga Yılmaz,2026-12-04,2026-12-01T07:59:00Z,29,8,482,2025-07-12,3,0,,Premium
-SUB-0170,Ayşe Doğan,2026-12-07,2026-12-06T14:02:00Z,9,11,279,2025-02-10,3,0,,Standard
-SUB-0171,Kerem Bulut,2026-12-03,2026-11-28T11:31:00Z,22,24,646,2025-07-18,4,0,,Basic
-SUB-0172,Arda Örnek,2026-12-05,2026-12-01T11:18:00Z,25,17,468,2026-06-24,3,0,,Basic
-SUB-0173,Buse Yıldız,2026-12-05,2026-12-02T17:44:00Z,22,14,357,2026-01-28,3,0,,Basic
-SUB-0174,Selin Demir,2026-12-05,2026-12-04T09:26:00Z,17,18,396,2025-07-28,3,0,,Standard
-SUB-0175,Tolga Koç,2026-12-07,2026-12-02T13:23:00Z,17,13,297,2026-03-31,3,0,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Basic
-SUB-0176,Selin Koç,2026-12-04,2026-11-12T18:50:00Z,8,17,138,2026-10-02,2,0,,Premium
-SUB-0177,Derya Aydın,2026-12-04,2026-11-29T17:08:00Z,30,25,835,2026-04-15,3,0,,Premium
-SUB-0178,Ece Yılmaz,2026-12-03,2026-11-30T20:25:00Z,24,15,450,2025-02-05,3,0,,Basic
-SUB-0179,Seda Çelik,2026-12-04,2026-12-02T15:33:00Z,21,15,351,2025-12-10,3,0,,Basic
-SUB-0180,Burak Örnek,2026-12-04,2026-11-09T11:15:00Z,4,12,71,2026-07-15,4,0,,Premium
-SUB-0181,Elif Öztürk,2026-12-06,2026-12-02T08:23:00Z,22,17,410,2025-10-12,3,0,,Basic
-SUB-0182,Serkan Aksoy,2026-12-05,2026-12-05T10:28:00Z,24,10,532,2026-01-01,4,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Standard
-SUB-0183,Serkan Doğan,2026-12-06,2026-12-06T16:04:00Z,22,15,408,2025-07-14,3,0,,Basic
-SUB-0184,Melis Şahin,2026-12-04,2026-12-01T15:28:00Z,2,11,28,2025-02-25,3,1,,Basic
-SUB-0185,Onur Koç,2026-12-07,2026-12-02T19:01:00Z,3,14,36,2026-06-28,3,1,,Basic
-SUB-0186,Elif Aksoy,2026-12-03,,0,0,0,2026-11-19,0,0,,Premium
-SUB-0187,Burak Örnek,2026-12-07,2026-11-26T21:36:00Z,1,21,18,2025-08-05,3,0,,Standard
-SUB-0188,Ece Örnek,2026-12-04,2026-11-22T17:18:00Z,4,17,41,2026-06-13,3,1,,Standard
-SUB-0189,Selin Yıldız,2026-12-07,,3,20,34,2026-07-19,3,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Basic
-SUB-0190,Defne Kurt,2026-12-06,2026-12-02T16:37:00Z,14,9,327,2026-01-01,4,0,,Standard
-SUB-0191,Murat Örnek,2026-12-07,2026-10-27T21:50:00Z,0,3,0,2026-05-09,3,0,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Basic
-SUB-0192,Elif Bulut,2026-12-07,2026-11-15T08:44:00Z,7,22,87,2026-06-28,3,1,,Basic
-SUB-0193,Burak Kaya,2026-12-05,2026-10-07T18:00:00Z,0,2,0,2025-08-08,3,0,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Basic
-SUB-0194,Murat Yıldız,2026-12-04,2026-12-04T22:24:00Z,26,13,592,2026-06-01,3,1,,Premium
-SUB-0195,Mert Yıldız,2026-12-03,2026-11-29T13:19:00Z,11,13,257,2025-06-24,3,0,,Standard
-SUB-0196,Ece Aksoy,2026-12-06,2026-11-02T13:09:00Z,0,16,0,2025-10-09,3,0,,Premium
-SUB-0197,Arda Bulut,2026-12-06,,6,15,73,2025-07-07,3,1,,Basic
-SUB-0198,Elif Kılıç,2026-12-06,2026-10-30T12:48:00Z,0,12,0,2025-11-08,3,0,,Basic
-SUB-0199,Murat Doğan,2026-12-05,2026-12-01T10:58:00Z,20,11,455,2025-08-18,3,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Premium
-SUB-0200,Oğuz Aydın,2026-12-07,2026-12-01T20:53:00Z,23,9,583,2025-04-01,3,0,,Basic
-SUB-0201,Buse Kılıç,2026-12-03,2026-10-19T08:00:00Z,0,7,0,2026-02-05,3,0,,Standard
-SUB-0202,Selin Yıldız,2026-12-07,2026-11-26T19:37:00Z,6,18,94,2025-07-02,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Standard
-SUB-0203,Ayşe Bulut,2026-12-03,2026-12-02T22:35:00Z,16,19,462,2026-02-14,3,0,,Standard
-SUB-0204,Ece Öztürk,2026-12-06,2026-12-01T12:30:00Z,7,0,145,2026-11-26,0,0,,Standard
-SUB-0205,Serkan Aksoy,2026-12-07,2026-11-02T21:36:00Z,0,13,0,2025-05-25,4,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
-SUB-0206,Murat Demir,2026-12-05,2026-11-06T14:49:00Z,3,22,48,2025-07-07,3,0,,Standard
-SUB-0207,Ceren Kurt,2026-12-04,2026-11-30T20:21:00Z,22,24,346,2025-09-11,3,0,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Standard
-SUB-0208,Elif Kaya,2026-12-04,2026-11-29T16:32:00Z,30,26,907,2025-09-22,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Basic
-SUB-0209,Seda Kaya,2026-12-07,2026-11-30T20:14:00Z,2,0,26,2026-11-27,0,0,,Premium
-SUB-0210,Murat Erdem,2026-12-05,2026-12-04T22:19:00Z,23,18,528,2026-07-12,3,1,,Premium
-SUB-0211,Canan Koç,2026-12-05,2026-10-27T16:19:00Z,0,11,0,2025-09-30,3,0,,Basic
-SUB-0212,Elif Yıldız,2026-12-03,2026-09-19T08:37:00Z,0,0,0,2025-09-11,3,1,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Basic
-SUB-0213,Deniz Koç,2026-12-03,2026-11-29T07:24:00Z,27,8,458,2026-03-16,3,0,,Basic
-SUB-0214,Gamze Aksoy,2026-12-04,2026-12-03T17:31:00Z,30,25,933,2025-03-20,3,1,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Basic
-SUB-0215,Eren Karaca,2026-12-07,2026-08-28T19:05:00Z,0,0,0,2026-03-21,3,0,,Standard
-SUB-0216,Canan Kaya,2026-12-03,2026-12-03T18:33:00Z,27,26,655,2025-03-22,3,0,,Premium
-SUB-0217,Defne Yıldız,2026-12-03,2026-11-10T19:22:00Z,3,12,40,2025-04-05,3,0,,Standard
-SUB-0218,Arda Koç,2026-12-03,2026-10-10T20:04:00Z,0,12,0,2026-03-25,3,0,,Basic
-SUB-0219,Defne Yıldız,2026-12-05,2026-11-30T21:23:00Z,27,18,786,2026-02-10,3,0,,Premium
-SUB-0220,Elif Polat,2026-12-04,2026-11-12T15:13:00Z,5,18,63,2025-10-25,3,0,,Basic
-SUB-0221,Ayşe Yıldız,2026-12-06,2026-11-14T18:40:00Z,4,12,67,2026-05-09,3,0,,Premium
-SUB-0222,Elif Erdem,2026-12-06,2026-12-06T20:51:00Z,29,23,422,2025-02-03,3,0,,Premium
-SUB-0223,Yusuf Kaya,2026-12-04,2026-12-02T11:14:00Z,21,12,661,2026-04-13,3,0,,Standard
-SUB-0224,Zeynep Yılmaz,2026-12-05,2026-11-16T08:15:00Z,5,13,61,2026-10-24,1,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Premium
-SUB-0225,Ayşe Polat,2026-12-04,2026-11-28T15:15:00Z,19,18,423,2026-04-21,3,0,,Basic
-SUB-0226,Buse Yılmaz,2026-12-07,,28,22,642,2026-01-01,3,0,,Standard
-SUB-0227,Arda Aksoy,2026-12-07,2026-10-26T14:26:00Z,0,14,0,2025-03-28,4,0,,Premium
-SUB-0228,Ceren Örnek,2026-12-07,2026-09-28T10:09:00Z,0,0,0,2026-09-06,3,1,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Premium
-SUB-0229,Emre Şahin,2026-12-04,2026-11-28T11:12:00Z,25,10,637,2025-11-24,3,0,,Standard
-SUB-0230,Melis Kurt,2026-12-05,2026-11-05T07:34:00Z,0,4,0,2025-05-10,3,0,,Basic
-SUB-0231,Oğuz Aydın,2026-12-07,2026-11-22T18:47:00Z,2,19,21,2025-12-20,3,0,,Premium
-SUB-0232,Arda Karaca,2026-12-04,2026-11-28T21:45:00Z,9,0,222,2026-11-23,0,0,,Basic
-SUB-0233,Canan Demir,2026-12-07,2026-11-13T08:13:00Z,3,21,53,2025-03-13,3,0,,Premium
-SUB-0234,Oğuz Şahin,2026-12-03,2026-11-30T13:45:00Z,16,19,450,2025-09-05,3,0,,Standard
-SUB-0235,Barış Kaya,2026-12-07,2026-12-06T10:56:00Z,17,15,336,2025-09-27,3,0,,Standard
-SUB-0236,Deniz Tekin,2026-12-04,2026-12-02T15:17:00Z,19,15,308,2025-11-26,3,0,,Standard
-SUB-0237,Seda Örnek,2026-12-07,,12,12,282,2025-04-13,3,0,,Basic
-SUB-0238,Burak Doğan,2026-12-06,2026-11-10T21:58:00Z,5,5,58,2026-02-10,3,2,,Standard
-SUB-0239,Tolga Öztürk,2026-12-07,2026-12-03T13:59:00Z,17,19,522,2025-04-21,3,0,,Premium
-SUB-0240,Melis Yıldız,2026-12-06,2026-12-02T08:49:00Z,23,17,600,2025-10-31,3,1,,Premium
-SUB-0241,Barış Aydın,2026-12-03,2026-12-01T14:21:00Z,19,20,499,2026-08-13,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Basic
-SUB-0242,Murat Kurt,2026-12-04,2026-11-28T08:48:00Z,22,9,698,2025-07-28,3,0,,Standard
-SUB-0243,Derya Doğan,2026-12-07,2026-12-06T14:11:00Z,25,9,416,2025-02-23,3,1,,Premium
-SUB-0244,Emre Şahin,2026-12-03,2026-11-10T20:17:00Z,1,11,14,2025-03-21,3,0,,Premium
-SUB-0245,Arda Şahin,2026-12-06,2026-09-18T18:13:00Z,0,0,0,2025-03-11,3,0,,Basic
-SUB-0246,Buse Öztürk,2026-12-07,2026-12-04T16:47:00Z,30,12,506,2025-07-10,3,0,,Standard
-SUB-0247,Murat Kaya,2026-12-03,2026-11-18T10:16:00Z,2,15,43,2025-09-02,3,3,,Standard
-SUB-0248,Ceren Kaya,2026-12-06,2026-12-03T10:52:00Z,28,14,776,2026-09-11,4,0,,Basic
-SUB-0249,Buse Çelik,2026-12-06,2026-11-14T20:51:00Z,2,17,19,2025-10-15,3,0,,Basic
-SUB-0250,Elif Yıldız,2026-12-06,,0,12,0,2026-06-06,3,0,,Basic
-SUB-0251,Tolga Karaca,2026-12-03,2026-11-17T19:14:00Z,3,15,56,2026-02-21,3,2,,Standard
-SUB-0252,Kerem Örnek,2026-12-04,2026-11-29T19:26:00Z,28,19,528,2026-01-06,3,0,,Standard
-SUB-0253,Kerem Çelik,2026-12-04,2026-12-01T18:05:00Z,11,14,344,2026-07-05,4,0,,Standard
-SUB-0254,Murat Yıldız,2026-12-04,2026-11-24T21:12:00Z,2,11,34,2026-06-07,3,0,,Basic
-SUB-0255,Elif Polat,2026-12-07,2026-11-23T10:09:00Z,1,23,9,2025-05-03,4,0,,Premium
-SUB-0256,Arda Öztürk,2026-12-04,2026-11-09T17:15:00Z,4,14,77,2025-10-22,3,0,,Standard
-SUB-0257,Kaan Demir,2026-12-04,2026-12-03T13:03:00Z,19,20,379,2025-08-22,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
-SUB-0258,Buse Kurt,2026-12-06,2026-12-03T06:04:00Z,25,13,692,2025-03-30,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
-SUB-0259,Kerem Yıldız,2026-12-05,2026-11-01T11:00:00Z,0,3,0,2025-09-14,3,0,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Premium
-SUB-0260,Zeynep Örnek,2026-12-07,2026-12-06T07:36:00Z,2,9,23,2026-01-06,3,1,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Basic
-SUB-0261,Eren Demir,2026-12-04,2026-11-27T12:41:00Z,9,11,95,2025-08-23,3,1,,Premium
-SUB-0262,Oğuz Koç,2026-12-03,2026-12-02T15:17:00Z,8,0,236,2026-11-26,0,0,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Standard
-SUB-0263,Onur Tekin,2026-12-04,2026-11-29T11:55:00Z,24,18,738,2026-05-18,4,0,,Standard
-SUB-0264,Gamze Çelik,2026-12-06,2026-12-06T16:40:00Z,21,19,559,2026-09-22,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Basic
-SUB-0265,Kerem Doğan,2026-12-05,2026-10-11T22:40:00Z,0,4,0,2025-05-26,3,0,,Basic
-SUB-0266,Arda Çelik,2026-12-07,2026-12-02T12:43:00Z,8,8,249,2025-12-03,3,0,,Basic
-SUB-0267,Zeynep Aydın,2026-12-06,2026-08-29T11:28:00Z,0,0,0,2026-04-24,4,0,,Basic
-SUB-0268,Serkan Tekin,2026-12-06,2026-12-01T17:17:00Z,21,13,310,2025-06-01,3,0,,Basic
-SUB-0269,Kerem Tekin,2026-12-07,2026-11-25T15:42:00Z,4,6,75,2026-04-07,3,1,,Standard
-SUB-0270,Kaan Aksoy,2026-12-06,2026-11-30T06:37:00Z,7,8,122,2025-12-30,3,0,,Basic
-SUB-0271,İrem Erdem,2026-12-04,2026-11-26T14:07:00Z,5,10,85,2025-10-22,4,0,,Standard
-SUB-0272,Deniz Polat,2026-12-03,2026-11-27T21:48:00Z,4,0,99,2026-11-16,0,0,,Standard
-SUB-0273,Serkan Aydın,2026-12-04,,20,22,392,2026-06-28,3,0,,Basic
-SUB-0274,Kerem Kaya,2026-12-04,2026-11-10T17:01:00Z,7,22,135,2026-09-01,3,0,,Premium
-SUB-0275,Emre Yılmaz,2026-12-03,2026-12-01T14:27:00Z,28,22,471,2026-04-24,3,0,,Premium
-SUB-0276,Yusuf Doğan,2026-12-06,2026-12-03T21:28:00Z,10,8,204,2025-04-03,3,0,,Basic
-SUB-0277,Arda Doğan,2026-12-03,2026-11-29T13:00:00Z,26,19,666,2025-10-10,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
-SUB-0278,Buse Çelik,2026-12-04,2026-11-24T15:31:00Z,4,5,88,2025-03-19,3,1,,Basic
-SUB-0279,Serkan Kurt,2026-12-07,,0,4,0,2026-05-13,3,1,Bu ay sonunda aboneliğimin iptal edilmesini talep ediyorum.,Standard
-SUB-0280,Kerem Şahin,2026-12-03,2026-11-14T14:22:00Z,8,17,148,2026-09-15,3,0,,Standard
-SUB-0281,Barış Bulut,2026-12-07,2026-12-06T06:03:00Z,6,0,150,2026-11-26,0,0,,Standard
-SUB-0282,Gamze Tekin,2026-12-06,2026-11-09T13:49:00Z,5,12,92,2026-03-23,3,0,,Standard
-SUB-0283,İrem Karaca,2026-12-07,2026-12-06T09:02:00Z,13,16,321,2025-11-05,3,0,,Basic
-SUB-0284,Ece Örnek,2026-12-04,2026-10-25T06:01:00Z,0,14,0,2025-03-04,4,0,,Standard
-SUB-0285,Ece Kılıç,2026-12-03,,0,8,0,2026-05-16,3,0,,Basic
-SUB-0286,Kerem Demir,2026-12-05,2026-12-01T15:41:00Z,21,17,502,2026-04-14,3,0,,Basic
-SUB-0287,Burak Koç,2026-12-05,2026-11-23T11:44:00Z,7,22,118,2026-09-09,3,0,,Standard
-SUB-0288,Defne Örnek,2026-12-05,2026-09-21T18:20:00Z,0,0,0,2025-10-03,3,0,,Premium
-SUB-0289,Elif Erdem,2026-12-07,2026-11-28T14:57:00Z,4,18,64,2026-10-14,2,0,,Standard
-SUB-0290,Barış Bulut,2026-12-03,2026-12-01T20:50:00Z,19,9,527,2025-06-29,3,0,,Premium
-SUB-0291,Derya Şahin,2026-12-07,2026-12-01T16:42:00Z,30,17,675,2025-02-17,3,0,,Basic
-SUB-0292,Eren Kılıç,2026-12-06,2026-11-19T14:58:00Z,3,11,43,2025-04-07,3,3,,Basic
-SUB-0293,İrem Polat,2026-12-06,2026-12-03T16:25:00Z,25,8,574,2026-03-25,3,0,,Standard
-SUB-0294,Ayşe Polat,2026-12-07,2026-11-28T22:08:00Z,7,22,81,2025-06-14,3,0,,Premium
-SUB-0295,Melis Erdem,2026-12-05,2026-12-03T18:23:00Z,24,8,678,2026-05-19,3,0,,Premium
-SUB-0296,Seda Öztürk,2026-12-04,2026-09-25T10:02:00Z,0,0,0,2026-09-21,4,1,,Basic
-SUB-0297,Zeynep Bulut,2026-12-04,,3,24,57,2026-04-28,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Standard
-SUB-0298,Ceren Erdem,2026-12-06,2026-10-18T08:50:00Z,0,10,0,2025-03-20,4,0,,Standard
-SUB-0299,Zeynep Öztürk,2026-12-05,2026-11-26T09:06:00Z,3,12,56,2026-03-25,4,3,,Premium
-SUB-0300,Melis Tekin,2026-12-05,2026-09-18T16:16:00Z,0,0,0,2026-09-14,3,0,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Basic
-SUB-0301,Oğuz Koç,2026-12-06,2026-12-01T18:19:00Z,30,24,586,2026-01-28,3,0,,Basic
-SUB-0302,Yusuf Polat,2026-12-06,2026-11-17T09:20:00Z,9,8,120,2026-06-17,3,1,,Basic
-SUB-0303,Murat Erdem,2026-12-04,2026-11-01T21:34:00Z,0,13,0,2026-04-22,3,0,,Standard
-SUB-0304,Deniz Kılıç,2026-12-04,2026-11-30T12:41:00Z,21,19,653,2025-12-20,3,0,,Standard
-SUB-0305,Ece Karaca,2026-12-04,2026-12-01T13:34:00Z,6,8,179,2025-10-13,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Standard
-SUB-0306,Yusuf Arslan,2026-12-05,2026-11-28T12:43:00Z,7,15,153,2026-07-05,3,3,,Standard
-SUB-0307,Serkan Kılıç,2026-12-04,2026-09-01T20:57:00Z,0,0,0,2026-07-27,3,0,,Standard
-SUB-0308,Onur Kurt,2026-12-05,2026-12-05T19:47:00Z,30,21,557,2025-10-27,3,0,,Premium
-SUB-0309,İrem Arslan,2026-12-05,2026-11-15T18:30:00Z,10,8,128,2026-06-22,3,1,,Basic
-SUB-0310,Oğuz Erdem,2026-12-06,2026-12-06T11:14:00Z,14,14,278,2026-10-24,1,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
-SUB-0311,Ayşe Karaca,2026-12-06,2026-11-27T12:29:00Z,5,18,107,2025-09-05,3,2,,Standard
-SUB-0312,Kerem Aksoy,2026-12-03,2026-11-30T14:07:00Z,25,25,767,2026-05-02,3,0,,Basic
-SUB-0313,Yusuf Doğan,2026-12-03,2026-11-04T10:07:00Z,6,18,104,2026-07-22,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Basic
-SUB-0314,Ece Kılıç,2026-12-04,2026-10-23T20:33:00Z,0,15,0,2025-09-19,3,0,,Standard
-SUB-0315,Defne Çelik,2026-12-07,2026-10-27T15:01:00Z,0,7,0,2025-08-17,3,0,,Basic
-SUB-0316,Derya Doğan,2026-12-04,2026-11-06T13:42:00Z,5,21,68,2025-09-23,3,0,,Premium
-SUB-0317,Yusuf Erdem,2026-12-04,2026-11-20T14:14:00Z,11,13,222,2026-09-15,3,2,,Standard
-SUB-0318,Burak Kurt,2026-12-06,2026-08-21T17:42:00Z,0,0,0,2026-05-16,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Basic
-SUB-0319,Emre Karaca,2026-12-03,2026-11-25T09:09:00Z,2,9,27,2026-10-26,1,1,,Basic
-SUB-0320,Derya Demir,2026-12-05,2026-12-04T20:27:00Z,14,8,426,2026-07-31,4,1,,Basic
-SUB-0321,Kerem Arslan,2026-12-05,2026-11-29T16:44:00Z,5,17,71,2026-05-20,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Premium
-SUB-0322,Oğuz Arslan,2026-12-06,2026-11-24T19:09:00Z,5,11,92,2025-11-24,3,1,,Standard
-SUB-0323,Ayşe Kaya,2026-12-06,2026-11-17T08:20:00Z,7,18,74,2025-03-18,4,0,,Basic
-SUB-0324,Barış Yılmaz,2026-12-07,,6,21,84,2026-08-05,3,0,,Premium
-SUB-0325,Canan Demir,2026-12-04,2026-11-29T20:19:00Z,22,23,548,2026-08-31,3,0,,Standard
-SUB-0326,Selin Aksoy,2026-12-05,2026-12-03T17:06:00Z,18,21,572,2025-07-04,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Premium
-SUB-0327,Canan Kurt,2026-12-06,2026-12-01T22:31:00Z,9,11,280,2025-08-30,3,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Basic
-SUB-0328,Mert Şahin,2026-12-05,2026-11-11T13:13:00Z,2,16,24,2025-10-12,3,1,,Standard
-SUB-0329,Murat Bulut,2026-12-04,2026-12-03T11:07:00Z,9,12,141,2026-09-08,3,0,,Standard
-SUB-0330,Arda Çelik,2026-12-06,2026-12-01T22:10:00Z,20,17,500,2026-09-20,4,1,,Standard
-SUB-0331,Barış Yılmaz,2026-12-03,2026-10-11T13:18:00Z,0,15,0,2026-01-10,4,0,,Basic
-SUB-0332,İrem Şahin,2026-12-04,2026-11-25T08:03:00Z,3,12,47,2025-12-25,3,0,,Standard
-SUB-0333,Elif Örnek,2026-12-03,2026-11-18T11:15:00Z,10,6,136,2025-08-07,3,1,,Standard
-SUB-0334,Buse Kılıç,2026-12-04,2026-09-25T11:57:00Z,0,0,0,2025-09-03,3,0,,Standard
-SUB-0335,Oğuz Öztürk,2026-12-05,2026-10-15T19:54:00Z,0,11,0,2025-10-18,3,0,,Basic
-SUB-0336,Tolga Çelik,2026-12-07,2026-11-12T12:20:00Z,5,16,49,2026-10-15,2,0,,Basic
-SUB-0337,Canan Tekin,2026-12-05,2026-11-30T15:50:00Z,25,16,395,2026-10-17,2,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Premium
-SUB-0338,Melis Aksoy,2026-12-04,2026-11-18T17:05:00Z,4,14,46,2026-01-20,3,0,,Standard
-SUB-0339,Kaan Yılmaz,2026-12-04,2026-11-13T20:57:00Z,6,15,67,2025-05-15,3,1,,Basic
-SUB-0340,Zeynep Kaya,2026-12-03,2026-11-15T16:43:00Z,5,12,87,2025-09-30,3,0,,Basic
-SUB-0341,Mert Yılmaz,2026-12-07,2026-11-01T06:31:00Z,0,3,0,2025-12-13,3,0,,Basic
-SUB-0342,Burak Koç,2026-12-07,2026-12-04T14:43:00Z,24,26,568,2025-08-14,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Basic
-SUB-0343,Selin Karaca,2026-12-04,,22,11,406,2026-05-03,3,0,,Standard
-SUB-0344,Murat Bulut,2026-12-06,2026-10-24T15:59:00Z,0,3,0,2025-01-28,3,1,,Standard
-SUB-0345,Aslı Aksoy,2026-12-06,2026-10-02T08:10:00Z,0,0,0,2025-12-24,3,0,,Standard
-SUB-0346,Kerem Bulut,2026-12-05,2026-12-05T17:12:00Z,15,17,257,2025-01-30,3,0,,Premium
-SUB-0347,Deniz Öztürk,2026-12-06,2026-11-30T13:15:00Z,21,22,558,2026-07-02,3,0,,Standard
-SUB-0348,Derya Doğan,2026-12-07,2026-12-03T15:52:00Z,25,11,418,2026-01-04,3,0,,Premium
-SUB-0349,Burak Koç,2026-12-04,2026-10-10T14:23:00Z,0,12,0,2026-10-09,2,0,,Premium
-SUB-0350,Tolga Şahin,2026-12-03,2026-11-11T06:58:00Z,6,17,66,2025-05-13,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Premium
-SUB-0351,İrem Yılmaz,2026-12-04,2026-11-29T22:43:00Z,4,0,45,2026-11-29,0,0,,Premium
-SUB-0352,Murat Yılmaz,2026-12-03,2026-08-30T06:45:00Z,0,0,0,2026-04-06,4,0,,Standard
-SUB-0353,Buse Polat,2026-12-03,2026-10-03T17:58:00Z,0,0,0,2026-10-02,2,0,,Basic
-SUB-0354,Deniz Aydın,2026-12-07,2026-12-07T10:03:00Z,27,25,671,2025-03-29,3,0,,Premium
-SUB-0355,Burak Çelik,2026-12-07,2026-11-15T11:43:00Z,6,22,99,2025-10-18,3,0,,Standard
-SUB-0356,Deniz Aydın,2026-12-03,2026-12-02T13:56:00Z,28,23,393,2025-04-10,3,0,,Standard
-SUB-0357,Melis Arslan,2026-12-07,2026-12-04T12:50:00Z,13,0,195,2026-11-24,0,0,,Standard
-SUB-0358,Serkan Aksoy,2026-12-06,2026-09-23T06:57:00Z,0,0,0,2026-09-19,3,0,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Premium
-SUB-0359,Yusuf Kaya,2026-12-05,2026-11-02T13:49:00Z,0,8,0,2025-07-18,3,0,,Basic
-SUB-0360,Melis Yıldız,2026-12-06,2026-12-05T15:55:00Z,24,21,656,2025-08-12,4,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Premium
-SUB-0361,Aslı Kaya,2026-12-04,2026-11-29T08:25:00Z,21,15,356,2026-01-25,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Basic
-SUB-0362,Aslı Doğan,2026-12-06,2026-11-11T15:32:00Z,4,12,48,2026-01-01,3,1,,Basic
-SUB-0363,Barış Şahin,2026-12-05,2026-10-11T17:47:00Z,0,6,0,2026-01-21,3,0,,Basic
-SUB-0364,Aslı Tekin,2026-12-05,2026-11-27T18:13:00Z,2,15,30,2025-03-18,3,1,,Standard
-SUB-0365,Serkan Yılmaz,2026-12-06,2026-12-01T12:35:00Z,21,7,525,2026-10-31,1,0,,Basic
-SUB-0366,Onur Kılıç,2026-12-07,2026-12-07T18:34:00Z,8,0,231,2026-11-29,0,0,,Basic
-SUB-0367,Eren Arslan,2026-12-06,2026-12-03T07:54:00Z,16,13,476,2026-04-24,3,0,,Basic
-SUB-0368,İrem Öztürk,2026-12-07,2026-11-21T17:35:00Z,3,19,36,2025-10-08,3,0,,Premium
-SUB-0369,Ceren Çelik,2026-12-06,2026-12-06T10:05:00Z,18,19,465,2025-02-14,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
-SUB-0370,Derya Şahin,2026-12-03,2026-11-25T10:23:00Z,6,11,113,2026-05-29,3,3,,Standard
-SUB-0371,Arda Aksoy,2026-12-04,2026-09-20T07:00:00Z,0,0,0,2025-11-20,3,0,,Basic
-SUB-0372,Canan Karaca,2026-12-03,2026-11-23T12:47:00Z,3,0,40,2026-11-19,0,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Standard
-SUB-0373,Derya Doğan,2026-12-04,2026-12-04T11:37:00Z,17,19,329,2025-12-02,3,0,,Standard
-SUB-0374,Oğuz Bulut,2026-12-04,2026-10-31T09:59:00Z,0,9,0,2026-10-11,2,0,,Premium
-SUB-0375,Onur Demir,2026-12-04,2026-11-26T21:02:00Z,3,11,29,2026-08-18,3,1,,Standard
-SUB-0376,Mert Erdem,2026-12-04,2026-10-14T14:40:00Z,0,8,0,2025-02-05,3,0,,Basic
-SUB-0377,Mert Öztürk,2026-12-05,,0,0,0,2026-11-20,0,0,,Standard
-SUB-0378,Deniz Koç,2026-12-07,2026-10-10T21:34:00Z,0,4,0,2026-07-22,3,1,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Premium
-SUB-0379,Gamze Arslan,2026-12-07,2026-12-05T18:58:00Z,25,17,705,2025-05-14,3,0,,Premium
-SUB-0380,Burak Kurt,2026-12-07,2026-11-11T22:52:00Z,9,24,93,2025-04-12,3,0,,Standard
-SUB-0381,İrem Tekin,2026-12-04,2026-11-03T20:53:00Z,0,11,0,2026-03-08,3,1,,Premium
-SUB-0382,Selin Çelik,2026-12-06,2026-11-30T16:30:00Z,22,14,525,2025-05-28,3,0,,Standard
-SUB-0383,Seda Polat,2026-12-04,2026-11-29T13:37:00Z,17,17,319,2025-09-24,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Basic
-SUB-0384,Ece Şahin,2026-12-03,2026-11-30T22:41:00Z,17,8,249,2026-06-09,3,0,,Basic
-SUB-0385,Seda Karaca,2026-12-03,2026-12-03T22:34:00Z,25,10,746,2025-08-16,3,0,,Premium
-SUB-0386,Burak Tekin,2026-12-05,2026-08-30T20:41:00Z,0,0,0,2025-10-23,3,0,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Basic
-SUB-0387,Ece Şahin,2026-12-07,,29,22,898,2026-08-23,3,0,,Basic
-SUB-0388,Zeynep Doğan,2026-12-06,2026-10-22T13:43:00Z,0,1,0,2026-01-13,3,0,,Basic
-SUB-0389,Burak Çelik,2026-12-06,2026-11-14T08:50:00Z,6,18,88,2025-11-28,3,1,,Standard
-SUB-0390,İrem Kılıç,2026-12-05,2026-11-27T11:25:00Z,8,16,118,2025-06-07,3,0,,Basic
-SUB-0391,Melis Kılıç,2026-12-05,2026-12-04T19:24:00Z,23,9,429,2025-06-20,3,0,,Basic
-SUB-0392,Ceren Karaca,2026-12-06,2026-11-30T09:27:00Z,13,14,331,2025-07-08,3,0,Bu ay sonunda aboneliğimin iptal edilmesini talep ediyorum.,Premium
-SUB-0393,Melis Demir,2026-12-03,2026-11-09T15:28:00Z,2,10,27,2026-08-19,4,0,,Premium
-SUB-0394,Burak Doğan,2026-12-05,2026-11-30T18:12:00Z,25,17,646,2025-05-15,3,0,,Standard
-SUB-0395,Ceren Örnek,2026-12-03,2026-11-30T11:39:00Z,7,8,132,2026-10-26,1,0,,Standard
-SUB-0396,Defne Karaca,2026-12-05,2026-10-11T17:27:00Z,0,6,0,2026-07-19,3,0,,Premium
-SUB-0397,Kaan Yılmaz,2026-12-06,2026-09-06T15:26:00Z,0,0,0,2026-01-17,3,0,,Basic
-SUB-0398,Kaan Arslan,2026-12-07,2026-12-07T14:23:00Z,23,15,536,2026-02-12,3,1,,Standard
-SUB-0399,Serkan Öztürk,2026-12-05,2026-12-03T11:24:00Z,24,21,640,2026-03-14,3,0,,Standard
-SUB-0400,Aslı Kurt,2026-12-07,2026-10-18T21:04:00Z,0,3,0,2026-04-23,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Standard
-SUB-0401,Burak Demir,2026-12-06,2026-12-04T06:12:00Z,8,8,131,2026-10-29,1,0,,Standard
-SUB-0402,Kerem Arslan,2026-12-03,2026-11-24T14:07:00Z,7,20,57,2026-09-04,3,0,,Basic
-SUB-0403,Murat Kurt,2026-12-07,2026-11-18T10:35:00Z,3,16,32,2026-06-23,3,0,,Basic
-SUB-0404,Melis Şahin,2026-12-03,2026-11-07T20:49:00Z,7,21,84,2026-03-09,3,0,,Basic
-SUB-0405,Derya Doğan,2026-12-06,2026-10-09T09:59:00Z,0,5,0,2025-11-29,3,0,,Basic
-SUB-0406,Ayşe Demir,2026-12-06,2026-11-28T13:13:00Z,4,20,37,2026-08-02,3,0,,Basic
-SUB-0407,Seda Kurt,2026-12-07,2026-11-24T08:43:00Z,9,18,116,2025-05-26,3,0,,Basic
-SUB-0408,Canan Arslan,2026-12-06,2026-10-27T19:16:00Z,0,5,0,2026-03-13,3,0,,Standard
-SUB-0409,Barış Polat,2026-12-04,2026-12-02T15:48:00Z,23,24,729,2026-02-15,3,0,,Standard
-SUB-0410,Ceren Şahin,2026-12-06,2026-11-22T10:04:00Z,3,13,39,2025-07-11,3,2,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Basic
-SUB-0411,Kaan Kaya,2026-12-06,2026-12-04T16:48:00Z,5,0,72,2026-12-01,0,0,,Basic
-SUB-0412,Kerem Şahin,2026-12-03,2026-12-02T19:13:00Z,26,16,791,2026-09-21,2,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Standard
-SUB-0413,Zeynep Demir,2026-12-04,2026-12-03T17:35:00Z,14,9,373,2026-05-21,3,0,,Basic
-SUB-0414,Defne Erdem,2026-12-06,,0,11,0,2026-06-14,3,0,,Standard
-SUB-0415,Mert Arslan,2026-12-04,2026-12-03T20:30:00Z,30,18,526,2025-10-01,3,0,,Standard
-SUB-0416,Melis Kurt,2026-12-05,2026-11-24T16:30:00Z,5,14,66,2025-04-12,3,1,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Premium
-SUB-0417,Zeynep Demir,2026-12-06,2026-11-12T11:33:00Z,10,18,133,2025-04-03,3,2,,Basic
-SUB-0418,Melis Karaca,2026-12-03,2026-11-30T19:32:00Z,25,24,601,2026-07-19,3,0,,Premium
-SUB-0419,Canan Yılmaz,2026-12-07,2026-12-07T06:21:00Z,14,13,325,2025-03-28,3,0,,Basic
-SUB-0420,Burak Doğan,2026-12-03,2026-12-03T18:50:00Z,21,15,350,2025-12-07,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Standard
-SUB-0421,Kerem Çelik,2026-12-03,2026-11-30T12:07:00Z,24,23,663,2026-02-03,3,0,,Premium
-SUB-0422,Defne Demir,2026-12-03,2026-12-01T20:09:00Z,28,13,808,2025-05-19,3,0,,Premium
-SUB-0423,Emre Kılıç,2026-12-04,2026-12-04T06:24:00Z,29,8,719,2025-07-02,3,0,,Standard
-SUB-0424,Ayşe Koç,2026-12-05,2026-11-30T11:55:00Z,9,0,274,2026-11-21,0,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Standard
-SUB-0425,Emre Polat,2026-12-05,2026-12-05T15:19:00Z,5,0,125,2026-11-30,0,0,,Standard
-SUB-0426,Barış Doğan,2026-12-07,2026-12-07T14:39:00Z,4,15,76,2025-04-04,3,1,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Premium
-SUB-0427,Melis Doğan,2026-12-05,2026-12-01T14:21:00Z,29,25,744,2025-12-22,3,0,,Basic
-SUB-0428,Ceren Öztürk,2026-12-04,,16,0,279,2026-11-18,0,0,,Standard
-SUB-0429,Ece Bulut,2026-12-05,,2,10,36,2025-10-17,3,1,,Standard
-SUB-0430,Ece Öztürk,2026-12-04,2026-12-04T18:45:00Z,2,14,32,2026-07-16,3,3,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Standard
-SUB-0431,Canan Tekin,2026-12-04,2026-11-29T20:14:00Z,1,0,11,2026-11-29,0,0,,Basic
-SUB-0432,Oğuz Kurt,2026-12-05,2026-12-01T15:52:00Z,16,14,259,2026-01-15,3,0,,Standard
-SUB-0433,Kerem Kurt,2026-12-07,2026-09-12T09:24:00Z,0,0,0,2026-09-04,3,0,,Basic
-SUB-0434,Buse Kılıç,2026-12-04,2026-12-04T13:51:00Z,25,26,487,2026-01-21,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Basic
-SUB-0435,Kerem Tekin,2026-12-06,2026-11-03T11:25:00Z,0,10,0,2026-05-19,3,0,,Basic
-SUB-0436,Zeynep Kaya,2026-12-03,2026-11-27T14:28:00Z,22,21,652,2025-04-06,3,0,,Basic
-SUB-0437,Serkan Çelik,2026-12-06,2026-12-05T22:59:00Z,25,21,780,2025-03-12,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Standard
-SUB-0438,Onur Polat,2026-12-06,2026-11-27T10:59:00Z,5,11,103,2025-09-19,3,1,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Standard
-SUB-0439,Kerem Demir,2026-12-05,2026-11-30T22:16:00Z,1,0,11,2026-11-26,0,0,,Standard
-SUB-0440,Defne Koç,2026-12-06,2026-12-05T11:29:00Z,15,18,457,2025-09-16,3,0,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Basic
-SUB-0441,Ayşe Aksoy,2026-12-06,2026-12-03T08:24:00Z,27,19,738,2025-03-17,3,0,,Standard
-SUB-0442,Emre Koç,2026-12-03,2026-11-21T17:43:00Z,9,5,127,2025-08-06,3,1,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Basic
-SUB-0443,Burak Aydın,2026-12-04,2026-11-13T19:24:00Z,8,13,126,2025-09-06,3,2,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Standard
-SUB-0444,Murat Çelik,2026-12-03,,26,23,830,2026-10-01,2,0,,Standard
-SUB-0445,Mert Yılmaz,2026-12-04,2026-08-19T19:41:00Z,0,0,0,2026-07-18,3,0,,Basic
-SUB-0446,Ece Aydın,2026-12-07,2026-11-08T13:07:00Z,7,7,107,2026-07-02,3,2,,Basic
-SUB-0447,Canan Doğan,2026-12-07,2026-12-03T18:30:00Z,21,19,349,2026-10-07,2,0,,Standard
-SUB-0448,Emre Yılmaz,2026-12-03,,25,14,560,2025-08-12,4,0,,Basic
-SUB-0449,Buse Bulut,2026-12-06,2026-11-26T16:55:00Z,2,5,46,2026-10-14,2,1,,Standard
-SUB-0450,Tolga Örnek,2026-12-05,2026-12-04T18:09:00Z,24,21,424,2026-03-08,3,0,,Standard
-SUB-0451,Deniz Öztürk,2026-12-05,,24,21,528,2026-05-10,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Premium
-SUB-0452,Ayşe Kılıç,2026-12-07,2026-11-10T11:03:00Z,4,10,37,2026-08-08,3,0,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Standard
-SUB-0453,Kerem Erdem,2026-12-04,2026-11-08T14:34:00Z,1,13,10,2025-06-10,4,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Basic
-SUB-0454,Emre Örnek,2026-12-03,2026-12-02T21:14:00Z,22,10,431,2025-05-19,3,0,,Premium
-SUB-0455,Seda Bulut,2026-12-06,2026-12-02T20:31:00Z,22,16,352,2026-10-17,2,0,,Basic
-SUB-0456,Emre Polat,2026-12-04,2026-11-13T16:10:00Z,7,18,65,2025-08-27,3,0,,Standard
-SUB-0457,Ceren Çelik,2026-12-06,2026-11-30T22:53:00Z,30,24,585,2026-01-29,3,0,,Basic
-SUB-0458,Eren Arslan,2026-12-06,2026-11-16T17:32:00Z,4,14,32,2026-01-13,3,0,,Premium
-SUB-0459,Melis Koç,2026-12-04,2026-12-02T08:13:00Z,23,24,348,2025-09-25,3,0,,Premium
-SUB-0460,Ceren Doğan,2026-12-04,2026-11-29T16:39:00Z,16,14,492,2026-05-16,3,0,,Basic
-SUB-0461,Ece Aksoy,2026-12-04,2026-11-29T20:43:00Z,8,8,253,2025-12-11,3,0,,Basic
-SUB-0462,Oğuz Bulut,2026-12-04,2026-12-01T16:47:00Z,24,18,601,2026-06-18,3,1,,Standard
-SUB-0463,Barış Demir,2026-12-07,2026-11-19T21:31:00Z,7,24,61,2026-02-09,3,0,,Premium
-SUB-0464,Onur Kaya,2026-12-05,2026-12-05T09:09:00Z,10,0,257,2026-11-24,0,0,,Standard
-SUB-0465,İrem Bulut,2026-12-04,2026-11-20T11:44:00Z,2,14,16,2026-05-05,3,0,,Basic
-SUB-0466,Barış Çelik,2026-12-03,2026-11-30T06:10:00Z,24,15,449,2026-01-31,3,0,,Basic
-SUB-0467,Onur Yıldız,2026-12-06,2026-12-03T08:26:00Z,30,19,518,2025-06-23,3,0,,Standard
-SUB-0468,Serkan Karaca,2026-12-04,,0,12,0,2025-06-02,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Premium
-SUB-0469,Serkan Koç,2026-12-06,2026-11-12T14:37:00Z,8,18,98,2025-09-04,3,0,,Premium
-SUB-0470,Seda Erdem,2026-12-06,2026-11-17T16:11:00Z,6,12,49,2025-04-24,3,1,,Premium
-SUB-0471,Kerem Aksoy,2026-12-05,2026-12-03T06:20:00Z,10,11,302,2025-04-28,3,0,,Standard
-SUB-0472,Eren Şahin,2026-12-05,2026-12-03T11:58:00Z,26,23,725,2026-01-16,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Standard
-SUB-0473,Defne Aksoy,2026-12-07,2026-12-07T19:39:00Z,22,9,624,2026-04-04,3,0,,Basic
-SUB-0474,Mert Koç,2026-12-07,2026-12-01T21:10:00Z,30,17,750,2025-08-20,3,0,,Premium
-SUB-0475,Elif Doğan,2026-12-03,,5,5,117,2026-10-28,1,1,,Standard
-SUB-0476,Defne Koç,2026-12-04,2026-12-01T17:04:00Z,27,19,494,2026-04-04,4,0,,Standard
-SUB-0477,Eren Tekin,2026-12-03,2026-12-02T10:58:00Z,28,23,795,2026-03-12,3,1,,Standard
-SUB-0478,Ayşe Şahin,2026-12-05,2026-11-19T07:44:00Z,3,18,66,2026-02-27,3,3,,Standard
-SUB-0479,Eren Bulut,2026-12-05,2026-12-04T16:54:00Z,28,10,707,2026-03-27,3,0,,Premium
-SUB-0480,Aslı Demir,2026-12-04,2026-10-27T12:03:00Z,0,15,0,2025-10-31,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Standard
-SUB-0481,Buse Tekin,2026-12-05,2026-12-01T14:43:00Z,15,11,397,2026-02-03,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Premium
-SUB-0482,Barış Doğan,2026-12-05,2026-12-03T21:52:00Z,17,13,406,2025-04-09,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Premium
-SUB-0483,Zeynep Demir,2026-12-06,2026-11-13T17:59:00Z,11,17,125,2026-08-26,3,1,,Standard
-SUB-0484,Deniz Çelik,2026-12-07,,8,17,121,2025-09-02,3,0,,Premium
-SUB-0485,Barış Kaya,2026-12-06,2026-12-04T14:09:00Z,21,10,403,2026-08-13,3,0,,Premium
-SUB-0486,İrem Kılıç,2026-12-03,2026-11-29T06:23:00Z,27,17,844,2026-05-01,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Standard
-SUB-0487,Gamze Kaya,2026-12-05,,0,0,0,2026-11-19,0,0,,Standard
-SUB-0488,İrem Yılmaz,2026-12-06,2026-12-05T15:38:00Z,14,0,313,2026-11-20,0,0,,Basic
-SUB-0489,Melis Koç,2026-12-04,2026-11-21T19:52:00Z,3,18,33,2025-02-18,3,0,,Basic
-SUB-0490,Aslı Öztürk,2026-12-07,2026-12-06T10:02:00Z,23,18,660,2026-04-16,4,0,,Standard
-SUB-0491,Melis Karaca,2026-12-06,2026-12-04T16:47:00Z,26,20,755,2025-11-10,3,1,,Basic
-SUB-0492,Mert Kılıç,2026-12-07,,20,20,444,2025-06-23,3,0,,Standard
-SUB-0493,İrem Yıldız,2026-12-07,2026-12-04T09:14:00Z,30,8,587,2025-04-27,3,0,,Standard
-SUB-0494,Tolga Aydın,2026-12-06,2026-11-17T11:50:00Z,12,7,157,2026-10-02,2,1,,Basic
-SUB-0495,Seda Yılmaz,2026-12-06,2026-11-20T22:57:00Z,4,20,34,2025-05-17,3,0,,Standard
-SUB-0496,Kaan Tekin,2026-12-03,2026-09-09T12:49:00Z,0,0,0,2025-06-23,3,0,,Standard
-SUB-0497,Onur Kılıç,2026-12-07,2026-08-14T20:23:00Z,0,0,0,2025-12-16,3,0,,Basic
-SUB-0498,Oğuz Yılmaz,2026-12-07,2026-10-22T22:31:00Z,0,14,0,2026-01-19,3,1,,Basic
-SUB-0499,Murat Aksoy,2026-12-03,2026-11-29T10:01:00Z,25,25,555,2025-10-28,4,0,,Basic
-SUB-0500,Arda Koç,2026-12-03,2026-11-30T12:49:00Z,28,22,894,2026-01-28,3,0,,Basic
-SUB-0501,Elif Öztürk,2026-12-05,2026-11-29T10:48:00Z,17,12,279,2025-06-21,3,0,,Standard
-SUB-0502,Canan Kılıç,2026-12-03,2026-11-12T21:04:00Z,3,21,34,2026-03-29,3,0,,Standard
-SUB-0503,Ece Aksoy,2026-12-05,2026-08-11T08:01:00Z,0,0,0,2025-04-06,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Standard
-SUB-0504,Kaan Aksoy,2026-12-06,2026-12-04T18:22:00Z,7,9,174,2025-08-18,3,0,,Basic
-SUB-0505,Elif Aksoy,2026-12-04,2026-09-28T22:14:00Z,0,0,0,2026-06-25,3,0,,Standard
-SUB-0506,Defne Demir,2026-12-07,2026-12-06T15:51:00Z,23,26,482,2026-06-25,3,1,,Basic
-SUB-0507,Derya Şahin,2026-12-03,2026-11-27T10:19:00Z,23,26,543,2026-09-17,3,0,,Basic
-SUB-0508,Ceren Arslan,2026-12-06,2026-12-01T13:38:00Z,23,11,386,2025-04-21,3,0,,Premium
-SUB-0509,Buse Doğan,2026-12-03,2026-10-15T20:25:00Z,0,4,0,2025-07-14,3,0,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Premium
-SUB-0510,Seda Kılıç,2026-12-04,2026-11-24T22:20:00Z,11,12,202,2026-06-25,3,2,,Standard
-SUB-0511,Defne Kaya,2026-12-06,2026-11-06T12:59:00Z,0,16,0,2026-06-09,3,0,,Standard
-SUB-0512,Burak Demir,2026-12-04,2026-12-02T09:08:00Z,26,17,649,2026-10-16,2,0,,Basic
-SUB-0513,Aslı Örnek,2026-12-05,2026-12-01T15:29:00Z,30,26,693,2025-06-10,3,0,,Standard
-SUB-0514,Arda Yıldız,2026-12-06,2026-10-26T16:54:00Z,0,1,0,2025-12-01,3,0,,Basic
-SUB-0515,Barış Erdem,2026-12-07,2026-11-11T20:29:00Z,1,13,14,2025-03-23,3,0,,Standard
-SUB-0516,İrem Kurt,2026-12-03,2026-11-27T20:29:00Z,7,9,151,2025-05-20,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Standard
-SUB-0517,Mert Kılıç,2026-12-06,2026-11-18T13:18:00Z,3,13,53,2025-03-07,4,1,,Basic
-SUB-0518,Emre Arslan,2026-12-07,2026-12-01T12:50:00Z,27,24,720,2026-09-02,3,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Standard
-SUB-0519,İrem Yıldız,2026-12-06,,0,0,0,2026-12-01,0,0,,Standard
-SUB-0520,Ece Kılıç,2026-12-04,2026-11-28T19:30:00Z,19,13,552,2025-08-07,4,0,,Basic
-SUB-0521,Ayşe Öztürk,2026-12-03,2026-12-02T10:26:00Z,26,10,740,2025-03-23,3,0,,Premium
-SUB-0522,Serkan Demir,2026-12-07,2026-10-01T06:42:00Z,0,0,0,2026-09-14,3,0,,Standard
-SUB-0523,Murat Kılıç,2026-12-07,2026-10-23T22:13:00Z,0,15,0,2025-12-11,3,1,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Standard
-SUB-0524,Arda Arslan,2026-12-03,2026-12-03T20:44:00Z,10,12,231,2026-09-15,3,0,,Standard
-SUB-0525,İrem Kılıç,2026-12-05,2026-12-05T22:25:00Z,6,9,83,2025-04-16,3,3,,Standard
-SUB-0526,Seda Aydın,2026-12-07,2026-12-01T14:50:00Z,25,24,497,2025-06-28,3,0,,Premium
-SUB-0527,Kaan Çelik,2026-12-07,2026-12-04T10:03:00Z,19,16,506,2025-09-25,4,0,,Premium
-SUB-0528,Ceren Karaca,2026-12-04,2026-11-15T18:36:00Z,6,17,110,2025-04-14,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
-SUB-0529,Elif Karaca,2026-12-05,2026-12-02T08:01:00Z,23,15,636,2025-09-23,3,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Basic
-SUB-0530,Kerem Yılmaz,2026-12-07,,24,16,427,2025-07-23,3,0,,Basic
-SUB-0531,Ayşe Yılmaz,2026-12-07,2026-11-28T17:24:00Z,9,13,132,2026-01-16,3,3,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Basic
-SUB-0532,Elif Aksoy,2026-12-05,2026-12-05T08:30:00Z,23,16,570,2025-10-14,3,0,,Basic
-SUB-0533,Oğuz Tekin,2026-12-04,2026-11-28T17:21:00Z,8,8,211,2025-05-08,3,0,,Premium
-SUB-0534,Oğuz Çelik,2026-12-06,2026-10-10T18:55:00Z,0,8,0,2025-07-14,3,0,,Standard
-SUB-0535,Selin Örnek,2026-12-05,2026-12-01T19:59:00Z,10,15,156,2025-04-25,3,2,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Premium
-SUB-0536,Barış Çelik,2026-12-05,2026-11-24T21:54:00Z,11,24,185,2026-03-21,3,0,,Basic
-SUB-0537,Barış Erdem,2026-12-06,,0,0,0,2025-10-23,3,0,,Standard
-SUB-0538,Mert Karaca,2026-12-05,2026-11-29T10:02:00Z,12,13,126,2026-05-14,3,3,,Premium
-SUB-0539,Melis Örnek,2026-12-07,2026-11-26T11:18:00Z,4,12,63,2026-06-24,4,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Basic
-SUB-0540,Emre Aksoy,2026-12-03,2026-11-29T17:46:00Z,5,0,94,2026-11-28,0,0,,Basic
-SUB-0541,Ece Yılmaz,2026-12-07,2026-10-16T10:09:00Z,0,9,0,2026-10-11,2,0,,Basic
-SUB-0542,Seda Yıldız,2026-12-03,2026-12-03T21:04:00Z,21,21,384,2026-10-02,2,0,,Basic
-SUB-0543,İrem Polat,2026-12-05,2026-12-03T13:55:00Z,19,16,306,2025-04-15,3,0,,Basic
-SUB-0544,Yusuf Aydın,2026-12-03,2026-11-14T21:45:00Z,4,19,61,2025-03-29,4,1,,Standard
-SUB-0545,Serkan Demir,2026-12-06,2026-12-02T14:40:00Z,15,18,471,2026-07-10,3,0,,Standard
-SUB-0546,Barış Bulut,2026-12-03,2026-11-29T22:16:00Z,11,13,157,2025-03-30,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
-SUB-0547,Selin Yılmaz,2026-12-07,2026-11-10T11:24:00Z,1,13,19,2026-02-10,3,0,,Basic
-SUB-0548,Melis Arslan,2026-12-06,2026-12-06T12:12:00Z,9,7,229,2026-10-31,1,0,,Basic
-SUB-0549,Ceren Şahin,2026-12-04,2026-10-13T21:42:00Z,0,8,0,2025-04-10,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Basic
-SUB-0550,Selin Öztürk,2026-12-06,2026-12-06T15:59:00Z,29,8,568,2026-10-23,2,0,,Standard
-SUB-0551,Canan Yılmaz,2026-12-07,2026-10-21T18:53:00Z,0,5,0,2025-10-12,3,0,,Basic
-SUB-0552,Buse Öztürk,2026-12-03,2026-08-19T11:38:00Z,0,0,0,2025-12-26,3,0,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Premium
-SUB-0553,Defne Polat,2026-12-07,2026-11-17T11:01:00Z,8,11,172,2026-01-12,3,3,,Basic
-SUB-0554,İrem Tekin,2026-12-04,2026-09-23T10:43:00Z,0,0,0,2026-09-23,2,1,,Standard
-SUB-0555,Emre Kaya,2026-12-05,2026-12-02T13:31:00Z,25,26,572,2025-12-26,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
-SUB-0556,Zeynep Yıldız,2026-12-04,2026-09-20T12:26:00Z,0,0,0,2025-09-22,3,0,,Standard
-SUB-0557,Kerem Aksoy,2026-12-07,2026-12-06T15:32:00Z,5,0,122,2026-11-27,0,0,,Standard
-SUB-0558,Selin Aydın,2026-12-04,2026-11-27T08:21:00Z,2,0,23,2026-11-16,0,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Basic
-SUB-0559,Kerem Erdem,2026-12-07,,0,8,0,2025-06-23,3,0,,Standard
-SUB-0560,Kaan Çelik,2026-12-06,2026-12-04T21:57:00Z,24,25,354,2025-06-04,3,0,,Basic
-SUB-0561,Yusuf Erdem,2026-12-05,2026-11-17T14:23:00Z,7,15,138,2026-10-06,2,0,,Premium
-SUB-0562,Selin Erdem,2026-12-06,2026-11-09T13:38:00Z,1,14,15,2026-03-01,3,0,,Standard
-SUB-0563,Buse Aydın,2026-12-06,2026-11-26T22:09:00Z,5,19,51,2026-08-01,3,0,,Standard
-SUB-0564,Gamze Erdem,2026-12-06,2026-11-25T10:04:00Z,6,14,126,2025-06-21,3,2,,Premium
-SUB-0565,Elif Kılıç,2026-12-05,2026-11-19T06:46:00Z,8,10,184,2026-07-01,3,2,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Standard
-SUB-0566,Tolga Yıldız,2026-12-04,2026-11-17T09:38:00Z,4,8,49,2026-08-13,4,4,,Standard
-SUB-0567,Murat Yılmaz,2026-12-03,2026-11-28T12:57:00Z,25,19,537,2026-05-18,4,0,,Standard
-SUB-0568,İrem Çelik,2026-12-07,2026-12-06T21:22:00Z,19,19,304,2026-03-30,3,0,,Basic
-SUB-0569,Kerem Koç,2026-12-05,2026-11-20T08:13:00Z,4,18,53,2025-08-24,3,0,,Basic
-SUB-0570,Buse Şahin,2026-12-03,2026-12-03T13:42:00Z,26,9,802,2026-09-19,3,0,,Basic
-SUB-0571,Barış Tekin,2026-12-06,2026-12-06T14:56:00Z,26,10,370,2026-06-11,3,0,,Basic
-SUB-0572,Gamze Doğan,2026-12-04,2026-09-15T12:26:00Z,0,0,0,2025-05-21,3,0,,Standard
-SUB-0573,Oğuz Yıldız,2026-12-04,2026-12-02T15:25:00Z,26,20,715,2026-10-01,2,0,,Premium
-SUB-0574,Selin Kılıç,2026-12-05,2026-11-14T17:41:00Z,3,14,60,2025-03-22,3,2,,Basic
-SUB-0575,Murat Kaya,2026-12-03,2026-11-23T19:51:00Z,5,17,75,2026-05-08,3,0,,Basic
-SUB-0576,Buse Bulut,2026-12-05,2026-10-14T10:58:00Z,0,11,0,2025-04-09,3,1,,Premium
-SUB-0577,Onur Doğan,2026-12-07,2026-11-21T19:34:00Z,2,11,20,2025-08-29,3,0,,Standard
-SUB-0578,Gamze Bulut,2026-12-03,2026-11-27T22:34:00Z,28,20,747,2026-10-12,2,0,,Standard
-SUB-0579,Canan Bulut,2026-12-04,2026-12-03T21:15:00Z,4,0,65,2026-11-28,0,0,,Standard
-SUB-0580,Ayşe Kılıç,2026-12-03,2026-10-07T21:30:00Z,0,14,0,2025-04-04,3,1,,Standard
-SUB-0581,Melis Arslan,2026-12-03,,9,0,284,2026-11-20,0,0,,Basic
-SUB-0582,Oğuz Karaca,2026-12-05,2026-12-02T19:20:00Z,4,0,127,2026-11-25,0,0,,Premium
-SUB-0583,Melis Aksoy,2026-12-06,2026-11-13T09:27:00Z,11,24,88,2025-10-11,3,0,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Standard
-SUB-0584,Barış Polat,2026-12-07,2026-12-02T12:19:00Z,17,16,532,2025-09-03,3,0,,Premium
-SUB-0585,Zeynep Doğan,2026-12-06,2026-12-05T11:24:00Z,14,10,231,2026-10-07,2,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Basic
-SUB-0586,Ece Erdem,2026-12-06,2026-12-04T16:18:00Z,23,26,597,2025-11-30,3,0,,Premium
-SUB-0587,Eren Karaca,2026-12-06,2026-09-07T19:52:00Z,0,0,0,2026-08-19,3,0,,Premium
-SUB-0588,Selin Karaca,2026-12-06,2026-11-27T06:15:00Z,5,17,86,2026-02-25,3,0,,Basic
-SUB-0589,Aslı Örnek,2026-12-03,2026-12-03T15:09:00Z,22,23,325,2026-05-17,3,0,,Basic
-SUB-0590,Emre Öztürk,2026-12-04,2026-12-02T18:23:00Z,25,25,453,2025-10-11,3,0,,Standard
-SUB-0591,Selin Koç,2026-12-03,2026-10-03T13:25:00Z,0,0,0,2026-04-08,3,0,,Premium
-SUB-0592,Ceren Tekin,2026-12-04,2026-11-30T12:05:00Z,25,21,670,2026-05-10,3,0,,Basic
-SUB-0593,Emre Aydın,2026-12-06,2026-11-06T21:48:00Z,0,1,0,2025-10-10,3,1,,Standard
-SUB-0594,İrem Kılıç,2026-12-03,2026-11-12T18:39:00Z,7,16,134,2025-10-16,3,0,,Basic
-SUB-0595,Arda Koç,2026-12-05,2026-11-29T15:19:00Z,18,14,567,2025-05-10,3,0,,Standard
-SUB-0596,Elif Erdem,2026-12-07,2026-12-04T10:41:00Z,13,13,336,2026-02-16,3,0,,Basic
-SUB-0597,Onur Demir,2026-12-07,2026-12-03T20:36:00Z,22,21,310,2025-06-15,3,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Premium
-SUB-0598,Tolga Kaya,2026-12-05,2026-09-12T21:41:00Z,0,0,0,2025-02-07,3,0,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Premium
-SUB-0599,Arda Kılıç,2026-12-05,2026-12-01T22:18:00Z,11,9,191,2025-08-02,3,0,,Basic
-SUB-0600,Aslı Demir,2026-12-03,2026-11-15T17:40:00Z,6,15,88,2026-03-08,3,1,,Premium
-SUB-0601,Eren Örnek,2026-12-07,2026-11-29T16:02:00Z,3,18,45,2025-10-01,3,1,,Premium
-SUB-0602,Emre Yıldız,2026-12-05,2026-12-01T16:21:00Z,25,22,374,2025-05-16,3,0,,Premium
-SUB-0603,Seda Doğan,2026-12-07,2026-12-05T08:43:00Z,23,22,575,2026-06-06,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
-SUB-0604,Seda Doğan,2026-12-04,2026-11-29T15:38:00Z,12,11,347,2025-04-20,4,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Basic
-SUB-0605,Ceren Karaca,2026-12-05,2026-11-17T19:07:00Z,7,17,62,2025-03-12,3,0,,Standard
-SUB-0606,Derya Çelik,2026-12-06,2026-11-13T06:43:00Z,12,5,197,2026-04-15,3,1,,Standard
-SUB-0607,Eren Öztürk,2026-12-07,2026-12-04T12:17:00Z,22,20,391,2025-02-16,3,0,,Basic
-SUB-0608,Ceren Bulut,2026-12-05,2026-12-05T18:32:00Z,25,18,374,2026-08-10,3,0,,Basic
-SUB-0609,Zeynep Aksoy,2026-12-04,2026-11-11T08:01:00Z,3,11,37,2026-07-21,3,0,,Basic
-SUB-0610,Canan Öztürk,2026-12-03,2026-12-02T14:17:00Z,26,9,791,2026-07-27,3,0,,Premium
-SUB-0611,Canan Yılmaz,2026-12-07,2026-12-05T22:12:00Z,18,15,367,2026-09-12,3,0,,Basic
-SUB-0612,Ece Aydın,2026-12-07,2026-12-02T22:53:00Z,11,12,300,2025-03-25,3,0,,Basic
-SUB-0613,Arda Aydın,2026-12-06,2026-11-25T15:54:00Z,4,13,32,2026-05-21,3,0,,Standard
-SUB-0614,Melis Öztürk,2026-12-07,2026-12-07T08:06:00Z,21,23,468,2026-03-07,3,0,,Standard
-SUB-0615,Mert Öztürk,2026-12-04,2026-11-23T18:38:00Z,12,24,215,2025-01-28,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Basic
-SUB-0616,Kerem Karaca,2026-12-06,,0,12,0,2025-04-13,3,0,,Premium
-SUB-0617,Mert Kaya,2026-12-05,2026-12-03T14:43:00Z,12,13,374,2025-09-15,3,0,,Standard
-SUB-0618,Onur Tekin,2026-12-04,2026-12-03T19:16:00Z,1,9,12,2026-10-06,2,2,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Standard
-SUB-0619,Emre Arslan,2026-12-05,2026-12-01T10:54:00Z,20,17,607,2026-10-06,2,0,,Basic
-SUB-0620,Elif Koç,2026-12-06,2026-11-30T10:45:00Z,4,0,124,2026-11-28,0,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Premium
-SUB-0621,Oğuz Kurt,2026-12-06,2026-11-25T22:31:00Z,3,10,30,2026-01-02,3,1,,Standard
-SUB-0622,Oğuz Demir,2026-12-07,2026-12-01T20:28:00Z,26,20,699,2025-10-09,3,1,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Standard
-SUB-0623,Ece Tekin,2026-12-06,2026-10-31T21:10:00Z,0,12,0,2026-07-02,3,0,,Basic
-SUB-0624,Yusuf Örnek,2026-12-04,2026-08-18T10:27:00Z,0,0,0,2025-02-17,3,0,,Basic
-SUB-0625,Serkan Tekin,2026-12-05,2026-11-29T17:17:00Z,22,9,658,2026-05-10,3,0,,Basic
-SUB-0626,Deniz Koç,2026-12-04,2026-11-07T11:58:00Z,4,6,46,2025-04-28,3,3,,Basic
-SUB-0627,Derya Kurt,2026-12-07,2026-12-04T21:39:00Z,16,12,226,2025-09-09,3,0,,Premium
-SUB-0628,Deniz Şahin,2026-12-03,2026-11-28T11:26:00Z,15,18,479,2026-02-07,3,0,,Basic
-SUB-0629,Deniz Arslan,2026-12-03,2026-10-17T06:59:00Z,0,9,0,2025-04-05,4,0,,Standard
-SUB-0630,İrem Polat,2026-12-04,2026-11-28T17:22:00Z,29,22,807,2025-06-15,3,0,,Premium
-SUB-0631,Burak Yılmaz,2026-12-04,2026-10-26T08:59:00Z,0,6,0,2025-11-11,3,1,,Standard
-SUB-0632,Burak Bulut,2026-12-07,,8,14,93,2025-10-31,3,2,,Premium
-SUB-0633,Onur Kaya,2026-12-07,2026-12-04T07:20:00Z,26,18,688,2026-10-14,2,0,,Basic
-SUB-0634,Elif Şahin,2026-12-03,2026-12-02T08:08:00Z,10,8,282,2025-02-06,3,0,,Basic
-SUB-0635,Seda Şahin,2026-12-05,2026-10-18T16:30:00Z,0,8,0,2026-07-30,4,0,,Premium
-SUB-0636,Tolga Çelik,2026-12-07,2026-11-27T17:33:00Z,11,7,259,2025-11-27,3,2,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Standard
-SUB-0637,Kaan Doğan,2026-12-04,2026-11-30T11:35:00Z,18,8,324,2026-10-01,2,0,,Basic
-SUB-0638,Selin Aksoy,2026-12-03,2026-11-08T09:39:00Z,8,23,105,2026-07-18,3,0,,Standard
-SUB-0639,İrem Erdem,2026-12-04,2026-12-01T13:26:00Z,10,13,289,2026-06-16,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Standard
-SUB-0640,Gamze Bulut,2026-12-06,2026-12-04T16:14:00Z,27,19,590,2025-03-16,3,0,,Basic
-SUB-0641,Deniz Çelik,2026-12-07,2026-12-05T15:00:00Z,28,19,851,2026-01-22,3,0,,Basic
-SUB-0642,Onur Çelik,2026-12-03,,21,24,339,2025-10-14,3,0,,Basic
-SUB-0643,Seda Öztürk,2026-12-03,2026-12-02T22:41:00Z,28,20,582,2025-12-25,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Basic
-SUB-0644,Yusuf Polat,2026-12-05,2026-10-13T11:24:00Z,0,4,0,2025-08-30,3,0,,Basic
-SUB-0645,Ayşe Tekin,2026-12-04,2026-10-31T09:48:00Z,0,4,0,2025-02-03,3,0,,Premium
-SUB-0646,Burak Polat,2026-12-03,2026-08-16T17:29:00Z,0,0,0,2025-02-12,3,0,,Basic
-SUB-0647,Yusuf Doğan,2026-12-03,2026-11-17T11:00:00Z,8,20,88,2026-10-10,2,0,,Premium
-SUB-0648,Onur Şahin,2026-12-05,2026-12-05T13:08:00Z,22,14,389,2025-03-09,3,0,,Standard
-SUB-0649,İrem Şahin,2026-12-05,2026-12-01T11:55:00Z,14,12,377,2025-08-10,3,0,,Basic
-SUB-0650,Murat Şahin,2026-12-07,2026-12-05T09:34:00Z,10,13,238,2025-03-19,3,0,,Basic
-SUB-0651,Zeynep Kılıç,2026-12-04,2026-11-07T18:44:00Z,1,23,9,2025-05-06,3,0,,Basic
-SUB-0652,İrem Şahin,2026-12-04,2026-11-28T17:02:00Z,8,0,190,2026-11-16,0,0,,Basic
-SUB-0653,Aslı Yılmaz,2026-12-03,,0,0,0,2026-11-27,0,0,,Basic
-SUB-0654,Zeynep Aydın,2026-12-06,2026-11-29T21:23:00Z,5,19,46,2026-01-02,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
-SUB-0655,Zeynep Erdem,2026-12-06,2026-11-12T06:30:00Z,5,14,93,2026-02-21,3,3,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Standard
-SUB-0656,Burak Polat,2026-12-04,2026-12-02T12:51:00Z,30,23,651,2025-02-05,3,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Premium
-SUB-0657,Buse Çelik,2026-12-06,2026-11-08T11:08:00Z,1,21,10,2025-08-12,3,0,,Basic
-SUB-0658,Selin Bulut,2026-12-07,2026-11-14T20:17:00Z,2,17,38,2026-06-20,4,0,,Basic
-SUB-0659,Canan Polat,2026-12-04,2026-12-02T08:17:00Z,17,16,270,2025-05-08,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Basic
-SUB-0660,Yusuf Yılmaz,2026-12-03,,2,0,28,2026-11-27,0,0,,Premium
-SUB-0661,Mert Şahin,2026-12-03,2026-11-29T12:58:00Z,28,25,843,2026-02-03,3,0,,Premium
-SUB-0662,Ceren Kurt,2026-12-05,2026-11-09T11:20:00Z,2,8,44,2025-04-27,3,1,,Standard
-SUB-0663,Ceren Bulut,2026-12-07,2026-12-02T19:24:00Z,28,23,745,2025-04-02,3,0,,Standard
-SUB-0664,Gamze Yıldız,2026-12-04,,0,0,0,2026-11-21,0,0,,Basic
-SUB-0665,Barış Kaya,2026-12-04,2026-11-29T21:43:00Z,26,26,591,2026-05-05,4,0,,Basic
-SUB-0666,Yusuf Erdem,2026-12-03,2026-11-28T09:50:00Z,8,0,135,2026-11-24,0,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Standard
-SUB-0667,Gamze Polat,2026-12-05,2026-11-22T12:45:00Z,4,15,78,2025-08-18,4,4,,Premium
-SUB-0668,Buse Örnek,2026-12-05,2026-11-25T16:45:00Z,2,14,26,2025-04-05,4,2,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Standard
-SUB-0669,Gamze Aksoy,2026-12-07,2026-12-06T06:48:00Z,20,15,634,2026-02-02,4,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Premium
-SUB-0670,Zeynep Yıldız,2026-12-04,2026-11-09T11:44:00Z,3,7,49,2026-08-10,3,1,,Standard
-SUB-0671,İrem Örnek,2026-12-05,2026-12-02T18:02:00Z,29,12,509,2026-09-12,3,1,,Premium
-SUB-0672,Buse Bulut,2026-12-03,2026-12-03T18:56:00Z,29,13,785,2025-11-04,3,0,,Standard
-SUB-0673,Emre Öztürk,2026-12-03,2026-12-02T17:12:00Z,30,25,612,2025-10-21,3,0,,Basic
-SUB-0674,Tolga Örnek,2026-12-03,2026-11-05T08:16:00Z,1,16,17,2026-09-17,3,0,,Premium
-SUB-0675,Oğuz Demir,2026-12-03,2026-09-10T14:13:00Z,0,0,0,2026-05-18,3,1,,Standard
-SUB-0676,Ayşe Doğan,2026-12-03,2026-11-29T11:13:00Z,23,12,550,2025-06-27,3,0,,Premium
-SUB-0677,Onur Bulut,2026-12-07,2026-10-26T09:04:00Z,0,4,0,2026-02-22,3,0,,Basic
-SUB-0678,Oğuz Yılmaz,2026-12-03,2026-11-28T12:40:00Z,1,13,12,2026-05-18,3,0,,Basic
-SUB-0679,Burak Bulut,2026-12-03,2026-11-19T21:12:00Z,8,23,84,2025-05-03,3,1,,Basic
-SUB-0680,Buse Kaya,2026-12-03,2026-11-27T22:45:00Z,27,24,845,2026-03-04,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Basic
-SUB-0681,Mert Kaya,2026-12-04,2026-10-15T09:16:00Z,0,6,0,2025-05-25,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Standard
-SUB-0682,Ceren Aksoy,2026-12-06,2026-11-10T15:40:00Z,1,13,22,2026-04-19,3,3,,Basic
-SUB-0683,Ece Kılıç,2026-12-03,2026-11-27T14:23:00Z,26,11,547,2026-03-12,3,0,,Basic
-SUB-0684,Kerem Şahin,2026-12-05,2026-10-24T06:05:00Z,0,1,0,2025-06-24,3,1,,Basic
-SUB-0685,Melis Bulut,2026-12-03,2026-12-02T18:53:00Z,25,24,420,2026-06-26,3,0,,Premium
-SUB-0686,Canan Aydın,2026-12-03,2026-11-30T08:24:00Z,17,19,270,2026-09-18,4,0,,Basic
-SUB-0687,Defne Öztürk,2026-12-07,2026-11-28T21:00:00Z,5,0,80,2026-11-26,0,0,,Premium
-SUB-0688,Defne Öztürk,2026-12-03,2026-10-08T13:40:00Z,0,14,0,2026-06-10,3,1,,Basic
-SUB-0689,Canan Doğan,2026-12-07,2026-11-27T13:58:00Z,7,15,129,2026-04-18,3,0,,Basic
-SUB-0690,Ece Tekin,2026-12-03,,0,0,0,2026-10-21,1,1,,Basic
-SUB-0691,Melis Bulut,2026-12-07,2026-09-19T07:24:00Z,0,0,0,2026-05-03,3,0,,Standard
-SUB-0692,Emre Şahin,2026-12-05,2026-11-23T21:24:00Z,2,21,16,2025-05-13,3,0,,Basic
-SUB-0693,Murat Demir,2026-12-04,2026-11-29T13:22:00Z,29,25,876,2026-02-05,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Standard
-SUB-0694,Emre Doğan,2026-12-07,2026-12-05T09:50:00Z,13,11,316,2026-05-10,3,0,,Standard
-SUB-0695,Derya Kaya,2026-12-03,2026-12-01T15:04:00Z,30,10,734,2026-04-11,3,0,,Basic
-SUB-0696,Yusuf Çelik,2026-12-07,2026-12-01T17:35:00Z,11,15,187,2025-07-26,3,3,,Standard
-SUB-0697,Seda Koç,2026-12-07,2026-11-20T11:05:00Z,2,20,31,2025-08-18,3,1,,Standard
-SUB-0698,Arda Doğan,2026-12-06,2026-11-20T19:33:00Z,9,19,109,2026-05-05,4,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Basic
-SUB-0699,İrem Polat,2026-12-03,2026-12-02T18:40:00Z,27,15,833,2025-06-24,3,0,,Standard
-SUB-0700,Zeynep Aydın,2026-12-07,2026-10-26T07:58:00Z,0,2,0,2026-04-25,4,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Standard
-SUB-0701,Canan Polat,2026-12-04,2026-11-19T14:01:00Z,6,18,108,2025-11-09,3,0,,Standard
-SUB-0702,Elif Doğan,2026-12-05,2026-11-30T07:16:00Z,15,8,424,2025-06-07,3,1,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Premium
-SUB-0703,Onur Erdem,2026-12-04,2026-10-16T09:32:00Z,0,2,0,2025-06-21,3,1,,Premium
-SUB-0704,Seda Demir,2026-12-05,2026-11-29T20:35:00Z,29,18,811,2026-09-29,2,0,,Basic
-SUB-0705,Canan Kaya,2026-12-06,2026-12-04T12:00:00Z,21,13,483,2025-03-01,4,0,,Basic
-SUB-0706,Onur Örnek,2026-12-07,2026-12-01T10:41:00Z,25,26,725,2025-07-16,3,0,,Standard
-SUB-0707,Burak Örnek,2026-12-03,2026-11-28T10:04:00Z,21,23,652,2025-03-07,3,0,,Basic
-SUB-0708,Arda Arslan,2026-12-06,2026-10-18T16:21:00Z,0,9,0,2025-03-27,3,0,,Standard
-SUB-0709,Ceren Arslan,2026-12-07,2026-11-17T08:14:00Z,11,9,147,2026-01-02,3,2,,Standard
-SUB-0710,Elif Kurt,2026-12-05,2026-11-30T09:31:00Z,12,13,187,2026-03-19,3,2,,Standard
-SUB-0711,Barış Örnek,2026-12-07,2026-12-06T10:26:00Z,23,18,471,2026-04-18,3,0,,Standard
-SUB-0712,Melis Örnek,2026-12-06,2026-10-27T17:25:00Z,0,16,0,2026-01-11,3,0,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Premium
-SUB-0713,Defne Tekin,2026-12-04,2026-11-29T17:38:00Z,29,22,486,2026-10-08,2,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
-SUB-0714,Melis Erdem,2026-12-04,2026-11-09T19:02:00Z,2,24,32,2026-09-05,3,1,,Basic
-SUB-0715,Eren Polat,2026-12-06,2026-11-24T18:23:00Z,3,0,41,2026-11-24,0,0,,Standard
-SUB-0716,Arda Örnek,2026-12-05,2026-12-01T08:14:00Z,7,0,145,2026-11-17,0,0,,Basic
-SUB-0717,Deniz Demir,2026-12-04,2026-12-02T14:02:00Z,16,12,283,2025-02-26,3,0,,Basic
-SUB-0718,Onur Kurt,2026-12-03,2026-12-01T07:04:00Z,23,20,569,2025-12-17,3,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Premium
-SUB-0719,Buse Örnek,2026-12-04,2026-12-02T13:14:00Z,22,21,615,2025-08-24,3,0,,Standard
-SUB-0720,Mert Örnek,2026-12-04,2026-11-29T08:27:00Z,17,20,480,2025-12-08,3,0,,Premium
-SUB-0721,Emre Karaca,2026-12-05,,23,17,338,2026-03-25,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
-SUB-0722,Kerem Öztürk,2026-12-04,2026-11-30T14:50:00Z,19,9,279,2026-10-13,2,0,,Basic
-SUB-0723,Buse Çelik,2026-12-03,2026-11-28T18:28:00Z,9,10,212,2026-08-20,3,0,,Premium
-SUB-0724,Oğuz Doğan,2026-12-04,2026-11-22T18:24:00Z,5,0,83,2026-11-21,0,0,,Premium
-SUB-0725,Aslı Polat,2026-12-04,2026-12-04T10:12:00Z,28,23,809,2025-11-13,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Standard
-SUB-0726,Deniz Aksoy,2026-12-07,2026-12-05T07:57:00Z,26,10,824,2025-08-30,4,0,,Basic
-SUB-0727,Derya Yıldız,2026-12-04,2026-11-12T15:57:00Z,1,16,18,2026-07-24,3,2,,Basic
-SUB-0728,Buse Karaca,2026-12-04,2026-11-30T15:33:00Z,3,16,43,2025-04-22,3,2,,Standard
-SUB-0729,Kaan Doğan,2026-12-07,2026-12-02T19:01:00Z,30,13,842,2025-02-27,3,0,,Standard
-SUB-0730,Defne Arslan,2026-12-06,2026-11-13T19:43:00Z,4,9,88,2025-10-19,3,3,,Premium
-SUB-0731,Oğuz Demir,2026-12-03,2026-11-02T18:57:00Z,0,9,0,2025-04-10,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Standard
-SUB-0732,Elif Doğan,2026-12-07,2026-10-20T08:21:00Z,0,3,0,2025-03-07,3,0,,Standard
-SUB-0733,Mert Şahin,2026-12-03,2026-11-28T12:32:00Z,24,26,394,2026-07-08,3,0,,Standard
-SUB-0734,Serkan Koç,2026-12-05,2026-08-08T07:30:00Z,0,0,0,2026-06-16,3,0,,Basic
-SUB-0735,Kaan Tekin,2026-12-04,,0,1,0,2026-04-30,3,1,,Standard
-SUB-0736,Tolga Kılıç,2026-12-07,2026-11-25T06:15:00Z,1,11,13,2025-07-25,3,0,,Standard
-SUB-0737,Melis Yıldız,2026-12-04,2026-11-29T20:10:00Z,22,15,427,2026-06-24,3,0,,Standard
-SUB-0738,Yusuf Doğan,2026-12-04,2026-09-17T09:51:00Z,0,0,0,2026-05-29,3,0,,Premium
-SUB-0739,Elif Aydın,2026-12-05,2026-11-28T10:00:00Z,11,8,173,2025-03-02,3,3,,Basic
-SUB-0740,İrem Koç,2026-12-04,2026-11-12T16:48:00Z,6,15,58,2025-08-02,4,0,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Premium
-SUB-0741,Serkan Şahin,2026-12-07,2026-11-06T06:54:00Z,0,13,0,2026-05-16,3,0,,Basic
-SUB-0742,Buse Örnek,2026-12-05,,17,17,437,2025-08-20,3,0,,Basic
-SUB-0743,Yusuf Koç,2026-12-04,2026-11-12T14:51:00Z,3,12,56,2026-07-24,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Standard
-SUB-0744,Kerem Yıldız,2026-12-07,2026-11-22T14:35:00Z,8,19,125,2026-04-28,3,0,,Premium
-SUB-0745,Kerem Örnek,2026-12-07,2026-12-01T20:17:00Z,23,22,499,2025-04-13,4,0,,Basic
-SUB-0746,İrem Aksoy,2026-12-06,,0,0,0,2026-11-22,0,0,,Standard
-SUB-0747,Deniz Polat,2026-12-04,2026-11-13T09:39:00Z,1,14,23,2025-05-01,3,2,,Basic
-SUB-0748,Buse Yılmaz,2026-12-06,2026-10-14T18:01:00Z,0,8,0,2026-01-26,3,0,,Premium
-SUB-0749,Eren Yılmaz,2026-12-03,2026-12-03T11:02:00Z,22,16,530,2026-04-10,3,0,,Basic
-SUB-0750,Buse Demir,2026-12-07,2026-12-03T15:01:00Z,30,16,632,2026-09-21,3,0,,Basic
-SUB-0751,Seda Yılmaz,2026-12-04,,0,0,0,2026-11-23,0,0,,Premium
-SUB-0752,Gamze Kılıç,2026-12-04,2026-11-21T07:19:00Z,5,15,60,2026-05-09,3,0,,Basic
-SUB-0753,Onur Aksoy,2026-12-05,2026-12-02T21:12:00Z,13,0,266,2026-11-21,0,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Premium
-SUB-0754,Barış Kaya,2026-12-03,2026-11-07T19:35:00Z,4,19,42,2025-03-12,3,0,,Standard
-SUB-0755,Canan Bulut,2026-12-03,2026-10-26T11:12:00Z,0,10,0,2025-11-28,3,0,,Basic
-SUB-0756,Yusuf Bulut,2026-12-04,2026-12-04T16:48:00Z,28,15,470,2025-12-14,3,0,,Basic
-SUB-0757,Gamze Bulut,2026-12-06,2026-11-14T06:44:00Z,3,13,47,2025-08-11,3,0,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Premium
-SUB-0758,Kaan Arslan,2026-12-04,,9,11,175,2025-10-05,3,1,,Basic
-SUB-0759,Canan Tekin,2026-12-06,2026-11-30T21:44:00Z,24,21,756,2026-08-21,3,0,,Basic
-SUB-0760,İrem Örnek,2026-12-06,2026-11-16T21:09:00Z,2,18,30,2025-01-31,3,0,,Premium
-SUB-0761,Burak Örnek,2026-12-05,,3,10,51,2025-03-28,3,0,,Basic
-SUB-0762,Oğuz Bulut,2026-12-07,2026-11-10T10:56:00Z,6,15,95,2025-02-05,3,0,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Standard
-SUB-0763,Canan Karaca,2026-12-04,,6,15,89,2025-12-13,3,3,,Basic
-SUB-0764,Tolga Koç,2026-12-06,2026-11-30T21:58:00Z,20,15,282,2025-06-20,4,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
-SUB-0765,Zeynep Yıldız,2026-12-06,2026-11-23T12:55:00Z,10,0,208,2026-11-18,0,0,,Standard
-SUB-0766,Ece Aydın,2026-12-05,2026-12-03T06:17:00Z,14,13,394,2026-05-27,3,1,,Premium
-SUB-0767,Serkan Erdem,2026-12-05,2026-11-20T17:53:00Z,5,12,54,2026-01-01,3,0,,Standard
-SUB-0768,Aslı Karaca,2026-12-03,2026-12-01T08:42:00Z,28,26,820,2026-02-11,3,0,,Basic
-SUB-0769,Zeynep Polat,2026-12-04,2026-11-09T06:24:00Z,7,20,59,2025-06-29,4,1,,Basic
-SUB-0770,Zeynep Çelik,2026-12-05,2026-11-22T21:24:00Z,1,6,15,2026-07-01,3,3,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Basic
-SUB-0771,Ayşe Erdem,2026-12-04,2026-12-03T15:25:00Z,26,13,536,2025-03-07,3,0,,Basic
-SUB-0772,Deniz Kaya,2026-12-06,2026-12-03T13:53:00Z,29,18,495,2025-08-26,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Standard
-SUB-0773,Canan Çelik,2026-12-07,2026-11-09T06:37:00Z,8,17,68,2025-07-09,3,0,,Standard
-SUB-0774,Elif Şahin,2026-12-05,,3,19,25,2026-02-02,3,0,,Premium
-SUB-0775,Deniz Kaya,2026-12-06,2026-12-04T18:14:00Z,25,9,578,2025-05-13,3,0,,Basic
-SUB-0776,Yusuf Kaya,2026-12-04,2026-11-17T12:42:00Z,5,16,85,2026-07-23,3,0,,Basic
-SUB-0777,Selin Polat,2026-12-07,2026-11-11T11:07:00Z,3,22,59,2025-08-10,3,0,,Basic
-SUB-0778,Arda Tekin,2026-12-03,2026-09-28T22:00:00Z,0,0,0,2025-04-17,3,0,,Standard
-SUB-0779,Derya Karaca,2026-12-06,2026-11-26T17:25:00Z,10,5,193,2025-08-27,3,2,,Standard
-SUB-0780,Zeynep Demir,2026-12-04,2026-11-20T22:29:00Z,4,19,49,2026-08-10,3,0,,Standard
-SUB-0781,Gamze Demir,2026-12-05,2026-11-30T19:32:00Z,1,0,10,2026-11-24,0,0,,Premium
-SUB-0782,Mert Karaca,2026-12-04,2026-11-16T21:16:00Z,4,13,69,2025-07-27,3,0,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Premium
-SUB-0783,Serkan Yılmaz,2026-12-04,2026-11-18T09:56:00Z,5,14,54,2026-02-16,3,0,,Basic
-SUB-0784,Kerem Yılmaz,2026-12-05,,7,15,129,2026-06-22,3,0,,Basic
-SUB-0785,Selin Karaca,2026-12-03,,25,18,393,2025-09-24,3,0,,Basic
-SUB-0786,Buse Yılmaz,2026-12-04,2026-11-23T18:58:00Z,5,12,119,2026-04-06,3,1,,Standard
-SUB-0787,Mert Bulut,2026-12-04,2026-11-28T07:36:00Z,8,10,89,2026-02-17,4,1,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Premium
-SUB-0788,Ceren Kaya,2026-12-04,2026-11-09T08:35:00Z,7,19,116,2025-04-23,3,0,,Basic
-SUB-0789,İrem Kılıç,2026-12-03,2026-12-02T06:49:00Z,23,25,701,2025-04-07,3,0,,Premium
-SUB-0790,Ayşe Örnek,2026-12-07,2026-12-02T20:21:00Z,5,18,69,2026-02-23,3,0,,Premium
-SUB-0791,Selin Yıldız,2026-12-03,2026-11-26T17:26:00Z,3,10,33,2025-02-21,3,1,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Premium
-SUB-0792,Deniz Aksoy,2026-12-07,2026-11-13T08:32:00Z,3,11,48,2026-10-20,2,0,,Basic
-SUB-0793,Ece Bulut,2026-12-05,2026-11-09T10:43:00Z,4,11,63,2026-04-07,3,0,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Basic
-SUB-0794,Derya Demir,2026-12-07,2026-08-22T11:51:00Z,0,0,0,2025-02-21,3,0,,Standard
-SUB-0795,Defne Aksoy,2026-12-05,2026-11-26T11:41:00Z,6,24,82,2026-08-30,3,0,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Standard
-SUB-0796,Defne Erdem,2026-12-05,2026-11-11T17:52:00Z,9,18,111,2025-03-02,3,0,,Basic
-SUB-0797,Tolga Aksoy,2026-12-07,2026-12-06T18:47:00Z,27,21,839,2025-03-18,3,0,,Basic
-SUB-0798,Canan Kurt,2026-12-03,,22,21,563,2025-06-08,3,0,,Standard
-SUB-0799,Aslı Koç,2026-12-07,2026-12-01T14:14:00Z,29,25,665,2026-07-31,3,0,,Standard
-SUB-0800,Selin Doğan,2026-12-07,2026-12-01T16:21:00Z,25,23,769,2026-01-24,3,0,,Standard
-SUB-0801,Ayşe Yıldız,2026-12-06,2026-11-22T21:33:00Z,11,16,152,2025-02-17,3,2,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Standard
-SUB-0802,Buse Tekin,2026-12-05,,11,5,131,2026-05-10,3,1,,Standard
-SUB-0803,Kaan Yıldız,2026-12-07,2026-10-10T11:22:00Z,0,11,0,2026-01-18,3,0,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Basic
-SUB-0804,Ece Demir,2026-12-07,2026-12-06T13:36:00Z,18,13,551,2025-12-15,3,0,,Premium
-SUB-0805,İrem Aydın,2026-12-04,2026-12-03T22:01:00Z,28,19,396,2025-12-20,3,0,,Basic
-SUB-0806,Kaan Yıldız,2026-12-06,2026-12-02T06:04:00Z,23,25,733,2025-07-12,3,1,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Basic
-SUB-0807,Ceren Koç,2026-12-05,2026-09-15T10:39:00Z,0,0,0,2025-01-31,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
-SUB-0808,Murat Erdem,2026-12-06,2026-11-02T07:44:00Z,0,8,0,2025-09-19,3,0,,Basic
-SUB-0809,Barış Kurt,2026-12-06,2026-11-24T15:44:00Z,3,13,27,2025-02-11,3,0,,Standard
-SUB-0810,Arda Aksoy,2026-12-06,2026-09-23T14:22:00Z,0,0,0,2025-09-03,3,0,,Basic
-SUB-0811,Ceren Çelik,2026-12-06,,29,25,424,2025-08-22,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Basic
-SUB-0812,Serkan Yıldız,2026-12-06,2026-11-19T17:12:00Z,4,10,42,2026-10-01,2,0,,Standard
-SUB-0813,Ece Aydın,2026-12-06,,5,5,51,2025-09-08,3,1,,Basic
-SUB-0814,Oğuz Arslan,2026-12-04,2026-12-03T13:41:00Z,13,16,394,2025-11-20,3,0,,Premium
-SUB-0815,Ayşe Bulut,2026-12-04,2026-11-25T16:48:00Z,2,0,36,2026-11-21,0,0,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Premium
-SUB-0816,Ayşe Karaca,2026-12-03,2026-12-01T12:45:00Z,5,8,92,2025-05-09,3,0,,Standard
-SUB-0817,Mert Karaca,2026-12-04,2026-11-06T21:25:00Z,2,12,38,2026-08-23,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
-SUB-0818,Ece Kurt,2026-12-03,2026-12-02T10:21:00Z,11,11,324,2025-07-26,3,0,,Standard
-SUB-0819,Burak Doğan,2026-12-05,2026-10-08T08:34:00Z,0,13,0,2025-04-21,3,0,,Basic
-SUB-0820,Emre Yılmaz,2026-12-05,2026-11-03T11:12:00Z,0,6,0,2025-09-04,3,0,,Premium
-SUB-0821,Deniz Öztürk,2026-12-03,2026-09-09T16:56:00Z,0,0,0,2025-06-08,3,0,,Standard
-SUB-0822,Murat Erdem,2026-12-05,,27,24,667,2025-06-11,3,0,,Standard
-SUB-0823,Onur Şahin,2026-12-07,2026-11-20T07:17:00Z,3,11,31,2025-07-07,3,0,,Premium
-SUB-0824,Elif Öztürk,2026-12-03,2026-11-20T10:01:00Z,3,16,25,2026-06-04,3,0,,Premium
-SUB-0825,Tolga Doğan,2026-12-03,2026-10-07T13:07:00Z,0,8,0,2025-09-25,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Standard
-SUB-0826,Tolga Örnek,2026-12-07,2026-12-07T22:34:00Z,20,11,540,2026-03-07,3,0,,Basic
-SUB-0827,Emre Doğan,2026-12-03,2026-12-03T18:57:00Z,17,13,421,2026-02-02,3,0,,Basic
-SUB-0828,Onur Doğan,2026-12-05,2026-12-04T08:09:00Z,18,15,396,2026-03-22,3,0,,Basic
-SUB-0829,Elif Kaya,2026-12-06,2026-12-06T13:43:00Z,12,10,207,2026-02-27,3,1,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
-SUB-0830,Derya Bulut,2026-12-04,2026-11-29T16:12:00Z,30,21,588,2025-11-23,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Premium
-SUB-0831,Ceren Yılmaz,2026-12-05,2026-12-04T17:31:00Z,7,6,157,2025-03-28,3,3,,Standard
-SUB-0832,Deniz Doğan,2026-12-04,2026-11-15T14:00:00Z,3,17,58,2025-08-10,3,0,,Standard
-SUB-0833,Eren Arslan,2026-12-04,2026-11-04T07:29:00Z,0,7,0,2026-10-22,1,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Basic
-SUB-0834,Seda Yıldız,2026-12-06,2026-11-29T14:10:00Z,3,11,35,2026-04-23,3,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Premium
-SUB-0835,Buse Erdem,2026-12-05,2026-11-26T18:09:00Z,7,24,114,2026-09-19,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Basic
-SUB-0836,Ceren Aksoy,2026-12-03,2026-12-02T19:25:00Z,18,0,327,2026-11-16,0,0,,Standard
-SUB-0837,Serkan Arslan,2026-12-04,2026-11-15T19:19:00Z,4,18,60,2026-07-11,3,2,,Basic
-SUB-0838,Deniz Demir,2026-12-03,2026-11-28T12:09:00Z,20,13,312,2026-01-17,3,1,,Standard
-SUB-0839,Yusuf Aksoy,2026-12-03,2026-11-11T18:26:00Z,8,19,117,2025-04-10,3,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Basic
-SUB-0840,Yusuf Doğan,2026-12-04,2026-11-28T14:47:00Z,7,9,150,2025-11-30,3,0,,Basic
-SUB-0841,Murat Yıldız,2026-12-06,2026-10-08T15:21:00Z,0,6,0,2026-02-06,3,0,,Standard
-SUB-0842,Elif Arslan,2026-12-03,2026-11-11T10:13:00Z,6,12,111,2026-07-25,3,0,,Premium
-SUB-0843,Kaan Koç,2026-12-05,2026-12-03T15:59:00Z,11,13,162,2025-04-16,3,0,,Standard
-SUB-0844,Emre Şahin,2026-12-07,2026-11-10T06:48:00Z,5,5,97,2025-06-12,3,3,,Basic
-SUB-0845,Aslı Yılmaz,2026-12-05,,30,17,613,2026-10-06,2,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Standard
-SUB-0846,Arda Öztürk,2026-12-07,2026-12-05T16:39:00Z,4,0,113,2026-11-23,0,0,,Standard
-SUB-0847,Oğuz Öztürk,2026-12-03,2026-11-29T11:42:00Z,15,9,352,2025-07-10,3,0,,Standard
-SUB-0848,Canan Yıldız,2026-12-07,2026-12-02T15:47:00Z,15,13,301,2025-01-29,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
-SUB-0849,Aslı Aksoy,2026-12-03,2026-12-03T19:54:00Z,19,21,406,2026-02-03,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Premium
-SUB-0850,Zeynep Aydın,2026-12-05,2026-12-03T11:21:00Z,27,23,791,2025-12-02,3,0,,Standard
-SUB-0851,Derya Tekin,2026-12-03,2026-09-17T22:36:00Z,0,0,0,2025-02-02,3,1,,Basic
-SUB-0852,Arda Koç,2026-12-05,2026-10-03T19:03:00Z,0,0,0,2026-09-23,2,0,,Basic
-SUB-0853,Gamze Çelik,2026-12-03,2026-11-14T16:08:00Z,5,16,72,2025-01-31,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Standard
-SUB-0854,İrem Tekin,2026-12-05,2026-08-15T14:23:00Z,0,0,0,2025-01-25,3,0,,Standard
-SUB-0855,Defne Polat,2026-12-06,2026-12-01T18:23:00Z,15,8,310,2025-11-30,3,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Standard
-SUB-0856,Seda Yılmaz,2026-12-04,2026-10-29T06:59:00Z,0,12,0,2026-05-10,3,0,,Premium
-SUB-0857,Serkan Örnek,2026-12-05,2026-11-20T15:40:00Z,2,13,33,2026-01-15,3,0,,Basic
-SUB-0858,Murat Öztürk,2026-12-05,2026-11-15T13:01:00Z,1,17,10,2025-11-17,4,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Premium
-SUB-0859,Ece Karaca,2026-12-03,2026-11-30T16:48:00Z,26,25,371,2025-06-16,3,0,,Standard
-SUB-0860,Deniz Aksoy,2026-12-04,2026-11-28T17:38:00Z,6,12,89,2025-03-07,3,0,,Standard
-SUB-0861,Tolga Kurt,2026-12-05,2026-11-08T19:29:00Z,8,24,84,2025-03-12,3,0,,Premium
-SUB-0862,Yusuf Aydın,2026-12-07,,12,9,134,2026-04-12,3,2,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Basic
-SUB-0863,Burak Kaya,2026-12-06,2026-11-04T16:17:00Z,0,2,0,2026-01-06,3,0,,Standard
-SUB-0864,Deniz Aydın,2026-12-06,2026-11-19T06:59:00Z,12,17,171,2026-06-02,3,3,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Premium
-SUB-0865,Seda Yıldız,2026-12-03,2026-11-20T19:50:00Z,10,9,127,2026-05-05,3,2,,Basic
-SUB-0866,Oğuz Demir,2026-12-04,,0,0,0,2026-11-20,0,0,,Premium
-SUB-0867,Kerem Erdem,2026-12-06,2026-12-01T12:53:00Z,22,14,611,2026-01-04,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
-SUB-0868,Arda Bulut,2026-12-06,2026-12-01T22:14:00Z,27,24,440,2025-06-06,3,0,,Basic
-SUB-0869,Ceren Şahin,2026-12-05,2026-10-24T19:10:00Z,0,6,0,2026-04-07,3,0,,Premium
-SUB-0870,Emre Arslan,2026-12-04,2026-12-03T09:09:00Z,19,9,453,2025-03-19,3,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Standard
-SUB-0871,Ceren Koç,2026-12-05,2026-12-02T18:57:00Z,27,22,813,2025-09-23,3,0,,Premium
-SUB-0872,Derya Şahin,2026-12-03,2026-11-27T14:24:00Z,25,26,660,2026-03-21,4,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
-SUB-0873,Yusuf Karaca,2026-12-06,2026-11-12T21:05:00Z,5,18,95,2025-10-19,3,1,,Premium
-SUB-0874,Deniz Kaya,2026-12-07,2026-11-28T10:25:00Z,2,15,20,2026-01-17,3,0,,Premium
-SUB-0875,Barış Kurt,2026-12-05,2026-12-01T13:03:00Z,28,20,733,2025-12-04,3,0,,Standard
-SUB-0876,Barış Çelik,2026-12-05,2026-11-30T16:03:00Z,2,20,19,2026-05-20,3,0,,Standard
-SUB-0877,Elif Arslan,2026-12-03,2026-11-29T20:22:00Z,28,12,760,2026-06-05,3,0,,Standard
-SUB-0878,Aslı Bulut,2026-12-03,2026-12-03T06:22:00Z,12,11,198,2025-10-11,3,0,,Premium
-SUB-0879,Deniz Aydın,2026-12-04,2026-11-23T07:19:00Z,6,24,97,2026-01-19,3,0,,Standard
-SUB-0880,Gamze Aydın,2026-12-03,2026-11-30T18:41:00Z,1,6,17,2026-01-18,3,3,,Standard
-SUB-0881,Aslı Kaya,2026-12-04,2026-11-29T09:48:00Z,20,23,540,2025-12-05,3,0,,Basic
-SUB-0882,Gamze Şahin,2026-12-04,2026-11-30T09:57:00Z,25,14,796,2026-01-09,3,1,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Standard
-SUB-0883,Aslı Kılıç,2026-12-03,2026-11-22T07:29:00Z,7,7,117,2026-04-24,3,2,,Premium
-SUB-0884,Ayşe Arslan,2026-12-03,2026-09-16T14:17:00Z,0,0,0,2025-08-05,3,0,Bu ay sonunda aboneliğimin iptal edilmesini talep ediyorum.,Premium
-SUB-0885,Kerem Aydın,2026-12-05,2026-11-14T08:20:00Z,11,6,227,2026-01-01,3,3,,Basic
-SUB-0886,Melis Bulut,2026-12-05,2026-09-03T14:49:00Z,0,0,0,2025-09-10,3,0,,Standard
-SUB-0887,Arda Demir,2026-12-04,2026-12-01T22:39:00Z,9,8,131,2026-10-28,1,0,,Basic
-SUB-0888,Defne Yıldız,2026-12-04,2026-12-02T14:27:00Z,19,17,602,2025-12-24,3,0,,Standard
-SUB-0889,Ceren Erdem,2026-12-03,,0,0,0,2026-11-17,0,0,,Premium
-SUB-0890,Derya Tekin,2026-12-04,2026-12-03T16:30:00Z,14,12,367,2026-01-30,3,0,,Premium
-SUB-0891,İrem Doğan,2026-12-03,2026-08-18T07:17:00Z,0,0,0,2026-02-23,3,0,,Basic
-SUB-0892,Mert Aydın,2026-12-05,2026-11-08T14:23:00Z,2,20,24,2026-04-20,3,0,,Basic
-SUB-0893,Oğuz Kaya,2026-12-06,2026-10-10T06:50:00Z,0,14,0,2025-12-07,4,0,,Basic
-SUB-0894,Arda Kurt,2026-12-03,2026-12-03T19:14:00Z,14,11,414,2025-06-10,3,0,,Basic
-SUB-0895,Ayşe Kaya,2026-12-06,2026-11-08T17:39:00Z,5,14,90,2026-04-26,3,1,,Basic
-SUB-0896,Deniz Öztürk,2026-12-04,2026-11-29T17:37:00Z,12,11,260,2026-03-15,3,0,,Basic
-SUB-0897,Yusuf Örnek,2026-12-04,2026-11-28T20:07:00Z,19,21,383,2026-06-29,3,0,,Basic
-SUB-0898,Derya Karaca,2026-12-07,2026-10-10T13:30:00Z,0,7,0,2026-06-17,3,0,,Premium
-SUB-0899,Barış Öztürk,2026-12-06,2026-11-18T18:50:00Z,8,22,111,2026-05-09,3,0,,Premium
-SUB-0900,Zeynep Karaca,2026-12-07,2026-12-02T16:59:00Z,30,26,861,2025-06-21,3,0,,Basic
-SUB-0901,Arda Doğan,2026-12-03,2026-10-30T21:13:00Z,0,12,0,2026-08-22,3,0,,Standard
-SUB-0902,Aslı Yıldız,2026-12-07,2026-11-15T18:26:00Z,5,13,97,2026-05-30,3,0,,Basic
-SUB-0903,Deniz Şahin,2026-12-05,2026-11-06T10:42:00Z,4,10,70,2026-06-12,3,0,,Standard
-SUB-0904,Seda Kurt,2026-12-03,,0,0,0,2026-01-27,3,0,,Premium
-SUB-0905,Kaan Erdem,2026-12-04,2026-11-24T19:36:00Z,11,9,165,2026-07-05,3,3,,Basic
-SUB-0906,Murat Aksoy,2026-12-04,2026-11-20T13:25:00Z,8,6,184,2025-09-27,4,4,,Premium
-SUB-0907,Tolga Arslan,2026-12-06,2026-12-03T22:05:00Z,5,14,102,2026-06-19,3,3,,Standard
-SUB-0908,Emre Bulut,2026-12-03,2026-11-18T22:49:00Z,6,21,57,2026-07-01,3,0,,Basic
-SUB-0909,Tolga Aydın,2026-12-03,2026-11-28T07:20:00Z,29,13,683,2026-01-25,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
-SUB-0910,Selin Doğan,2026-12-07,2026-11-25T13:50:00Z,9,23,132,2026-02-18,3,0,,Premium
-SUB-0911,Deniz Yılmaz,2026-12-07,2026-12-07T13:48:00Z,3,0,61,2026-11-21,0,0,,Premium
-SUB-0912,Aslı Doğan,2026-12-04,2026-11-22T14:58:00Z,3,21,59,2025-10-31,3,0,,Premium
-SUB-0913,Burak Çelik,2026-12-03,,0,4,0,2025-11-06,3,0,,Premium
-SUB-0914,Selin Erdem,2026-12-04,2026-11-09T15:24:00Z,11,8,189,2025-01-27,4,4,,Basic
-SUB-0915,Ece Öztürk,2026-12-03,2026-11-24T08:03:00Z,6,14,91,2025-09-30,3,2,,Basic
-SUB-0916,Burak Doğan,2026-12-07,2026-11-11T09:33:00Z,1,11,15,2026-06-16,3,1,,Standard
-SUB-0917,Zeynep Polat,2026-12-06,2026-11-25T22:25:00Z,2,10,44,2026-02-05,3,1,,Standard
-SUB-0918,Deniz Karaca,2026-12-07,2026-12-02T18:30:00Z,26,20,509,2025-09-05,3,0,,Standard
-SUB-0919,Melis Polat,2026-12-06,2026-08-10T17:40:00Z,0,0,0,2025-12-28,3,0,,Standard
-SUB-0920,Onur Yıldız,2026-12-03,2026-11-27T12:05:00Z,26,11,574,2025-09-29,3,0,,Standard
-SUB-0921,Elif Koç,2026-12-04,2026-12-02T11:40:00Z,30,14,906,2025-02-23,3,0,,Standard
-SUB-0922,Mert Erdem,2026-12-07,2026-12-03T19:13:00Z,15,13,259,2026-09-09,3,0,,Basic
-SUB-0923,Seda Yıldız,2026-12-07,2026-12-01T18:02:00Z,27,21,709,2026-03-20,3,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Basic
-SUB-0924,Selin Öztürk,2026-12-04,2026-11-30T09:10:00Z,11,0,138,2026-11-18,0,0,,Basic
-SUB-0925,Buse Arslan,2026-12-03,2026-11-25T11:42:00Z,2,5,42,2025-05-12,3,3,,Premium
-SUB-0926,Serkan Doğan,2026-12-05,2026-11-11T09:51:00Z,3,23,24,2026-06-18,3,0,,Standard
-SUB-0927,Emre Yılmaz,2026-12-05,2026-11-30T16:03:00Z,26,22,641,2026-03-17,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
-SUB-0928,Selin Aksoy,2026-12-03,2026-12-03T08:15:00Z,18,8,461,2026-07-06,3,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Standard
-SUB-0929,Serkan Yıldız,2026-12-03,2026-10-16T20:04:00Z,0,9,0,2026-03-01,3,0,,Premium
-SUB-0930,Derya Koç,2026-12-06,2026-12-03T18:11:00Z,30,13,449,2025-08-24,3,0,,Standard
-SUB-0931,Melis Demir,2026-12-07,2026-11-28T20:29:00Z,8,17,108,2025-10-24,3,0,,Premium
-SUB-0932,Kerem Aydın,2026-12-04,2026-11-28T10:43:00Z,21,22,427,2026-06-24,3,0,,Basic
-SUB-0933,Onur Öztürk,2026-12-07,2026-12-02T08:57:00Z,22,20,434,2025-09-13,3,0,,Basic
-SUB-0934,Aslı Aksoy,2026-12-06,2026-12-04T20:45:00Z,22,12,506,2026-02-12,4,0,,Basic
-SUB-0935,Canan Aksoy,2026-12-06,2026-11-19T17:52:00Z,6,12,109,2025-05-01,3,0,,Premium
-SUB-0936,İrem Bulut,2026-12-03,,3,17,55,2025-04-30,3,0,,Premium
-SUB-0937,Serkan Kaya,2026-12-03,2026-12-01T11:25:00Z,5,8,132,2026-08-23,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Basic
-SUB-0938,Kerem Şahin,2026-12-05,2026-11-10T07:34:00Z,11,23,142,2025-05-14,3,0,,Basic
-SUB-0939,Ece Bulut,2026-12-06,2026-12-04T08:03:00Z,16,14,372,2026-10-02,2,0,,Standard
-SUB-0940,Kerem Yıldız,2026-12-03,2026-11-12T09:47:00Z,2,21,28,2026-10-03,2,0,,Standard
-SUB-0941,Derya Demir,2026-12-03,2026-12-02T09:10:00Z,23,25,583,2025-08-17,3,0,,Basic
-SUB-0942,Gamze Yıldız,2026-12-07,2026-11-19T13:21:00Z,2,10,31,2025-04-02,3,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Basic
-SUB-0943,Yusuf Kılıç,2026-12-04,2026-10-18T14:40:00Z,0,14,0,2026-03-27,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
-SUB-0944,Aslı Bulut,2026-12-05,2026-12-03T07:11:00Z,22,19,455,2025-03-06,3,0,,Basic
-SUB-0945,Arda Kaya,2026-12-06,2026-11-30T07:32:00Z,9,21,173,2025-07-06,3,0,,Premium
-SUB-0946,Ceren Koç,2026-12-03,2026-11-27T10:30:00Z,22,24,593,2025-07-28,3,0,,Basic
-SUB-0947,Canan Aydın,2026-12-06,,18,21,343,2026-04-08,3,0,,Premium
-SUB-0948,İrem Yılmaz,2026-12-04,2026-12-02T06:03:00Z,27,19,388,2025-02-18,3,0,,Premium
-SUB-0949,Murat Polat,2026-12-04,2026-11-30T11:23:00Z,27,21,774,2026-09-29,2,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Basic
-SUB-0950,Ece Erdem,2026-12-07,2026-09-26T13:37:00Z,0,0,0,2025-08-12,3,0,,Basic
-SUB-0951,Aslı Yılmaz,2026-12-03,,0,15,0,2025-04-16,3,0,,Premium
-SUB-0952,Derya Arslan,2026-12-06,2026-12-03T19:36:00Z,27,18,630,2026-05-09,3,0,,Basic
-SUB-0953,Kaan Örnek,2026-12-04,2026-11-25T12:29:00Z,8,17,93,2026-04-16,3,3,,Premium
-SUB-0954,Onur Kaya,2026-12-04,2026-11-29T18:54:00Z,29,17,819,2026-09-25,2,0,,Standard
-SUB-0955,Aslı Aydın,2026-12-07,2026-12-04T16:48:00Z,19,10,322,2026-09-29,2,0,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Basic
-SUB-0956,Gamze Demir,2026-12-06,2026-12-04T13:34:00Z,16,14,262,2025-09-10,3,0,,Standard
-SUB-0957,Buse Karaca,2026-12-06,2026-08-15T13:25:00Z,0,0,0,2025-07-25,3,0,,Premium
-SUB-0958,Arda Öztürk,2026-12-04,2026-11-14T20:04:00Z,9,16,203,2026-06-10,3,3,,Standard
-SUB-0959,Selin Kaya,2026-12-05,2026-12-05T15:13:00Z,29,14,913,2025-02-03,3,0,,Standard
-SUB-0960,Barış Karaca,2026-12-04,2026-12-03T07:09:00Z,25,25,564,2025-08-24,3,0,,Premium
-SUB-0961,Gamze Demir,2026-12-07,2026-12-01T09:13:00Z,18,15,277,2026-09-20,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Basic
-SUB-0962,Mert Polat,2026-12-06,2026-11-23T13:12:00Z,7,15,125,2025-12-12,4,0,,Basic
-SUB-0963,Melis Şahin,2026-12-06,2026-11-12T21:17:00Z,6,21,103,2026-06-07,3,0,,Standard
-SUB-0964,Defne Kılıç,2026-12-04,2026-11-30T18:31:00Z,21,19,609,2026-03-08,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
-SUB-0965,Emre Yılmaz,2026-12-04,2026-11-30T18:39:00Z,19,22,398,2025-04-05,3,0,,Basic
-SUB-0966,Onur Şahin,2026-12-07,2026-10-09T12:17:00Z,0,8,0,2025-09-17,4,0,,Standard
-SUB-0967,Serkan Çelik,2026-12-07,2026-10-06T09:22:00Z,0,0,0,2025-04-22,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Standard
-SUB-0968,Arda Kılıç,2026-12-07,2026-10-24T11:48:00Z,0,15,0,2026-04-19,3,0,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Basic
-SUB-0969,Derya Öztürk,2026-12-05,2026-11-21T16:21:00Z,1,16,8,2026-03-20,3,1,,Standard
-SUB-0970,İrem Öztürk,2026-12-05,,6,18,70,2025-02-04,3,0,,Standard
-SUB-0971,Kaan Öztürk,2026-12-05,2026-11-06T19:06:00Z,2,12,43,2025-04-26,3,3,,Basic
-SUB-0972,Kerem Kaya,2026-12-03,2026-12-01T11:37:00Z,28,11,537,2025-01-27,3,0,,Standard
-SUB-0973,Oğuz Bulut,2026-12-05,2026-12-01T21:28:00Z,25,26,611,2026-03-06,3,0,,Standard
-SUB-0974,Ayşe Yıldız,2026-12-07,2026-12-03T20:38:00Z,13,0,300,2026-11-22,0,0,,Standard
-SUB-0975,Melis Örnek,2026-12-04,2026-11-05T17:25:00Z,1,15,17,2026-03-22,3,2,,Basic
-SUB-0976,Ceren Doğan,2026-12-07,2026-12-02T18:20:00Z,8,24,80,2026-07-04,3,0,,Standard
-SUB-0977,Kaan Tekin,2026-12-04,2026-11-21T18:11:00Z,4,21,61,2025-03-15,3,1,,Standard
-SUB-0978,Murat Kurt,2026-12-07,2026-11-09T19:02:00Z,2,13,17,2025-12-24,3,0,,Premium
-SUB-0979,Zeynep Öztürk,2026-12-06,2026-11-30T07:26:00Z,9,12,160,2025-03-10,3,0,,Standard
-SUB-0980,Murat Kurt,2026-12-04,,0,0,0,2026-10-20,2,0,,Standard
-SUB-0981,Ayşe Tekin,2026-12-06,2026-12-05T21:11:00Z,22,24,407,2025-12-06,3,0,,Standard
-SUB-0982,Barış Erdem,2026-12-04,2026-10-05T18:21:00Z,0,0,0,2025-02-04,3,0,,Standard
-SUB-0983,Gamze Kılıç,2026-12-03,2026-11-26T19:10:00Z,1,16,14,2026-10-05,2,1,,Basic
-SUB-0984,Ece Tekin,2026-12-05,2026-12-01T09:47:00Z,30,26,947,2025-10-24,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Premium
-SUB-0985,Aslı Bulut,2026-12-07,2026-12-07T11:27:00Z,26,12,411,2025-08-08,3,0,,Basic
-SUB-0986,Selin Demir,2026-12-07,2026-11-18T22:44:00Z,11,7,251,2026-02-14,3,3,,Premium
-SUB-0987,Gamze Bulut,2026-12-04,2026-10-28T22:20:00Z,0,16,0,2025-07-09,3,0,,Standard
-SUB-0988,Kerem Arslan,2026-12-06,2026-11-28T22:29:00Z,10,22,157,2025-10-13,3,0,,Premium
-SUB-0989,Emre Erdem,2026-12-06,2026-12-03T18:51:00Z,28,19,655,2026-03-04,3,0,,Basic
-SUB-0990,Barış Arslan,2026-12-05,2026-10-13T12:10:00Z,0,7,0,2025-07-01,3,0,,Standard
-SUB-0991,Burak Aksoy,2026-12-03,2026-11-27T11:04:00Z,28,23,506,2026-04-22,3,0,,Standard
-SUB-0992,Derya Aydın,2026-12-06,2026-12-01T10:06:00Z,10,12,172,2026-06-19,3,0,,Premium
-SUB-0993,Eren Kurt,2026-12-05,2026-12-01T19:22:00Z,27,15,406,2025-04-27,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Basic
-SUB-0994,Kaan Kılıç,2026-12-05,2026-10-20T10:03:00Z,0,2,0,2026-06-01,3,0,,Basic
-SUB-0995,İrem Yıldız,2026-12-07,2026-12-06T06:39:00Z,25,26,552,2025-03-23,3,0,,Premium
-SUB-0996,Ceren Kaya,2026-12-06,2026-10-18T11:48:00Z,0,11,0,2026-02-06,3,0,,Standard
-SUB-0997,Murat Bulut,2026-12-05,2026-11-29T18:22:00Z,27,25,719,2025-11-09,3,0,,Basic
-SUB-0998,Melis Aksoy,2026-12-07,2026-11-20T14:03:00Z,3,13,56,2026-01-23,3,0,,Basic
-SUB-0999,Derya Aksoy,2026-12-06,2026-12-04T14:21:00Z,30,26,800,2025-08-28,3,0,,Standard
-SUB-1000,Melis Çelik,2026-12-07,2026-12-03T21:10:00Z,11,8,159,2026-08-13,3,3,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Premium
+SUB-0001,Kerem Aydın,2026-12-05,2026-12-04T13:09:49Z,5,10,97,2025-04-26,3,3,,Standard
+SUB-0002,Canan Aydın,2026-12-05,2026-11-12T18:47:26Z,3,14,53,2025-10-30,3,0,,Standard
+SUB-0003,Zeynep Örnek,2026-12-04,2026-11-27T09:53:06Z,4,18,64,2026-08-01,3,0,,Standard
+SUB-0004,Ceren Erdem,2026-12-06,2026-12-06T20:16:27Z,10,10,249,2026-09-19,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Premium
+SUB-0005,Mert Kılıç,2026-12-03,2026-12-03T20:28:46Z,20,8,511,2025-10-08,4,0,,Basic
+SUB-0006,Mert Çelik,2026-12-04,2026-12-04T20:01:14Z,16,20,384,2025-07-22,3,1,,Premium
+SUB-0007,Ece Tekin,2026-12-04,2026-12-04T14:48:44Z,8,10,174,2026-03-02,3,0,,Basic
+SUB-0008,Ece Öztürk,2026-12-05,2026-12-05T22:51:27Z,25,16,621,2025-05-16,4,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Basic
+SUB-0009,Serkan Örnek,2026-12-03,2026-12-02T16:52:20Z,8,7,121,2025-08-20,4,2,,Basic
+SUB-0010,Ayşe Yılmaz,2026-12-06,2026-11-29T07:17:02Z,4,6,77,2025-04-02,3,1,,Basic
+SUB-0011,Barış Yılmaz,2026-12-07,2026-12-07T22:04:21Z,6,15,142,2026-10-01,2,0,,Basic
+SUB-0012,Eren Doğan,2026-12-07,2026-11-04T07:52:24Z,0,5,0,2025-10-15,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Premium
+SUB-0013,Selin Arslan,2026-12-03,2026-11-18T20:20:16Z,3,22,37,2025-11-25,3,1,,Basic
+SUB-0014,Ece Şahin,2026-12-05,2026-12-02T06:46:19Z,7,12,89,2026-04-13,3,1,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Basic
+SUB-0015,Zeynep Kurt,2026-12-04,2026-12-04T20:35:02Z,10,9,200,2025-08-31,3,3,,Standard
+SUB-0016,Seda Kılıç,2026-12-04,2026-12-04T16:04:56Z,12,18,243,2026-05-17,3,0,,Basic
+SUB-0017,Murat Kaya,2026-12-07,2026-11-17T12:13:37Z,1,16,10,2026-04-26,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Standard
+SUB-0018,Arda Örnek,2026-12-03,2026-12-03T17:05:45Z,11,12,218,2025-01-30,3,0,,Basic
+SUB-0019,İrem Örnek,2026-12-07,2026-09-15T14:17:58Z,0,0,0,2026-04-08,3,1,,Standard
+SUB-0020,Arda Kaya,2026-12-06,2026-11-20T06:34:47Z,2,10,39,2026-03-02,3,1,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Standard
+SUB-0021,Mert Tekin,2026-12-06,2026-12-06T14:57:39Z,8,13,176,2025-02-17,3,0,,Standard
+SUB-0022,Aslı Kılıç,2026-12-07,2026-11-06T20:58:02Z,0,13,0,2025-02-18,3,1,,Basic
+SUB-0023,Derya Doğan,2026-12-05,2026-12-02T09:52:43Z,9,18,208,2026-06-08,3,0,,Basic
+SUB-0024,Melis Öztürk,2026-12-06,2026-12-05T20:12:40Z,10,19,250,2026-01-16,3,0,,Premium
+SUB-0025,Ece Aydın,2026-12-07,2026-12-07T14:53:46Z,16,21,382,2026-06-03,3,0,,Basic
+SUB-0026,Oğuz Örnek,2026-12-05,2026-12-04T17:19:57Z,6,14,137,2025-03-01,3,0,,Basic
+SUB-0027,Defne Kaya,2026-12-06,2026-11-30T13:14:59Z,4,20,55,2025-11-09,4,0,,Basic
+SUB-0028,Defne Örnek,2026-12-06,2026-12-06T22:52:29Z,8,11,168,2025-10-26,3,0,,Standard
+SUB-0029,Mert Çelik,2026-12-07,2026-11-26T14:55:07Z,7,6,115,2025-05-20,3,1,,Basic
+SUB-0030,Gamze Doğan,2026-12-05,2026-12-05T18:02:21Z,14,8,346,2025-12-29,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
+SUB-0031,Barış Aydın,2026-12-05,2026-12-03T12:25:23Z,11,10,195,2025-07-17,3,1,,Basic
+SUB-0032,Selin Kaya,2026-12-03,2026-10-30T21:55:25Z,0,10,0,2025-03-07,3,0,,Premium
+SUB-0033,Zeynep Erdem,2026-12-05,2026-10-05T10:40:58Z,0,0,0,2025-11-10,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Basic
+SUB-0034,Melis Doğan,2026-12-06,2026-12-06T17:32:59Z,11,22,272,2026-02-27,3,0,,Premium
+SUB-0035,Kerem Kılıç,2026-12-07,2026-12-07T22:24:09Z,15,11,344,2025-02-14,3,0,,Basic
+SUB-0036,Burak Doğan,2026-12-04,2026-12-01T18:52:35Z,10,15,198,2026-05-22,3,2,,Basic
+SUB-0037,Ece Örnek,2026-12-03,2026-11-02T16:17:20Z,0,13,0,2025-10-18,3,0,,Standard
+SUB-0038,Arda Çelik,2026-12-03,2026-11-15T20:01:48Z,1,21,16,2025-03-13,3,0,,Basic
+SUB-0039,Yusuf Demir,2026-12-05,2026-11-24T19:13:47Z,3,11,58,2026-10-05,2,2,,Basic
+SUB-0040,Zeynep Aydın,2026-12-07,2026-10-04T11:52:54Z,0,0,0,2025-12-19,3,0,,Basic
+SUB-0041,Barış Yılmaz,2026-12-04,2026-09-04T09:42:42Z,0,0,0,2025-09-29,3,1,,Standard
+SUB-0042,Oğuz Arslan,2026-12-03,2026-11-30T20:41:40Z,5,12,98,2026-07-12,3,3,,Standard
+SUB-0043,Zeynep Karaca,2026-12-05,2026-12-05T10:09:17Z,14,14,320,2025-09-12,3,0,,Basic
+SUB-0044,Gamze Yılmaz,2026-12-04,2026-11-15T18:14:45Z,3,14,37,2025-10-03,3,0,,Standard
+SUB-0045,Burak Doğan,2026-12-06,2026-11-02T08:50:24Z,0,4,0,2025-03-05,3,0,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Standard
+SUB-0046,Mert Çelik,2026-12-05,2026-11-12T18:46:59Z,2,14,31,2026-10-31,1,1,,Standard
+SUB-0047,Barış Şahin,2026-12-05,2026-12-05T19:14:12Z,25,21,580,2026-03-10,3,0,,Standard
+SUB-0048,Selin Aksoy,2026-12-06,2026-12-06T22:08:03Z,20,16,423,2025-03-22,3,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Premium
+SUB-0049,Kerem Arslan,2026-12-04,2026-11-12T08:06:52Z,1,23,15,2025-11-04,3,0,,Premium
+SUB-0050,Zeynep Tekin,2026-12-05,2026-12-04T22:29:51Z,9,9,207,2025-11-09,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Premium
+SUB-0051,Eren Kurt,2026-12-04,2026-11-03T14:16:41Z,0,12,0,2025-09-28,3,0,,Standard
+SUB-0052,Arda Doğan,2026-12-03,2026-11-01T20:04:43Z,0,12,0,2025-10-10,4,1,,Standard
+SUB-0053,Burak Yılmaz,2026-12-03,2026-12-03T15:23:00Z,23,12,537,2025-12-07,3,0,,Basic
+SUB-0054,Yusuf Aksoy,2026-12-03,2026-12-03T18:52:18Z,19,14,447,2025-03-17,3,0,,Premium
+SUB-0055,Ayşe Demir,2026-12-03,2026-12-03T15:17:16Z,8,18,165,2025-10-06,3,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Premium
+SUB-0056,Ece Çelik,2026-12-07,2026-12-07T14:07:55Z,14,21,319,2026-05-29,3,0,,Premium
+SUB-0057,Ceren Aksoy,2026-12-07,2026-12-07T16:24:12Z,11,22,265,2026-05-10,3,0,,Basic
+SUB-0058,Serkan Demir,2026-12-07,2026-12-07T22:32:25Z,22,19,499,2026-02-17,3,0,,Basic
+SUB-0059,Seda Demir,2026-12-06,2026-12-06T11:32:01Z,11,20,263,2025-04-03,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Standard
+SUB-0060,Buse Kaya,2026-12-03,2026-11-28T10:17:42Z,5,15,78,2025-04-03,3,0,,Standard
+SUB-0061,Serkan Şahin,2026-12-07,2026-12-02T17:01:28Z,2,16,32,2025-07-22,3,1,,Premium
+SUB-0062,Arda Demir,2026-12-04,2026-11-03T18:53:26Z,0,4,0,2026-01-06,3,0,,Premium
+SUB-0063,Zeynep Çelik,2026-12-05,2026-11-22T21:19:04Z,1,22,19,2025-06-07,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Premium
+SUB-0064,Aslı Yılmaz,2026-12-03,2026-12-02T22:32:56Z,19,19,439,2026-08-08,3,1,,Premium
+SUB-0065,Melis Bulut,2026-12-03,2026-12-02T22:14:44Z,9,21,213,2025-08-30,3,0,,Standard
+SUB-0066,Mert Erdem,2026-12-04,2026-12-04T21:13:43Z,19,15,426,2025-02-05,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Basic
+SUB-0067,Ece Doğan,2026-12-06,2026-11-29T13:34:03Z,5,21,62,2025-07-05,3,0,,Premium
+SUB-0068,Aslı Yıldız,2026-12-04,2026-12-04T21:54:13Z,10,18,245,2025-05-30,3,0,,Basic
+SUB-0069,Buse Kaya,2026-12-05,2026-11-22T21:06:35Z,5,17,77,2025-10-23,3,0,,Standard
+SUB-0070,Ayşe Doğan,2026-12-06,2026-12-06T10:25:51Z,15,12,351,2025-06-29,3,0,,Basic
+SUB-0071,Melis Karaca,2026-12-06,2026-12-06T13:37:19Z,18,17,424,2026-10-27,1,0,,Basic
+SUB-0072,Onur Yılmaz,2026-12-07,2026-12-06T20:17:49Z,5,8,87,2026-01-27,3,3,,Basic
+SUB-0073,Deniz Öztürk,2026-12-03,2026-09-22T11:56:04Z,0,0,0,2025-10-23,3,0,,Standard
+SUB-0074,Aslı Kaya,2026-12-06,2026-12-06T17:26:16Z,9,23,217,2025-10-21,3,0,,Standard
+SUB-0075,İrem Doğan,2026-12-05,2026-12-05T19:01:54Z,11,0,234,2026-11-26,0,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Standard
+SUB-0076,Kerem Tekin,2026-12-06,2026-12-06T15:16:59Z,10,7,170,2026-05-19,3,3,,Basic
+SUB-0077,Barış Koç,2026-12-04,2026-12-04T19:01:35Z,24,0,554,2026-11-28,0,0,,Basic
+SUB-0078,Selin Karaca,2026-12-03,2026-10-18T16:24:18Z,0,3,0,2025-06-11,3,0,,Standard
+SUB-0079,Elif Öztürk,2026-12-07,2026-12-07T19:12:54Z,20,19,473,2026-07-20,3,0,,Basic
+SUB-0080,Kaan Demir,2026-12-07,2026-12-07T20:18:33Z,9,10,168,2025-09-20,4,0,,Basic
+SUB-0081,Derya Öztürk,2026-12-04,2026-11-02T17:26:37Z,0,9,0,2025-02-23,3,0,,Standard
+SUB-0082,Selin Bulut,2026-12-07,2026-12-06T12:22:50Z,9,14,228,2026-07-20,3,0,,Standard
+SUB-0083,Mert Öztürk,2026-12-07,2026-12-07T22:48:47Z,22,14,539,2026-08-15,4,0,,Basic
+SUB-0084,Ayşe Polat,2026-12-05,2026-11-02T21:30:53Z,0,10,0,2025-09-30,3,0,,Standard
+SUB-0085,Tolga Koç,2026-12-07,2026-12-07T19:47:52Z,17,21,370,2026-01-08,3,1,,Standard
+SUB-0086,Selin Demir,2026-12-07,2026-12-07T20:18:29Z,19,23,430,2026-09-15,4,1,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Standard
+SUB-0087,Eren Aksoy,2026-12-05,2026-12-05T06:56:32Z,8,8,177,2026-08-23,3,0,,Standard
+SUB-0088,Gamze Karaca,2026-12-04,2026-12-03T17:23:23Z,9,19,179,2026-06-30,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Premium
+SUB-0089,Mert Doğan,2026-12-05,2026-09-28T14:33:57Z,0,0,0,2026-01-25,3,0,,Standard
+SUB-0090,Aslı Demir,2026-12-03,2026-12-03T20:54:21Z,25,22,537,2026-07-03,3,0,,Standard
+SUB-0091,Yusuf Polat,2026-12-03,2026-11-23T07:17:03Z,2,23,23,2026-01-04,3,0,,Basic
+SUB-0092,Defne Öztürk,2026-12-07,2026-12-06T21:54:15Z,17,8,381,2025-07-24,3,0,,Standard
+SUB-0093,Deniz Çelik,2026-12-03,2026-12-02T20:19:30Z,11,19,244,2025-12-06,3,0,,Standard
+SUB-0094,Derya Örnek,2026-12-06,2026-12-06T17:34:13Z,14,0,342,2026-12-01,0,0,,Premium
+SUB-0095,Buse Polat,2026-12-03,2026-09-10T14:26:38Z,0,0,0,2025-04-30,3,0,,Basic
+SUB-0096,Murat Aksoy,2026-12-03,2026-11-29T16:44:24Z,10,6,166,2026-04-07,3,2,,Standard
+SUB-0097,Kerem Aksoy,2026-12-07,2026-12-06T18:31:05Z,9,19,203,2026-04-30,4,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Standard
+SUB-0098,Elif Kaya,2026-12-04,2026-11-22T20:19:04Z,5,22,84,2025-04-23,4,0,,Basic
+SUB-0099,Eren Karaca,2026-12-04,2026-12-04T20:31:44Z,24,16,530,2025-05-25,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Standard
+SUB-0100,Selin Tekin,2026-12-07,2026-12-06T11:25:00Z,4,8,76,2025-05-31,3,3,,Basic
+SUB-0101,Oğuz Arslan,2026-12-06,2026-11-06T15:09:20Z,0,13,0,2025-06-07,4,1,,Premium
+SUB-0102,Defne Bulut,2026-12-03,2026-12-03T22:55:35Z,15,10,350,2026-01-07,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
+SUB-0103,Tolga Bulut,2026-12-05,,1,13,16,2026-03-17,3,0,,Standard
+SUB-0104,Onur Polat,2026-12-04,2026-12-04T21:11:38Z,12,22,282,2025-03-09,3,0,,Basic
+SUB-0105,Mert Öztürk,2026-12-04,2026-12-04T18:49:51Z,15,22,345,2026-07-28,4,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Premium
+SUB-0106,Arda Kurt,2026-12-04,2026-11-27T07:32:21Z,5,15,52,2026-03-10,3,0,,Standard
+SUB-0107,Yusuf Örnek,2026-12-04,2026-12-04T19:24:33Z,18,11,402,2025-02-17,3,0,,Basic
+SUB-0108,Eren Kurt,2026-12-03,2026-12-03T09:47:41Z,25,22,578,2025-08-18,3,0,,Basic
+SUB-0109,Melis Arslan,2026-12-04,2026-12-04T16:09:44Z,12,12,268,2026-05-11,3,0,,Premium
+SUB-0110,Seda Doğan,2026-12-05,2026-12-05T20:01:30Z,12,19,279,2025-02-01,3,0,,Basic
+SUB-0111,Aslı Bulut,2026-12-05,2026-11-27T19:05:23Z,4,13,47,2026-09-29,2,1,,Premium
+SUB-0112,Ayşe Şahin,2026-12-03,2026-12-03T21:45:42Z,24,21,536,2026-02-19,3,0,,Premium
+SUB-0113,Seda Örnek,2026-12-04,,4,14,50,2025-02-23,3,0,,Standard
+SUB-0114,Murat Karaca,2026-12-03,2026-11-24T16:13:14Z,3,13,40,2025-02-14,3,0,,Basic
+SUB-0115,Serkan Aydın,2026-12-07,2026-10-18T16:54:53Z,0,3,0,2025-03-19,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
+SUB-0116,Defne Koç,2026-12-06,2026-12-06T18:56:56Z,22,10,490,2025-06-10,3,0,,Premium
+SUB-0117,Kerem Koç,2026-12-03,2026-11-25T22:53:47Z,2,21,28,2025-12-25,3,1,,Basic
+SUB-0118,Canan Kılıç,2026-12-03,2026-11-09T19:48:24Z,1,21,18,2025-04-10,3,0,,Standard
+SUB-0119,Deniz Tekin,2026-12-05,,0,0,0,2026-11-19,0,0,,Basic
+SUB-0120,Arda Erdem,2026-12-04,2026-11-04T15:01:06Z,0,13,0,2026-04-24,4,0,,Premium
+SUB-0121,Eren Aksoy,2026-12-04,2026-12-04T17:49:38Z,24,16,547,2026-08-19,3,0,,Premium
+SUB-0122,İrem Polat,2026-12-03,2026-11-07T13:21:32Z,2,13,20,2026-07-24,3,0,,Basic
+SUB-0123,Kaan Karaca,2026-12-06,2026-12-06T22:06:33Z,9,13,208,2025-12-28,3,0,,Basic
+SUB-0124,Ece Kılıç,2026-12-07,2026-11-10T15:34:50Z,1,18,13,2025-06-06,3,0,,Standard
+SUB-0125,Serkan Kılıç,2026-12-07,2026-11-29T13:42:14Z,2,23,35,2026-07-10,3,0,,Standard
+SUB-0126,Buse Yılmaz,2026-12-07,2026-11-06T21:13:51Z,0,13,0,2025-04-22,3,0,,Basic
+SUB-0127,Barış Demir,2026-12-06,2026-11-29T11:27:05Z,3,20,39,2025-07-24,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Basic
+SUB-0128,Buse Demir,2026-12-07,2026-12-06T09:05:13Z,11,6,188,2026-09-21,3,1,,Basic
+SUB-0129,Barış Öztürk,2026-12-03,2026-09-21T14:47:28Z,0,0,0,2025-07-16,3,1,,Standard
+SUB-0130,Gamze Bulut,2026-12-06,2026-12-06T22:06:29Z,22,15,486,2026-03-18,3,0,,Premium
+SUB-0131,Aslı Kurt,2026-12-06,2026-11-04T10:23:36Z,0,13,0,2026-04-19,4,1,,Basic
+SUB-0132,Ece Kılıç,2026-12-07,2026-12-07T22:05:05Z,20,20,462,2026-08-29,3,0,,Standard
+SUB-0133,Emre Kaya,2026-12-07,2026-11-30T10:32:45Z,2,11,26,2025-06-15,4,0,,Premium
+SUB-0134,Kaan Öztürk,2026-12-07,2026-12-07T15:51:37Z,19,15,456,2025-11-17,3,0,,Basic
+SUB-0135,Canan Çelik,2026-12-07,2026-10-28T08:04:01Z,0,3,0,2025-10-13,3,0,,Standard
+SUB-0136,Mert Bulut,2026-12-05,2026-12-05T18:01:10Z,6,18,172,2026-10-25,1,0,,Basic
+SUB-0137,Defne Öztürk,2026-12-06,,3,10,44,2025-08-26,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
+SUB-0138,Buse Polat,2026-12-07,2026-11-07T06:28:02Z,0,9,0,2026-07-27,3,0,,Basic
+SUB-0139,Canan Koç,2026-12-04,2026-12-03T17:23:41Z,4,11,64,2025-03-03,3,3,,Standard
+SUB-0140,Yusuf Çelik,2026-12-07,2026-11-30T18:49:56Z,3,10,48,2026-08-19,3,0,,Standard
+SUB-0141,Canan Aydın,2026-12-04,2026-12-04T20:32:39Z,10,16,268,2025-07-30,3,0,,Basic
+SUB-0142,Selin Koç,2026-12-05,2026-12-05T16:49:30Z,21,16,518,2026-04-17,4,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
+SUB-0143,Mert Arslan,2026-12-03,2026-12-03T22:08:23Z,12,15,285,2025-04-09,3,0,,Standard
+SUB-0144,İrem Polat,2026-12-07,2026-12-07T21:08:08Z,10,10,230,2026-01-25,3,0,,Basic
+SUB-0145,Yusuf Kaya,2026-12-04,2026-12-04T18:25:20Z,12,13,303,2026-05-02,4,0,,Premium
+SUB-0146,Burak Şahin,2026-12-07,2026-12-04T22:48:14Z,9,10,152,2025-04-09,3,2,,Basic
+SUB-0147,Arda Çelik,2026-12-04,2026-12-04T09:31:40Z,6,17,137,2025-11-25,3,0,,Premium
+SUB-0148,Serkan Kaya,2026-12-05,2026-11-22T17:02:41Z,1,13,22,2025-08-05,3,1,,Basic
+SUB-0149,Ece Yılmaz,2026-12-05,2026-11-02T21:10:58Z,0,10,0,2026-08-24,3,1,,Premium
+SUB-0150,Derya Bulut,2026-12-06,2026-12-05T14:55:14Z,7,8,116,2025-05-27,3,1,,Standard
+SUB-0151,Ece Erdem,2026-12-05,2026-11-30T15:40:24Z,5,6,89,2025-11-22,3,2,,Standard
+SUB-0152,Derya Bulut,2026-12-03,2026-11-26T06:06:10Z,5,21,67,2025-10-25,3,0,,Basic
+SUB-0153,Derya Yıldız,2026-12-04,2026-12-04T17:33:10Z,15,20,343,2026-10-30,1,0,,Premium
+SUB-0154,Melis Arslan,2026-12-06,2026-11-11T17:37:41Z,1,20,12,2026-10-11,2,0,,Premium
+SUB-0155,Ayşe Örnek,2026-12-04,2026-12-04T21:13:04Z,18,14,431,2025-10-01,3,0,,Basic
+SUB-0156,Tolga Kılıç,2026-12-04,2026-12-04T22:24:25Z,24,10,628,2025-03-17,3,1,,Standard
+SUB-0157,Emre Tekin,2026-12-06,2026-11-23T22:41:42Z,3,16,39,2026-03-03,3,0,,Premium
+SUB-0158,Defne Çelik,2026-12-05,2026-12-05T21:34:20Z,23,19,497,2025-02-19,3,0,,Standard
+SUB-0159,Defne Aksoy,2026-12-03,2026-12-03T13:32:03Z,8,11,186,2025-06-17,3,0,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Standard
+SUB-0160,Burak Polat,2026-12-06,2026-12-04T22:38:24Z,11,15,179,2025-08-21,3,1,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Basic
+SUB-0161,Seda Doğan,2026-12-06,2026-12-05T08:50:15Z,7,21,172,2025-09-26,3,0,,Basic
+SUB-0162,Burak Şahin,2026-12-06,2026-12-06T19:31:36Z,19,21,427,2025-05-10,3,0,,Standard
+SUB-0163,Buse Tekin,2026-12-07,2026-12-07T16:11:47Z,6,7,111,2026-01-21,3,3,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Standard
+SUB-0164,Mert Polat,2026-12-06,2026-11-29T11:27:33Z,4,15,43,2025-09-05,3,0,,Basic
+SUB-0165,Serkan Kurt,2026-12-05,2026-12-05T17:29:13Z,16,22,372,2026-03-25,3,0,,Premium
+SUB-0166,Emre Tekin,2026-12-04,2026-12-04T19:10:02Z,8,22,160,2026-07-15,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
+SUB-0167,Onur Aydın,2026-12-04,2026-12-04T14:11:19Z,12,17,288,2026-07-17,3,0,,Basic
+SUB-0168,Canan Aksoy,2026-12-04,2026-12-03T10:36:17Z,16,22,361,2025-03-04,3,0,,Basic
+SUB-0169,İrem Demir,2026-12-03,2026-11-26T08:49:26Z,1,14,14,2026-01-29,3,0,,Basic
+SUB-0170,Ece Öztürk,2026-12-07,,9,16,215,2025-02-08,3,0,,Basic
+SUB-0171,İrem Şahin,2026-12-07,2026-12-01T15:16:36Z,5,11,68,2025-12-07,3,0,,Basic
+SUB-0172,Selin Tekin,2026-12-03,2026-12-03T21:18:59Z,8,18,155,2025-11-18,3,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Basic
+SUB-0173,Barış Kılıç,2026-12-05,2026-10-29T16:21:21Z,0,5,0,2025-04-20,3,0,,Basic
+SUB-0174,Ceren Şahin,2026-12-06,2026-11-03T06:53:38Z,0,2,0,2025-09-08,3,0,,Premium
+SUB-0175,Arda Aksoy,2026-12-07,,5,14,89,2026-06-11,3,2,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Basic
+SUB-0176,Barış Demir,2026-12-05,2026-12-05T22:37:06Z,23,14,532,2026-09-21,3,0,,Premium
+SUB-0177,Serkan Doğan,2026-12-04,2026-11-04T09:57:07Z,0,4,0,2026-10-26,1,0,,Premium
+SUB-0178,Elif Koç,2026-12-04,2026-11-29T21:18:58Z,4,20,38,2025-07-22,3,1,,Premium
+SUB-0179,Zeynep Şahin,2026-12-05,2026-11-27T08:10:12Z,4,12,62,2025-03-31,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Premium
+SUB-0180,Aslı Aksoy,2026-12-06,2026-11-28T10:52:12Z,4,13,57,2026-01-19,4,0,,Basic
+SUB-0181,Elif Kurt,2026-12-05,2026-11-28T20:49:14Z,2,10,25,2025-09-17,3,1,,Basic
+SUB-0182,Mert Öztürk,2026-12-04,2026-12-04T14:39:43Z,22,14,505,2026-06-26,3,1,,Basic
+SUB-0183,Melis Öztürk,2026-12-07,2026-12-07T22:19:15Z,8,10,198,2025-06-03,3,0,,Basic
+SUB-0184,Derya Karaca,2026-12-06,,22,22,490,2025-07-26,3,0,,Basic
+SUB-0185,Mert Erdem,2026-12-04,2026-12-03T19:21:44Z,12,16,283,2026-02-09,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Basic
+SUB-0186,Defne Yıldız,2026-12-07,2026-12-04T17:13:13Z,6,4,114,2026-09-30,2,2,,Basic
+SUB-0187,Emre Kaya,2026-12-07,2026-12-07T09:39:08Z,8,11,130,2026-10-31,1,1,,Basic
+SUB-0188,Zeynep Tekin,2026-12-06,2026-12-06T20:58:29Z,21,8,456,2026-06-20,3,0,,Basic
+SUB-0189,Tolga Erdem,2026-12-07,2026-12-07T20:37:18Z,25,14,580,2025-02-02,3,0,,Premium
+SUB-0190,Derya Tekin,2026-12-07,2026-11-07T11:06:19Z,0,7,0,2026-10-29,1,1,,Basic
+SUB-0191,Seda Kılıç,2026-12-03,,0,0,0,2026-11-20,0,0,,Premium
+SUB-0192,Kerem Koç,2026-12-04,2026-12-04T22:02:17Z,10,14,150,2026-05-11,3,1,,Standard
+SUB-0193,Barış Yılmaz,2026-12-07,2026-12-07T15:09:44Z,23,20,593,2026-01-18,4,0,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Basic
+SUB-0194,İrem Karaca,2026-12-05,2026-11-26T20:21:44Z,4,22,56,2026-03-04,3,0,,Basic
+SUB-0195,Derya Yılmaz,2026-12-04,2026-12-04T12:32:26Z,15,9,387,2026-03-18,3,0,,Basic
+SUB-0196,Aslı Şahin,2026-12-03,2026-11-20T09:06:43Z,4,18,56,2026-02-15,3,0,,Standard
+SUB-0197,Aslı Tekin,2026-12-06,2026-11-25T14:02:34Z,4,23,50,2026-01-05,3,0,,Basic
+SUB-0198,Burak Doğan,2026-12-07,2026-11-22T10:26:26Z,1,21,11,2026-09-09,3,0,,Basic
+SUB-0199,Seda Kaya,2026-12-04,2026-11-28T10:37:19Z,4,18,58,2026-07-27,4,0,,Premium
+SUB-0200,Oğuz Örnek,2026-12-03,2026-12-03T13:25:03Z,13,17,301,2025-06-17,4,0,,Basic
+SUB-0201,Kaan Doğan,2026-12-04,2026-11-05T11:53:53Z,1,6,24,2025-03-08,3,1,,Standard
+SUB-0202,Deniz Kaya,2026-12-05,2026-12-05T06:21:38Z,11,5,207,2025-11-27,3,1,,Basic
+SUB-0203,Selin Kurt,2026-12-04,2026-11-03T22:12:48Z,0,13,0,2026-04-12,3,0,,Premium
+SUB-0204,Deniz Öztürk,2026-12-07,2026-11-05T06:30:08Z,0,6,0,2025-03-25,3,0,,Premium
+SUB-0205,Ece Karaca,2026-12-03,2026-09-26T11:47:05Z,0,0,0,2026-02-09,3,1,,Basic
+SUB-0206,Oğuz Polat,2026-12-06,2026-12-03T08:03:59Z,8,14,140,2025-12-14,4,3,,Standard
+SUB-0207,Defne Çelik,2026-12-04,2026-12-02T10:08:04Z,3,5,55,2026-09-10,3,3,,Standard
+SUB-0208,Canan Kaya,2026-12-04,2026-12-03T18:35:33Z,1,8,12,2026-06-25,3,1,,Standard
+SUB-0209,Derya Öztürk,2026-12-05,2026-12-05T16:18:55Z,22,14,542,2025-07-23,4,0,,Standard
+SUB-0210,Onur Erdem,2026-12-05,2026-12-03T16:19:43Z,6,17,130,2026-07-31,4,0,,Premium
+SUB-0211,Oğuz Arslan,2026-12-07,2026-10-31T21:41:48Z,0,11,0,2026-05-31,3,0,,Standard
+SUB-0212,Arda Doğan,2026-12-05,2026-12-05T14:01:04Z,24,12,542,2026-07-26,3,0,,Basic
+SUB-0213,Selin Öztürk,2026-12-05,2026-11-05T07:55:18Z,0,12,0,2026-01-26,3,0,,Standard
+SUB-0214,Serkan Polat,2026-12-03,2026-10-30T09:00:44Z,0,7,0,2025-06-29,3,0,,Premium
+SUB-0215,Defne Yılmaz,2026-12-05,2026-12-05T16:54:31Z,5,15,91,2026-03-12,3,1,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Premium
+SUB-0216,Melis Tekin,2026-12-05,2026-12-05T08:14:04Z,19,17,423,2025-05-07,3,0,,Standard
+SUB-0217,Zeynep Çelik,2026-12-04,2026-11-08T22:19:25Z,1,12,21,2025-03-26,3,1,,Premium
+SUB-0218,Yusuf Polat,2026-12-03,2026-09-25T11:12:43Z,0,0,0,2025-12-06,3,0,,Basic
+SUB-0219,Ece Kurt,2026-12-05,2026-12-05T19:32:40Z,6,12,93,2026-08-22,3,2,,Basic
+SUB-0220,Kerem Yıldız,2026-12-03,2026-12-03T22:36:51Z,22,22,466,2026-10-26,1,0,,Standard
+SUB-0221,Ceren Şahin,2026-12-07,2026-09-02T09:02:35Z,0,0,0,2025-11-29,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Premium
+SUB-0222,Emre Erdem,2026-12-06,2026-12-06T22:53:46Z,12,10,270,2025-08-02,3,0,,Premium
+SUB-0223,Tolga Polat,2026-12-06,2026-12-05T10:51:31Z,10,12,176,2026-09-27,2,1,,Basic
+SUB-0224,Burak Kaya,2026-12-04,2026-10-31T08:08:46Z,0,10,0,2025-06-16,4,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Basic
+SUB-0225,Yusuf Kaya,2026-12-03,2026-11-19T07:58:34Z,3,12,37,2025-05-23,3,0,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Basic
+SUB-0226,Kaan Demir,2026-12-04,,9,15,144,2025-03-01,3,1,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Premium
+SUB-0227,Tolga Öztürk,2026-12-06,2026-09-29T07:01:26Z,0,0,0,2026-01-29,3,0,,Standard
+SUB-0228,Zeynep Çelik,2026-12-04,2026-11-29T18:39:21Z,3,17,58,2025-07-18,4,0,,Basic
+SUB-0229,Barış Örnek,2026-12-03,2026-11-21T12:58:38Z,5,18,63,2026-04-27,3,0,,Standard
+SUB-0230,Tolga Karaca,2026-12-07,2026-12-07T19:47:28Z,11,13,284,2025-04-09,3,0,,Standard
+SUB-0231,Defne Yıldız,2026-12-05,2026-12-05T22:02:10Z,25,9,551,2025-06-29,3,0,,Premium
+SUB-0232,Buse Tekin,2026-12-04,2026-12-04T12:53:31Z,25,11,566,2025-04-21,3,0,,Basic
+SUB-0233,Gamze Yıldız,2026-12-05,2026-12-04T17:42:27Z,11,0,236,2026-11-24,0,0,,Premium
+SUB-0234,Ceren Erdem,2026-12-07,2026-12-06T20:42:22Z,9,9,141,2026-08-06,3,1,,Basic
+SUB-0235,Barış Kurt,2026-12-03,2026-12-01T20:03:05Z,8,11,114,2025-07-06,3,2,,Standard
+SUB-0236,Ece Tekin,2026-12-07,2026-11-16T11:15:28Z,1,20,19,2026-09-17,3,0,,Premium
+SUB-0237,Oğuz Aydın,2026-12-04,2026-12-04T18:23:20Z,11,21,260,2025-02-01,3,0,,Standard
+SUB-0238,Ece Yıldız,2026-12-07,,0,0,0,2026-11-24,0,0,,Standard
+SUB-0239,Ceren Tekin,2026-12-07,2026-12-07T12:00:06Z,7,0,165,2026-11-19,0,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Premium
+SUB-0240,Kaan Öztürk,2026-12-04,2026-11-14T09:29:06Z,1,13,16,2026-05-30,3,0,,Basic
+SUB-0241,Seda Koç,2026-12-03,2026-09-15T10:26:06Z,0,0,0,2025-02-14,4,0,,Premium
+SUB-0242,Mert Şahin,2026-12-05,2026-11-19T15:22:09Z,2,13,36,2025-07-12,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Basic
+SUB-0243,Murat Yılmaz,2026-12-07,2026-11-10T20:37:00Z,1,19,8,2025-09-23,3,0,,Basic
+SUB-0244,Mert Örnek,2026-12-07,2026-12-07T19:17:09Z,20,15,437,2025-10-16,3,0,,Standard
+SUB-0245,Canan Erdem,2026-12-05,2026-11-27T10:56:08Z,1,10,17,2026-09-13,3,1,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Basic
+SUB-0246,Ayşe Örnek,2026-12-04,2026-12-04T19:45:28Z,23,12,469,2025-05-31,3,0,,Standard
+SUB-0247,Mert Demir,2026-12-07,2026-12-05T08:43:58Z,11,10,208,2025-03-07,3,3,,Basic
+SUB-0248,Ayşe Kaya,2026-12-07,2026-12-07T06:45:43Z,16,13,344,2026-06-22,3,0,,Standard
+SUB-0249,Ayşe Karaca,2026-12-07,2026-11-26T19:33:06Z,4,19,45,2025-03-28,3,0,,Basic
+SUB-0250,Oğuz Bulut,2026-12-04,2026-12-04T21:57:19Z,24,8,557,2025-12-28,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Basic
+SUB-0251,Canan Doğan,2026-12-05,2026-11-01T08:01:02Z,0,4,0,2025-06-11,3,0,,Standard
+SUB-0252,Emre Kaya,2026-12-03,2026-09-01T18:02:29Z,0,0,0,2025-12-26,3,0,,Basic
+SUB-0253,Barış Kaya,2026-12-06,2026-12-05T14:40:39Z,6,19,153,2026-09-19,3,0,,Premium
+SUB-0254,Onur Çelik,2026-12-04,2026-12-04T12:48:24Z,18,17,409,2026-01-17,3,0,,Standard
+SUB-0255,Arda Doğan,2026-12-03,2026-11-22T12:30:12Z,3,18,37,2025-02-27,3,0,,Basic
+SUB-0256,Mert Kılıç,2026-12-06,2026-11-22T11:06:16Z,1,17,15,2026-01-22,3,1,,Standard
+SUB-0257,Yusuf Örnek,2026-12-05,2026-12-05T17:29:41Z,11,12,184,2026-01-20,4,2,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Standard
+SUB-0258,Elif Kaya,2026-12-04,2026-11-28T14:01:38Z,9,12,158,2026-01-29,3,1,,Premium
+SUB-0259,Serkan Kaya,2026-12-07,2026-12-03T06:06:37Z,6,10,109,2026-06-30,3,1,,Basic
+SUB-0260,Seda Şahin,2026-12-05,2026-11-27T06:50:12Z,4,18,63,2026-02-19,3,0,,Premium
+SUB-0261,Canan Polat,2026-12-05,2026-12-05T20:15:14Z,23,9,570,2026-08-04,3,0,,Basic
+SUB-0262,Derya Yıldız,2026-12-05,2026-12-05T11:56:30Z,20,16,447,2026-04-13,3,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Basic
+SUB-0263,Emre Örnek,2026-12-03,,0,0,0,2026-11-28,0,0,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Premium
+SUB-0264,İrem Polat,2026-12-06,2026-12-06T20:04:18Z,9,9,194,2025-08-26,3,0,,Premium
+SUB-0265,Zeynep Polat,2026-12-07,2026-11-14T16:28:11Z,2,14,24,2025-05-30,3,0,,Basic
+SUB-0266,Ece Erdem,2026-12-03,2026-12-03T20:15:28Z,25,8,562,2026-06-28,4,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Standard
+SUB-0267,Eren Örnek,2026-12-07,2026-12-07T11:14:00Z,20,23,397,2026-06-29,3,0,,Standard
+SUB-0268,Tolga Doğan,2026-12-03,2026-11-18T22:31:17Z,2,15,28,2026-02-16,3,0,,Standard
+SUB-0269,Deniz Tekin,2026-12-05,2026-11-02T11:08:02Z,0,12,0,2025-04-10,3,0,,Basic
+SUB-0270,Canan Kaya,2026-12-03,2026-11-26T07:06:10Z,5,18,67,2025-02-27,3,0,,Standard
+SUB-0271,Onur Örnek,2026-12-06,2026-12-06T22:22:01Z,18,8,402,2025-02-28,3,0,,Standard
+SUB-0272,Seda Kılıç,2026-12-03,2026-12-03T13:06:55Z,24,18,590,2025-10-15,3,0,,Standard
+SUB-0273,Yusuf Örnek,2026-12-03,,0,0,0,2026-11-17,0,0,,Basic
+SUB-0274,Yusuf Kılıç,2026-12-07,2026-11-06T18:48:32Z,0,13,0,2026-10-01,2,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Standard
+SUB-0275,Ceren Kurt,2026-12-07,2026-11-28T18:49:53Z,4,18,64,2025-11-07,4,1,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Basic
+SUB-0276,İrem Tekin,2026-12-04,2026-10-27T15:50:03Z,0,6,0,2026-01-17,3,0,,Basic
+SUB-0277,Oğuz Yıldız,2026-12-05,2026-12-05T22:58:53Z,13,9,274,2025-08-31,3,0,,Basic
+SUB-0278,Buse Doğan,2026-12-06,2026-11-18T12:34:44Z,2,16,23,2026-01-01,3,0,,Standard
+SUB-0279,Derya Arslan,2026-12-03,,7,21,166,2025-10-28,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Premium
+SUB-0280,Murat Kılıç,2026-12-04,2026-11-29T06:00:20Z,5,10,61,2026-04-14,3,0,,Standard
+SUB-0281,Kerem Arslan,2026-12-03,2026-11-18T17:02:28Z,1,12,20,2026-01-13,3,1,,Standard
+SUB-0282,Canan Şahin,2026-12-03,2026-09-22T16:36:22Z,0,0,0,2026-02-16,3,1,,Premium
+SUB-0283,Defne Koç,2026-12-07,2026-12-07T09:51:34Z,7,12,194,2026-07-14,3,1,,Premium
+SUB-0284,Ceren Karaca,2026-12-04,2026-11-30T11:46:08Z,7,6,128,2025-03-18,3,1,,Premium
+SUB-0285,Melis Kaya,2026-12-03,2026-11-26T11:34:26Z,3,13,34,2025-04-13,3,0,,Basic
+SUB-0286,Zeynep Tekin,2026-12-03,2026-12-01T10:44:34Z,7,15,113,2025-10-30,3,2,,Basic
+SUB-0287,Kaan Kurt,2026-12-04,,10,17,256,2025-07-16,3,0,,Basic
+SUB-0288,Murat Aydın,2026-12-03,2026-12-03T22:06:55Z,20,8,449,2025-07-10,3,0,,Basic
+SUB-0289,Defne Demir,2026-12-05,2026-11-24T17:45:17Z,1,17,10,2025-05-30,3,0,,Basic
+SUB-0290,Mert Erdem,2026-12-05,2026-12-05T20:17:34Z,25,17,576,2025-02-27,3,1,,Standard
+SUB-0291,Emre Arslan,2026-12-05,2026-09-29T18:19:18Z,0,0,0,2025-03-06,3,0,,Basic
+SUB-0292,Tolga Tekin,2026-12-03,2026-11-24T06:13:07Z,10,14,180,2026-03-12,3,3,Bu ay sonunda aboneliğimin iptal edilmesini talep ediyorum.,Standard
+SUB-0293,Elif Kaya,2026-12-06,2026-12-06T07:39:05Z,19,11,494,2026-06-21,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Standard
+SUB-0294,Gamze Kaya,2026-12-04,2026-11-26T06:31:49Z,4,10,63,2025-09-12,3,0,,Premium
+SUB-0295,Ece Aksoy,2026-12-06,,7,9,172,2025-10-01,3,1,,Basic
+SUB-0296,Ceren Tekin,2026-12-05,2026-11-22T21:17:39Z,5,18,73,2025-03-07,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Basic
+SUB-0297,Elif Tekin,2026-12-06,,1,17,15,2025-02-23,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Premium
+SUB-0298,Gamze Koç,2026-12-06,2026-12-06T20:15:08Z,21,9,514,2025-08-21,3,0,,Premium
+SUB-0299,Canan Örnek,2026-12-07,2026-12-07T21:00:59Z,13,18,327,2026-03-08,3,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Basic
+SUB-0300,Mert Arslan,2026-12-05,2026-11-05T10:09:55Z,0,13,0,2026-04-12,4,0,,Premium
+SUB-0301,Emre Polat,2026-12-05,2026-11-25T13:18:23Z,5,12,74,2025-09-15,3,0,,Premium
+SUB-0302,Yusuf Yılmaz,2026-12-07,2026-11-14T11:14:03Z,1,12,15,2025-08-19,4,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
+SUB-0303,Seda Demir,2026-12-06,2026-12-06T20:29:40Z,11,11,178,2026-10-05,2,1,,Premium
+SUB-0304,Selin Şahin,2026-12-06,2026-11-05T16:52:37Z,0,5,0,2025-11-22,3,0,,Standard
+SUB-0305,Burak Yıldız,2026-12-04,2026-12-04T22:15:54Z,25,8,594,2025-04-20,3,0,,Premium
+SUB-0306,Mert Kaya,2026-12-04,2026-12-04T12:03:04Z,8,19,188,2025-10-09,4,0,,Standard
+SUB-0307,Murat Kılıç,2026-12-05,2026-11-13T12:42:26Z,1,20,16,2026-05-19,3,0,,Basic
+SUB-0308,Kerem Kılıç,2026-12-03,2026-12-03T20:29:51Z,8,18,179,2026-07-06,3,0,,Standard
+SUB-0309,Onur Arslan,2026-12-06,2026-12-06T21:16:20Z,11,0,175,2026-11-24,0,0,,Standard
+SUB-0310,Ayşe Yılmaz,2026-12-05,2026-12-05T16:04:37Z,13,19,318,2025-11-15,3,0,,Basic
+SUB-0311,Seda Arslan,2026-12-07,2026-09-27T13:09:28Z,0,0,0,2025-12-23,3,1,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Basic
+SUB-0312,Seda Kaya,2026-12-07,,4,0,63,2026-11-25,0,0,,Standard
+SUB-0313,Aslı Erdem,2026-12-03,2026-12-03T20:56:45Z,20,20,476,2026-10-18,2,0,,Premium
+SUB-0314,Ceren Koç,2026-12-04,2026-12-04T14:28:54Z,19,12,417,2026-07-26,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Standard
+SUB-0315,Seda Öztürk,2026-12-05,2026-12-04T07:33:05Z,11,17,271,2025-12-01,3,0,,Standard
+SUB-0316,Arda Örnek,2026-12-07,2026-12-07T20:51:12Z,20,14,484,2026-04-13,3,0,,Premium
+SUB-0317,Kaan Arslan,2026-12-07,2026-12-07T09:34:41Z,6,11,141,2025-10-15,4,0,,Standard
+SUB-0318,Aslı Çelik,2026-12-07,2026-11-04T21:59:48Z,0,9,0,2025-02-28,3,0,,Premium
+SUB-0319,Ceren Aksoy,2026-12-07,2026-11-12T12:43:54Z,1,13,13,2026-08-21,4,3,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Basic
+SUB-0320,Ece Karaca,2026-12-05,2026-12-05T13:27:39Z,22,20,564,2026-06-06,3,0,,Standard
+SUB-0321,Eren Doğan,2026-12-06,2026-12-06T22:36:02Z,22,19,463,2026-01-07,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
+SUB-0322,Tolga Arslan,2026-12-07,2026-11-05T19:45:14Z,0,11,0,2026-07-23,3,0,,Premium
+SUB-0323,Serkan Koç,2026-12-03,2026-11-28T21:56:15Z,4,20,51,2026-03-30,3,0,,Basic
+SUB-0324,Gamze Koç,2026-12-07,2026-12-05T16:22:53Z,8,15,196,2025-05-25,3,0,,Standard
+SUB-0325,Aslı Polat,2026-12-03,2026-10-30T20:45:54Z,0,10,0,2026-07-23,3,0,,Standard
+SUB-0326,Ceren Doğan,2026-12-06,2026-12-06T15:07:45Z,4,0,74,2026-12-01,0,0,,Basic
+SUB-0327,Deniz Bulut,2026-12-07,2026-12-01T06:41:46Z,3,10,58,2026-04-18,3,3,,Premium
+SUB-0328,Yusuf Öztürk,2026-12-06,2026-12-06T17:35:12Z,20,14,445,2025-08-23,3,0,,Standard
+SUB-0329,Onur Aydın,2026-12-05,2026-11-18T10:26:46Z,2,11,34,2025-11-01,3,2,,Standard
+SUB-0330,Defne Kılıç,2026-12-06,2026-11-20T22:03:17Z,3,14,37,2025-11-26,3,0,,Basic
+SUB-0331,Elif Yıldız,2026-12-03,2026-11-28T10:28:00Z,4,20,52,2025-12-16,3,0,,Standard
+SUB-0332,Mert Kılıç,2026-12-06,,5,22,65,2025-02-14,4,1,,Basic
+SUB-0333,Canan Örnek,2026-12-05,2026-11-19T10:21:19Z,2,14,22,2026-01-10,4,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Basic
+SUB-0334,Murat Kurt,2026-12-07,2026-12-07T20:32:02Z,15,17,334,2025-06-13,3,0,,Basic
+SUB-0335,Deniz Demir,2026-12-04,2026-11-15T14:23:12Z,1,17,18,2025-06-14,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Basic
+SUB-0336,Gamze Erdem,2026-12-04,2026-11-03T13:44:16Z,0,13,0,2025-07-21,3,0,,Premium
+SUB-0337,Zeynep Erdem,2026-12-07,2026-11-04T12:02:52Z,0,10,0,2026-08-19,4,0,,Standard
+SUB-0338,Ceren Erdem,2026-12-03,2026-09-22T17:29:17Z,0,0,0,2026-07-26,4,0,,Premium
+SUB-0339,Derya Koç,2026-12-03,2026-12-03T21:00:43Z,15,14,380,2026-04-04,3,0,,Standard
+SUB-0340,Barış Tekin,2026-12-04,2026-12-04T09:15:32Z,9,0,187,2026-11-29,0,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Basic
+SUB-0341,Ece Polat,2026-12-03,2026-12-03T20:54:25Z,17,10,379,2026-04-10,3,1,,Standard
+SUB-0342,Mert Kurt,2026-12-05,2026-12-05T18:16:09Z,20,20,460,2025-09-20,3,0,,Standard
+SUB-0343,Deniz Polat,2026-12-04,2026-12-04T21:50:27Z,25,17,534,2026-01-09,3,0,,Standard
+SUB-0344,Yusuf Karaca,2026-12-03,2026-11-28T11:06:07Z,5,23,67,2025-06-21,4,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Basic
+SUB-0345,Murat Arslan,2026-12-06,2026-11-19T17:32:30Z,1,22,11,2026-07-19,3,0,,Standard
+SUB-0346,Serkan Kılıç,2026-12-07,,2,14,27,2025-07-13,3,0,,Standard
+SUB-0347,Melis Şahin,2026-12-06,2026-12-06T21:55:43Z,6,15,135,2026-02-22,3,0,,Basic
+SUB-0348,Elif Şahin,2026-12-05,2026-11-22T14:49:58Z,4,23,53,2025-09-28,3,0,,Basic
+SUB-0349,Onur Kurt,2026-12-06,2026-12-06T10:14:20Z,3,11,45,2025-02-13,3,2,,Basic
+SUB-0350,İrem Doğan,2026-12-07,2026-11-07T14:32:35Z,0,11,0,2026-02-03,3,0,,Standard
+SUB-0351,Zeynep Koç,2026-12-05,2026-12-05T22:45:34Z,9,9,211,2025-08-09,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Basic
+SUB-0352,Deniz Kaya,2026-12-03,2026-11-25T17:17:09Z,5,12,57,2025-02-22,3,0,,Basic
+SUB-0353,Onur Arslan,2026-12-06,2026-12-04T22:33:07Z,6,18,128,2025-08-24,3,0,,Premium
+SUB-0354,Oğuz Kaya,2026-12-07,2026-12-05T12:11:35Z,3,5,55,2026-01-12,4,4,,Basic
+SUB-0355,Ece Yıldız,2026-12-03,2026-12-03T21:37:56Z,8,17,198,2025-07-12,3,0,,Basic
+SUB-0356,Elif Demir,2026-12-07,2026-12-07T20:21:28Z,7,13,152,2025-09-20,4,0,,Standard
+SUB-0357,Ceren Yıldız,2026-12-03,2026-12-03T21:15:32Z,7,21,150,2026-02-25,3,0,,Standard
+SUB-0358,İrem Şahin,2026-12-06,2026-11-04T17:47:38Z,0,13,0,2025-10-21,3,0,,Basic
+SUB-0359,Arda Yıldız,2026-12-06,2026-12-06T21:13:35Z,9,9,199,2025-11-04,3,0,,Standard
+SUB-0360,Eren Arslan,2026-12-05,2026-10-17T22:14:05Z,0,2,0,2025-10-18,3,0,,Standard
+SUB-0361,Burak Çelik,2026-12-06,2026-12-06T06:31:50Z,9,16,183,2026-09-06,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Standard
+SUB-0362,Selin Aydın,2026-12-03,2026-12-03T21:25:25Z,4,7,57,2025-06-10,4,4,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Premium
+SUB-0363,Arda Karaca,2026-12-06,,1,11,13,2025-08-27,4,0,,Basic
+SUB-0364,Derya Kurt,2026-12-06,2026-10-26T16:01:58Z,0,6,0,2025-05-14,3,0,,Standard
+SUB-0365,Eren Yılmaz,2026-12-07,2026-12-06T16:29:47Z,25,17,617,2026-07-01,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Standard
+SUB-0366,Canan Tekin,2026-12-05,2026-12-05T21:34:49Z,19,18,469,2025-08-13,3,0,,Basic
+SUB-0367,Elif Karaca,2026-12-07,2026-12-07T17:01:22Z,24,16,574,2025-02-15,3,0,,Standard
+SUB-0368,Kaan Çelik,2026-12-05,2026-11-21T20:47:46Z,5,19,64,2025-02-11,3,0,,Standard
+SUB-0369,Defne Örnek,2026-12-04,2026-12-03T08:54:28Z,4,11,60,2025-12-22,3,3,,Basic
+SUB-0370,Elif Kurt,2026-12-06,2026-12-06T17:13:12Z,11,20,236,2026-07-30,4,0,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Premium
+SUB-0371,Kerem Koç,2026-12-03,2026-12-03T08:53:06Z,12,23,290,2025-08-29,3,0,,Standard
+SUB-0372,Deniz Koç,2026-12-05,2026-11-01T16:23:28Z,0,10,0,2026-06-18,3,0,,Standard
+SUB-0373,Tolga Demir,2026-12-05,2026-11-05T08:03:30Z,0,13,0,2025-09-29,4,0,,Standard
+SUB-0374,İrem Erdem,2026-12-07,2026-11-06T16:35:14Z,0,7,0,2026-05-14,3,0,,Premium
+SUB-0375,Tolga Yılmaz,2026-12-07,2026-12-07T16:45:30Z,19,19,428,2025-05-04,3,0,,Standard
+SUB-0376,Yusuf Öztürk,2026-12-05,2026-12-04T21:57:06Z,16,19,375,2026-06-13,3,0,,Basic
+SUB-0377,Zeynep Doğan,2026-12-06,2026-12-04T06:30:36Z,8,11,123,2026-06-11,4,1,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Standard
+SUB-0378,Aslı Şahin,2026-12-04,2026-11-17T10:02:28Z,1,13,18,2025-08-17,3,1,,Basic
+SUB-0379,Yusuf Tekin,2026-12-05,2026-12-05T11:25:47Z,6,12,123,2025-12-02,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
+SUB-0380,Derya Doğan,2026-12-03,2026-09-21T12:27:02Z,0,0,0,2026-01-20,3,0,,Basic
+SUB-0381,Ayşe Örnek,2026-12-06,2026-12-05T19:42:14Z,9,13,150,2026-08-22,3,3,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Standard
+SUB-0382,Gamze Çelik,2026-12-04,2026-12-04T09:56:07Z,5,6,85,2026-06-13,3,2,,Standard
+SUB-0383,Seda Yılmaz,2026-12-06,2026-12-05T14:40:50Z,4,0,65,2026-11-28,0,0,,Premium
+SUB-0384,Mert Aydın,2026-12-05,2026-11-28T15:26:37Z,2,22,24,2026-07-26,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Basic
+SUB-0385,Derya Şahin,2026-12-03,2026-10-22T22:20:51Z,0,4,0,2026-07-30,3,0,,Basic
+SUB-0386,Oğuz Çelik,2026-12-04,2026-12-03T16:25:55Z,11,8,176,2025-08-23,4,3,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Premium
+SUB-0387,Yusuf Arslan,2026-12-03,2026-11-16T15:11:28Z,2,12,31,2026-06-01,4,0,,Basic
+SUB-0388,Kaan Bulut,2026-12-07,2026-12-07T22:35:26Z,23,17,530,2025-11-02,3,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Standard
+SUB-0389,Gamze Çelik,2026-12-07,2026-11-21T17:53:53Z,1,17,16,2025-09-15,3,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Basic
+SUB-0390,Mert Çelik,2026-12-03,2026-12-03T19:41:35Z,12,15,274,2026-01-27,3,0,,Premium
+SUB-0391,Aslı Kaya,2026-12-03,2026-11-23T17:56:43Z,4,13,40,2026-02-04,3,0,,Standard
+SUB-0392,Yusuf Erdem,2026-12-03,2026-11-16T17:23:51Z,3,4,43,2025-10-06,3,2,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Premium
+SUB-0393,Kaan Karaca,2026-12-05,2026-09-17T19:33:07Z,0,0,0,2025-02-23,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Basic
+SUB-0394,Ayşe Yılmaz,2026-12-05,2026-12-05T10:28:04Z,10,15,217,2025-12-06,3,1,,Standard
+SUB-0395,Arda Şahin,2026-12-06,2026-12-01T11:55:55Z,3,18,37,2025-10-16,3,1,,Standard
+SUB-0396,Seda Çelik,2026-12-04,2026-11-23T07:20:18Z,2,16,23,2025-05-28,3,0,,Basic
+SUB-0397,Aslı Demir,2026-12-04,2026-11-10T06:44:46Z,3,12,52,2026-06-05,4,0,,Premium
+SUB-0398,Burak Erdem,2026-12-05,2026-11-26T13:17:11Z,4,10,66,2025-08-28,3,0,,Premium
+SUB-0399,Mert Doğan,2026-12-03,2026-12-03T14:32:11Z,8,20,171,2025-03-30,3,0,,Basic
+SUB-0400,Ece Kılıç,2026-12-05,2026-11-30T16:15:09Z,3,19,55,2025-04-10,3,0,,Standard
+SUB-0401,Aslı Kurt,2026-12-06,2026-10-06T12:31:19Z,0,0,0,2026-07-08,3,0,,Premium
+SUB-0402,Defne Çelik,2026-12-03,2026-12-02T20:57:28Z,7,7,105,2026-03-09,3,1,,Standard
+SUB-0403,Deniz Çelik,2026-12-03,2026-11-03T07:30:42Z,0,13,0,2026-01-07,3,0,,Standard
+SUB-0404,Selin Öztürk,2026-12-06,2026-11-27T06:40:49Z,4,4,69,2026-01-20,4,3,,Basic
+SUB-0405,Buse Bulut,2026-12-05,2026-11-18T06:07:56Z,5,19,88,2026-06-21,3,0,,Basic
+SUB-0406,Selin Kaya,2026-12-04,2026-11-25T09:36:16Z,7,15,122,2025-07-15,3,2,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Basic
+SUB-0407,Ceren Arslan,2026-12-03,2026-11-29T15:52:54Z,10,8,166,2025-04-28,3,3,,Basic
+SUB-0408,Deniz Kılıç,2026-12-04,,3,21,43,2025-02-27,3,0,,Standard
+SUB-0409,Ece Koç,2026-12-06,2026-11-29T08:56:02Z,2,20,32,2026-01-07,3,0,,Standard
+SUB-0410,Aslı Tekin,2026-12-06,2026-12-06T09:41:08Z,18,19,421,2025-09-05,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Standard
+SUB-0411,Ceren Aksoy,2026-12-03,2026-09-29T18:09:31Z,0,0,0,2025-04-12,3,0,,Standard
+SUB-0412,Kerem Yıldız,2026-12-04,2026-12-02T19:52:28Z,7,14,100,2026-02-07,4,4,,Premium
+SUB-0413,Canan Tekin,2026-12-05,2026-12-05T21:34:56Z,11,20,228,2025-11-23,3,0,,Basic
+SUB-0414,Onur Çelik,2026-12-06,2026-12-06T19:57:15Z,25,10,600,2025-04-05,3,0,,Basic
+SUB-0415,Serkan Öztürk,2026-12-07,2026-11-25T13:57:36Z,3,7,51,2026-01-09,3,1,,Standard
+SUB-0416,Eren Kılıç,2026-12-04,2026-11-17T16:22:52Z,3,14,38,2026-01-10,3,1,,Basic
+SUB-0417,Defne Öztürk,2026-12-07,2026-10-27T08:51:12Z,0,4,0,2025-10-19,3,0,,Premium
+SUB-0418,Melis Çelik,2026-12-03,2026-12-03T22:03:06Z,19,23,400,2025-12-30,3,0,,Standard
+SUB-0419,Onur Yıldız,2026-12-06,2026-12-06T22:53:51Z,14,23,325,2026-07-18,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Standard
+SUB-0420,Aslı Koç,2026-12-05,2026-12-05T16:31:48Z,15,12,346,2026-10-02,2,0,,Standard
+SUB-0421,Elif Demir,2026-12-05,2026-12-05T20:27:28Z,18,18,418,2025-06-17,3,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Basic
+SUB-0422,Ece Yılmaz,2026-12-07,2026-11-05T21:27:28Z,0,9,0,2025-06-03,3,1,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Standard
+SUB-0423,Barış Çelik,2026-12-07,2026-11-09T15:16:45Z,1,18,9,2026-02-12,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Basic
+SUB-0424,Eren Koç,2026-12-05,2026-12-05T17:57:06Z,18,19,412,2025-04-20,3,0,,Basic
+SUB-0425,Zeynep Yıldız,2026-12-03,2026-12-03T19:09:59Z,15,9,332,2025-04-03,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Standard
+SUB-0426,Defne Çelik,2026-12-06,2026-12-04T21:55:05Z,7,14,129,2026-04-11,3,3,,Standard
+SUB-0427,Murat Aksoy,2026-12-03,2026-11-24T18:16:18Z,5,10,75,2026-06-24,3,1,,Standard
+SUB-0428,Mert Arslan,2026-12-03,2026-11-27T16:25:38Z,5,0,77,2026-11-18,0,0,,Basic
+SUB-0429,Gamze Kurt,2026-12-05,,0,0,0,2026-11-20,0,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Basic
+SUB-0430,Elif Erdem,2026-12-07,2026-11-14T14:41:48Z,2,23,32,2026-10-01,2,1,,Standard
+SUB-0431,İrem Bulut,2026-12-04,2026-12-04T17:58:59Z,20,10,494,2025-05-10,3,1,,Standard
+SUB-0432,Melis Şahin,2026-12-04,2026-08-28T21:48:20Z,0,0,0,2025-09-15,3,0,,Basic
+SUB-0433,Barış Kurt,2026-12-03,2026-12-03T22:09:32Z,25,22,565,2025-07-11,3,0,,Basic
+SUB-0434,Murat Aksoy,2026-12-05,2026-12-03T19:12:44Z,9,14,143,2025-02-17,3,2,,Standard
+SUB-0435,İrem Yıldız,2026-12-06,2026-12-06T19:38:32Z,15,14,351,2026-01-28,3,0,,Basic
+SUB-0436,Ceren Örnek,2026-12-06,2026-11-30T16:40:15Z,5,11,73,2026-04-23,3,0,,Standard
+SUB-0437,Oğuz Kurt,2026-12-07,2026-09-28T10:02:26Z,0,0,0,2026-09-20,3,0,,Basic
+SUB-0438,Emre Arslan,2026-12-05,2026-12-03T19:38:51Z,7,19,128,2025-07-15,3,0,,Standard
+SUB-0439,Tolga Aydın,2026-12-05,2026-10-20T17:05:00Z,0,2,0,2025-11-28,4,0,,Basic
+SUB-0440,Eren Aydın,2026-12-07,2026-11-01T17:39:42Z,0,2,0,2025-07-16,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Premium
+SUB-0441,Yusuf Karaca,2026-12-03,2026-12-03T16:25:58Z,24,22,532,2025-08-27,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Basic
+SUB-0442,Aslı Yıldız,2026-12-05,2026-11-26T09:07:04Z,5,10,70,2026-08-10,3,3,,Premium
+SUB-0443,Tolga Bulut,2026-12-04,2026-12-03T11:29:41Z,4,9,73,2026-07-10,3,1,,Premium
+SUB-0444,Murat Yılmaz,2026-12-04,2026-12-03T08:57:51Z,10,17,215,2025-12-18,3,0,,Standard
+SUB-0445,Burak Demir,2026-12-03,2026-12-03T15:58:25Z,23,20,554,2026-01-10,3,0,,Standard
+SUB-0446,Mert Yılmaz,2026-12-04,2026-12-04T21:27:46Z,6,8,148,2026-10-15,2,1,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
+SUB-0447,Canan Doğan,2026-12-03,2026-12-03T08:12:24Z,10,10,224,2025-09-12,3,1,,Standard
+SUB-0448,Oğuz Doğan,2026-12-05,2026-12-05T20:08:48Z,17,19,406,2025-07-15,3,0,,Standard
+SUB-0449,Derya Koç,2026-12-06,2026-12-06T17:37:07Z,18,20,428,2025-05-22,3,0,,Premium
+SUB-0450,Onur Kurt,2026-12-05,2026-11-05T16:48:54Z,0,7,0,2026-03-24,3,0,,Standard
+SUB-0451,Selin Şahin,2026-12-05,2026-11-04T12:06:29Z,0,6,0,2026-09-13,3,0,,Standard
+SUB-0452,Eren Kurt,2026-12-06,2026-11-24T15:05:49Z,1,10,8,2026-02-02,4,0,,Premium
+SUB-0453,Elif Karaca,2026-12-03,2026-12-03T22:26:31Z,23,20,520,2025-10-14,3,0,,Standard
+SUB-0454,Zeynep Yıldız,2026-12-06,2026-11-27T20:12:42Z,3,12,42,2025-05-07,3,3,,Premium
+SUB-0455,Elif Aydın,2026-12-04,2026-12-04T09:48:03Z,24,19,595,2025-08-14,3,0,,Premium
+SUB-0456,Selin Kılıç,2026-12-04,2026-12-04T13:07:09Z,14,18,345,2026-03-30,3,0,,Premium
+SUB-0457,Onur Şahin,2026-12-04,2026-12-04T21:13:44Z,22,20,475,2026-02-08,3,0,,Standard
+SUB-0458,Yusuf Demir,2026-12-04,2026-12-03T18:42:25Z,6,23,158,2025-06-28,3,0,,Premium
+SUB-0459,Derya Arslan,2026-12-06,2026-12-06T17:05:55Z,15,10,371,2026-01-08,3,0,,Basic
+SUB-0460,Arda Polat,2026-12-04,2026-12-04T14:12:49Z,25,8,563,2025-07-18,3,1,,Standard
+SUB-0461,Gamze Şahin,2026-12-07,2026-12-07T22:50:21Z,25,10,528,2025-04-17,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Basic
+SUB-0462,Onur Yıldız,2026-12-03,2026-11-21T11:55:57Z,9,6,131,2025-06-02,3,2,,Premium
+SUB-0463,Yusuf Bulut,2026-12-03,2026-11-26T08:12:21Z,4,10,56,2026-06-25,3,1,,Standard
+SUB-0464,Selin Şahin,2026-12-03,2026-12-03T08:48:34Z,12,12,265,2025-10-30,3,0,,Basic
+SUB-0465,Serkan Yıldız,2026-12-04,2026-11-15T20:33:17Z,4,14,62,2026-05-21,3,0,,Basic
+SUB-0466,Canan Yılmaz,2026-12-05,2026-12-05T22:41:17Z,20,19,479,2025-02-01,3,0,,Basic
+SUB-0467,Gamze Aydın,2026-12-03,2026-12-03T18:17:42Z,13,10,328,2025-08-06,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Premium
+SUB-0468,Selin Yıldız,2026-12-03,2026-12-03T13:20:49Z,12,18,322,2026-10-01,2,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Standard
+SUB-0469,Serkan Doğan,2026-12-03,2026-11-02T09:04:07Z,0,12,0,2025-10-24,3,0,,Standard
+SUB-0470,Barış Erdem,2026-12-06,2026-11-02T15:57:23Z,0,2,0,2025-10-01,3,0,,Standard
+SUB-0471,Buse Polat,2026-12-03,2026-12-03T13:11:17Z,18,22,399,2025-12-16,3,0,,Premium
+SUB-0472,Elif Kaya,2026-12-03,2026-12-03T13:08:42Z,23,0,530,2026-11-23,0,0,,Standard
+SUB-0473,Buse Aydın,2026-12-05,2026-08-23T15:40:41Z,0,0,0,2026-08-08,3,0,,Premium
+SUB-0474,Ece Aydın,2026-12-04,2026-12-04T09:38:15Z,21,11,486,2025-05-11,3,0,,Premium
+SUB-0475,Elif Yılmaz,2026-12-07,2026-11-25T18:49:30Z,1,0,10,2026-11-24,0,0,,Standard
+SUB-0476,Serkan Kılıç,2026-12-07,2026-12-07T14:02:23Z,7,18,170,2026-07-01,3,0,,Basic
+SUB-0477,Zeynep Kaya,2026-12-03,2026-12-02T15:36:42Z,6,7,118,2026-06-10,3,1,,Standard
+SUB-0478,Mert Şahin,2026-12-07,2026-12-01T10:27:49Z,5,10,83,2026-06-05,3,1,,Standard
+SUB-0479,Zeynep Karaca,2026-12-07,2026-11-24T22:40:15Z,1,18,13,2026-08-10,3,0,,Standard
+SUB-0480,Buse Çelik,2026-12-07,2026-12-07T20:02:27Z,17,10,416,2026-01-21,3,0,,Standard
+SUB-0481,Emre Kaya,2026-12-06,2026-11-04T14:10:54Z,0,8,0,2025-08-01,3,0,,Premium
+SUB-0482,Oğuz Tekin,2026-12-05,2026-12-04T06:24:20Z,9,7,162,2025-04-14,3,2,,Premium
+SUB-0483,Burak Aksoy,2026-12-05,2026-12-05T19:57:28Z,15,21,305,2025-12-23,3,0,,Basic
+SUB-0484,Ceren Yıldız,2026-12-05,2026-12-05T09:46:06Z,3,10,57,2025-12-11,3,1,,Basic
+SUB-0485,Elif Yılmaz,2026-12-06,,2,6,31,2025-05-14,3,3,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Premium
+SUB-0486,İrem Yıldız,2026-12-03,2026-11-02T07:07:13Z,0,9,0,2025-12-14,3,0,,Premium
+SUB-0487,Aslı Koç,2026-12-06,2026-12-04T13:15:18Z,11,7,183,2025-11-11,3,2,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Standard
+SUB-0488,Defne Öztürk,2026-12-03,2026-09-28T12:30:58Z,0,0,0,2025-05-27,4,0,,Standard
+SUB-0489,Canan Tekin,2026-12-04,2026-09-28T15:30:06Z,0,0,0,2026-08-19,3,1,,Basic
+SUB-0490,Gamze Kılıç,2026-12-05,,0,0,0,2026-11-23,0,0,,Premium
+SUB-0491,Ece Aksoy,2026-12-06,2026-12-06T15:55:18Z,12,17,289,2025-06-26,3,0,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Standard
+SUB-0492,Canan Örnek,2026-12-04,2026-12-02T09:29:21Z,8,22,186,2025-08-10,3,0,,Basic
+SUB-0493,Defne Kaya,2026-12-07,2026-12-07T06:45:11Z,15,12,342,2025-04-15,3,0,,Premium
+SUB-0494,Aslı Yıldız,2026-12-03,2026-11-28T08:02:12Z,10,12,158,2026-05-04,3,1,,Basic
+SUB-0495,Kaan Polat,2026-12-03,2026-11-26T19:22:28Z,2,0,25,2026-11-21,0,0,,Basic
+SUB-0496,Emre Kurt,2026-12-04,2026-12-03T18:06:56Z,14,10,337,2025-10-27,3,0,,Basic
+SUB-0497,Oğuz Kaya,2026-12-03,2026-11-03T21:00:41Z,0,12,0,2026-05-21,3,0,,Standard
+SUB-0498,Onur Aydın,2026-12-03,2026-11-23T21:34:40Z,2,23,33,2026-07-06,3,1,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Premium
+SUB-0499,İrem Aksoy,2026-12-06,2026-11-29T22:17:45Z,1,0,14,2026-11-24,0,0,,Basic
+SUB-0500,Eren Kılıç,2026-12-03,2026-11-03T14:19:38Z,0,7,0,2025-09-14,4,0,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Standard
+SUB-0501,Aslı Polat,2026-12-06,2026-12-05T10:39:15Z,8,21,159,2025-12-08,3,1,,Basic
+SUB-0502,Barış Kaya,2026-12-03,2026-11-27T18:04:51Z,5,0,87,2026-11-18,0,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Standard
+SUB-0503,Kerem Yıldız,2026-12-07,2026-09-18T12:35:21Z,0,0,0,2025-05-28,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Basic
+SUB-0504,Zeynep Aksoy,2026-12-03,2026-12-01T22:13:12Z,10,4,179,2026-09-15,3,2,,Basic
+SUB-0505,Seda Aksoy,2026-12-04,2026-11-28T22:25:53Z,3,11,28,2026-09-07,3,0,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Standard
+SUB-0506,Barış Şahin,2026-12-04,2026-12-04T09:35:15Z,18,9,419,2025-05-23,3,0,,Standard
+SUB-0507,Onur Karaca,2026-12-05,2026-12-05T12:19:52Z,12,19,291,2025-11-30,3,0,,Standard
+SUB-0508,Barış Tekin,2026-12-04,2026-11-03T08:39:13Z,0,5,0,2025-07-21,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Standard
+SUB-0509,Seda Yılmaz,2026-12-03,,0,0,0,2026-10-19,2,0,,Standard
+SUB-0510,Aslı Örnek,2026-12-04,2026-12-04T21:30:45Z,21,22,458,2025-11-01,3,0,,Standard
+SUB-0511,Elif Polat,2026-12-04,2026-11-26T17:03:52Z,11,14,180,2026-06-03,3,1,,Basic
+SUB-0512,Seda Bulut,2026-12-04,2026-12-04T14:17:54Z,25,23,597,2025-11-22,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Basic
+SUB-0513,Kerem Karaca,2026-12-04,2026-12-04T18:59:38Z,14,11,328,2026-06-13,4,0,,Basic
+SUB-0514,Aslı Doğan,2026-12-05,,16,22,320,2025-04-28,3,0,,Basic
+SUB-0515,Serkan Kaya,2026-12-07,2026-12-07T18:56:58Z,25,12,547,2026-09-21,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Basic
+SUB-0516,Tolga Kurt,2026-12-04,2026-12-04T20:08:03Z,10,12,229,2025-08-23,3,0,,Premium
+SUB-0517,Melis Aydın,2026-12-06,2026-11-07T15:33:18Z,1,14,15,2025-10-26,3,0,,Standard
+SUB-0518,Buse Tekin,2026-12-03,2026-10-28T07:36:14Z,0,9,0,2026-05-02,3,0,,Basic
+SUB-0519,Ceren Kılıç,2026-12-05,2026-11-05T10:38:02Z,0,6,0,2026-04-10,3,0,,Premium
+SUB-0520,Aslı Yılmaz,2026-12-05,2026-12-05T18:57:30Z,20,8,462,2026-10-18,2,0,,Standard
+SUB-0521,Buse Örnek,2026-12-06,2026-12-06T17:33:10Z,24,19,596,2025-02-17,3,0,,Premium
+SUB-0522,Serkan Yıldız,2026-12-04,2026-12-03T21:09:06Z,9,19,195,2026-05-01,3,0,,Premium
+SUB-0523,Tolga Aydın,2026-12-03,2026-12-03T18:16:16Z,25,0,603,2026-11-15,0,0,,Standard
+SUB-0524,Kaan Karaca,2026-12-06,,0,6,0,2025-09-03,3,0,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Premium
+SUB-0525,Tolga Doğan,2026-12-05,2026-11-04T20:41:08Z,0,13,0,2025-05-31,3,0,,Premium
+SUB-0526,Arda Örnek,2026-12-05,2026-12-05T15:40:22Z,22,11,511,2026-08-01,3,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Basic
+SUB-0527,İrem Örnek,2026-12-04,2026-11-25T16:20:20Z,4,17,63,2026-03-10,3,0,,Standard
+SUB-0528,Mert Erdem,2026-12-06,2026-11-29T07:52:49Z,3,0,28,2026-11-27,0,0,,Standard
+SUB-0529,Seda Demir,2026-12-06,2026-12-06T13:11:59Z,9,13,213,2025-04-01,3,0,,Standard
+SUB-0530,Canan Kurt,2026-12-06,,24,14,550,2026-03-21,3,0,,Basic
+SUB-0531,Aslı Erdem,2026-12-07,2026-12-06T21:17:32Z,8,22,199,2025-01-30,4,0,,Basic
+SUB-0532,Elif Bulut,2026-12-03,2026-10-31T15:13:11Z,0,4,0,2026-06-16,3,0,,Basic
+SUB-0533,Kaan Karaca,2026-12-06,2026-12-06T20:13:54Z,20,10,458,2025-07-30,3,0,,Standard
+SUB-0534,Serkan Doğan,2026-12-07,2026-11-20T11:01:48Z,5,12,68,2026-08-23,3,0,,Basic
+SUB-0535,Buse Karaca,2026-12-05,2026-12-04T18:47:28Z,7,14,164,2026-07-05,3,0,,Basic
+SUB-0536,Emre Kurt,2026-12-03,2026-11-02T11:36:36Z,0,13,0,2026-04-01,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Premium
+SUB-0537,Ceren Karaca,2026-12-06,2026-11-29T15:55:23Z,5,11,78,2026-08-10,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Premium
+SUB-0538,Ayşe Doğan,2026-12-04,2026-12-04T16:05:24Z,24,8,499,2025-11-05,3,0,,Basic
+SUB-0539,Kerem Kaya,2026-12-06,2026-12-06T22:51:08Z,14,15,331,2026-03-03,3,0,,Basic
+SUB-0540,Onur Çelik,2026-12-03,2026-12-03T22:16:39Z,14,15,330,2026-05-11,3,0,,Basic
+SUB-0541,Barış Erdem,2026-12-04,2026-11-28T07:05:04Z,9,8,175,2025-11-06,3,1,,Standard
+SUB-0542,Gamze Arslan,2026-12-04,2026-12-04T22:32:12Z,23,12,511,2026-08-02,3,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Premium
+SUB-0543,Burak Çelik,2026-12-06,2026-12-01T08:49:40Z,4,22,62,2026-07-28,3,0,,Standard
+SUB-0544,Emre Polat,2026-12-04,2026-11-03T10:13:21Z,0,9,0,2025-08-26,3,0,,Premium
+SUB-0545,Serkan Öztürk,2026-12-04,2026-11-23T07:59:12Z,3,22,42,2026-10-19,2,0,,Premium
+SUB-0546,Ceren Doğan,2026-12-03,2026-12-03T10:27:06Z,9,10,198,2025-05-01,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Standard
+SUB-0547,Melis Kılıç,2026-12-03,2026-11-30T09:31:47Z,5,8,102,2026-09-04,3,1,,Basic
+SUB-0548,Serkan Örnek,2026-12-04,2026-12-04T22:28:59Z,9,14,181,2025-03-11,4,1,,Basic
+SUB-0549,Buse Aydın,2026-12-07,2026-09-26T16:35:16Z,0,0,0,2025-06-12,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Premium
+SUB-0550,Oğuz Doğan,2026-12-04,2026-10-31T09:15:31Z,0,7,0,2026-06-23,4,0,,Standard
+SUB-0551,Murat Şahin,2026-12-03,2026-12-03T14:13:08Z,20,23,458,2025-06-15,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Basic
+SUB-0552,Murat Çelik,2026-12-03,2026-10-31T15:42:37Z,0,10,0,2026-04-21,3,0,,Basic
+SUB-0553,Zeynep Arslan,2026-12-03,,0,0,0,2026-11-23,0,0,,Basic
+SUB-0554,Eren Çelik,2026-12-05,,16,14,354,2026-07-16,3,1,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Standard
+SUB-0555,Derya Tekin,2026-12-05,2026-12-05T19:41:29Z,24,23,557,2025-11-16,4,0,,Basic
+SUB-0556,Melis Arslan,2026-12-04,2026-12-04T14:04:35Z,18,21,437,2025-08-18,3,0,,Premium
+SUB-0557,Ayşe Karaca,2026-12-06,2026-11-04T15:22:09Z,0,10,0,2025-07-02,3,0,,Basic
+SUB-0558,Kaan Tekin,2026-12-06,2026-12-06T13:25:10Z,18,16,412,2026-10-03,2,0,Bu ay sonunda aboneliğimin iptal edilmesini talep ediyorum.,Basic
+SUB-0559,Murat Doğan,2026-12-07,2026-12-07T09:06:26Z,23,11,504,2025-12-04,4,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
+SUB-0560,Murat Doğan,2026-12-05,2026-10-27T22:23:24Z,0,3,0,2025-11-22,3,0,,Standard
+SUB-0561,Mert Aksoy,2026-12-04,2026-12-04T19:10:19Z,13,20,296,2025-09-01,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Basic
+SUB-0562,Arda Arslan,2026-12-03,2026-11-17T10:19:08Z,1,15,17,2026-10-08,2,1,,Basic
+SUB-0563,Burak Demir,2026-12-03,2026-12-03T20:46:51Z,12,19,292,2025-06-13,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Premium
+SUB-0564,Yusuf Örnek,2026-12-04,2026-12-04T21:57:01Z,13,11,345,2025-06-08,3,0,,Standard
+SUB-0565,Oğuz Tekin,2026-12-04,2026-12-04T12:41:31Z,23,8,572,2026-03-10,3,0,,Standard
+SUB-0566,Onur Yılmaz,2026-12-05,2026-12-03T14:15:24Z,10,9,160,2025-07-19,3,1,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Basic
+SUB-0567,Arda Koç,2026-12-04,2026-12-04T15:10:38Z,14,18,316,2025-06-24,3,1,,Premium
+SUB-0568,Aslı Yıldız,2026-12-06,,11,23,240,2025-06-04,3,0,,Standard
+SUB-0569,Seda Erdem,2026-12-04,2026-12-04T12:07:15Z,7,9,146,2026-01-18,4,0,,Standard
+SUB-0570,Selin Örnek,2026-12-07,2026-12-07T20:31:49Z,2,5,31,2025-05-25,3,1,,Standard
+SUB-0571,Kaan Tekin,2026-12-06,2026-11-17T14:18:35Z,3,20,36,2025-10-20,3,1,,Basic
+SUB-0572,Aslı Demir,2026-12-05,2026-12-05T17:21:00Z,12,8,295,2026-05-14,3,0,,Basic
+SUB-0573,Oğuz Yıldız,2026-12-03,2026-10-26T10:50:38Z,0,9,0,2026-08-31,4,0,,Standard
+SUB-0574,Barış Örnek,2026-12-03,2026-12-03T22:40:54Z,14,20,320,2026-09-06,3,0,,Standard
+SUB-0575,Arda Örnek,2026-12-05,2026-12-05T20:44:45Z,6,15,115,2025-03-11,3,0,,Basic
+SUB-0576,Seda Yılmaz,2026-12-05,2026-11-20T20:19:32Z,2,15,27,2026-03-19,3,0,,Standard
+SUB-0577,Serkan Aksoy,2026-12-03,2026-10-29T20:52:51Z,0,5,0,2025-11-09,3,0,,Premium
+SUB-0578,Mert Örnek,2026-12-04,2026-12-04T20:53:28Z,16,23,383,2026-10-06,2,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Basic
+SUB-0579,Deniz Polat,2026-12-03,2026-12-03T21:57:51Z,24,11,544,2025-04-20,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
+SUB-0580,Barış Çelik,2026-12-07,2026-11-19T22:25:15Z,3,11,41,2025-02-02,4,0,,Premium
+SUB-0581,Deniz Örnek,2026-12-07,2026-12-07T18:29:59Z,19,17,456,2025-07-20,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
+SUB-0582,Yusuf Şahin,2026-12-05,2026-12-04T14:37:31Z,3,6,44,2025-10-03,3,1,,Standard
+SUB-0583,Onur Tekin,2026-12-04,2026-09-26T16:57:52Z,0,0,0,2025-12-26,4,0,,Standard
+SUB-0584,Derya Yılmaz,2026-12-05,2026-12-05T10:08:08Z,8,17,169,2025-09-17,3,0,,Basic
+SUB-0585,Murat Yıldız,2026-12-07,2026-12-01T18:20:18Z,5,23,90,2025-10-11,3,1,,Basic
+SUB-0586,İrem Aydın,2026-12-03,2026-12-03T07:18:50Z,22,14,522,2025-05-14,3,1,,Premium
+SUB-0587,Burak Aksoy,2026-12-03,2026-11-27T06:06:10Z,5,15,81,2025-12-25,3,0,,Standard
+SUB-0588,Elif Kaya,2026-12-04,2026-12-03T15:07:36Z,3,12,53,2026-08-03,3,2,,Premium
+SUB-0589,Ece Arslan,2026-12-07,2026-12-07T16:00:41Z,17,23,372,2025-07-02,3,0,,Basic
+SUB-0590,Defne Erdem,2026-12-07,2026-12-07T12:42:36Z,13,10,326,2026-01-16,3,0,,Premium
+SUB-0591,Kerem Öztürk,2026-12-03,2026-12-03T16:55:15Z,14,22,305,2025-10-01,3,0,,Basic
+SUB-0592,Ece Arslan,2026-12-07,2026-12-05T10:33:43Z,2,4,34,2026-04-08,3,2,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Standard
+SUB-0593,Mert Aydın,2026-12-03,2026-11-27T20:05:24Z,2,0,25,2026-11-25,0,0,,Standard
+SUB-0594,Eren Kılıç,2026-12-04,2026-11-20T17:49:15Z,4,16,55,2026-04-21,3,0,,Standard
+SUB-0595,Kaan Koç,2026-12-03,2026-11-16T18:17:02Z,2,10,24,2026-07-05,4,0,,Standard
+SUB-0596,Melis Karaca,2026-12-03,2026-11-27T12:06:43Z,5,20,80,2025-08-24,3,0,,Premium
+SUB-0597,Yusuf Bulut,2026-12-06,2026-12-01T18:05:41Z,3,20,56,2025-12-31,3,0,,Basic
+SUB-0598,Aslı Yılmaz,2026-12-05,2026-10-05T14:42:25Z,0,0,0,2026-05-07,3,0,,Standard
+SUB-0599,Murat Şahin,2026-12-05,2026-11-28T11:31:32Z,3,18,47,2025-11-07,3,1,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Basic
+SUB-0600,Seda Erdem,2026-12-05,2026-09-23T15:26:38Z,0,0,0,2025-03-22,3,0,,Standard
+SUB-0601,Emre Kılıç,2026-12-04,2026-12-04T12:44:54Z,8,9,155,2026-06-25,3,0,,Premium
+SUB-0602,Arda Kaya,2026-12-06,2026-12-06T20:43:20Z,21,12,444,2025-02-16,3,0,,Basic
+SUB-0603,Aslı Demir,2026-12-06,2026-11-11T20:39:54Z,1,19,9,2026-09-12,3,0,,Basic
+SUB-0604,Buse Kılıç,2026-12-07,2026-11-10T11:04:50Z,1,21,8,2026-01-03,3,0,,Basic
+SUB-0605,Tolga Çelik,2026-12-07,2026-12-06T16:18:30Z,6,9,137,2026-04-05,4,0,,Basic
+SUB-0606,Derya Polat,2026-12-04,2026-12-04T10:25:42Z,19,23,411,2025-06-08,4,0,,Basic
+SUB-0607,Derya Demir,2026-12-04,2026-11-02T13:14:53Z,0,10,0,2026-07-08,3,1,,Premium
+SUB-0608,Oğuz Kurt,2026-12-07,2026-11-28T06:05:20Z,2,10,29,2025-08-31,3,1,,Basic
+SUB-0609,Oğuz Tekin,2026-12-06,2026-11-28T15:27:03Z,4,18,56,2026-03-30,3,0,,Standard
+SUB-0610,Deniz Doğan,2026-12-04,2026-12-03T22:25:46Z,9,9,157,2026-09-10,3,3,,Basic
+SUB-0611,Eren Koç,2026-12-04,2026-08-29T20:51:51Z,0,0,0,2026-07-28,3,0,,Basic
+SUB-0612,Zeynep Bulut,2026-12-06,2026-11-06T13:29:12Z,0,5,0,2026-10-01,2,0,,Standard
+SUB-0613,İrem Erdem,2026-12-07,,16,22,368,2025-06-09,3,0,,Basic
+SUB-0614,Aslı Koç,2026-12-03,2026-12-03T12:08:49Z,6,16,122,2025-09-29,3,0,,Standard
+SUB-0615,Arda Öztürk,2026-12-06,2026-12-06T20:39:57Z,9,15,204,2026-03-20,3,0,,Standard
+SUB-0616,Zeynep Polat,2026-12-05,2026-12-05T21:05:51Z,18,14,450,2026-09-28,2,0,,Standard
+SUB-0617,Kerem Tekin,2026-12-03,2026-11-25T17:10:13Z,7,6,115,2026-10-26,1,1,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Standard
+SUB-0618,Seda Yılmaz,2026-12-07,2026-10-14T08:36:59Z,0,2,0,2026-06-15,3,0,,Standard
+SUB-0619,Ayşe Örnek,2026-12-03,2026-11-28T13:35:32Z,5,14,80,2025-07-17,3,0,,Basic
+SUB-0620,Kaan Arslan,2026-12-03,2026-12-03T18:08:50Z,21,23,473,2026-05-20,3,0,,Basic
+SUB-0621,Burak Koç,2026-12-05,2026-11-30T08:37:53Z,4,22,60,2026-07-23,3,0,,Standard
+SUB-0622,Buse Polat,2026-12-03,2026-11-28T14:01:56Z,5,14,75,2025-03-27,3,0,,Basic
+SUB-0623,Eren Çelik,2026-12-03,2026-11-23T12:55:05Z,5,15,62,2025-03-27,3,0,,Standard
+SUB-0624,Ayşe Çelik,2026-12-03,2026-11-30T06:25:33Z,10,5,187,2026-06-09,3,3,,Premium
+SUB-0625,Derya Aydın,2026-12-05,2026-12-05T20:51:29Z,16,8,394,2026-07-16,3,0,,Standard
+SUB-0626,Tolga Kaya,2026-12-03,2026-11-11T06:12:59Z,1,22,19,2026-07-22,4,0,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Standard
+SUB-0627,Aslı Koç,2026-12-05,2026-12-05T14:35:01Z,18,23,449,2026-08-20,3,0,,Premium
+SUB-0628,Elif Polat,2026-12-06,2026-12-05T21:06:47Z,6,15,105,2025-07-15,3,2,,Standard
+SUB-0629,Melis Polat,2026-12-06,2026-11-24T12:35:33Z,2,19,34,2025-07-24,3,1,,Basic
+SUB-0630,Defne Kurt,2026-12-04,2026-11-29T11:14:14Z,4,6,67,2025-03-16,3,2,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Basic
+SUB-0631,Kaan Şahin,2026-12-07,2026-12-07T22:27:23Z,14,10,339,2025-12-08,3,0,,Standard
+SUB-0632,Mert Yılmaz,2026-12-03,2026-12-03T21:14:31Z,21,10,455,2026-08-18,3,0,,Basic
+SUB-0633,Selin Çelik,2026-12-05,2026-12-05T16:11:42Z,9,23,179,2025-02-01,3,0,,Basic
+SUB-0634,Ece Demir,2026-12-06,2026-12-05T11:34:20Z,1,9,16,2025-08-25,4,3,,Standard
+SUB-0635,Elif Demir,2026-12-03,2026-12-03T12:31:48Z,14,12,337,2025-07-08,4,0,,Standard
+SUB-0636,Tolga Doğan,2026-12-03,2026-12-03T21:21:57Z,23,19,516,2026-07-11,3,0,,Basic
+SUB-0637,Kaan Doğan,2026-12-04,2026-12-04T22:27:34Z,21,10,449,2026-01-23,3,0,,Basic
+SUB-0638,Defne Öztürk,2026-12-06,2026-10-06T06:23:15Z,0,0,0,2025-10-20,3,0,,Standard
+SUB-0639,Aslı Yılmaz,2026-12-07,2026-11-10T10:33:19Z,1,16,12,2025-05-10,3,1,,Standard
+SUB-0640,Zeynep Yıldız,2026-12-03,,2,20,28,2025-07-07,3,1,,Standard
+SUB-0641,Buse Kaya,2026-12-06,2026-11-30T12:01:46Z,5,12,62,2025-02-24,4,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Basic
+SUB-0642,Murat Doğan,2026-12-06,2026-12-06T21:22:44Z,25,0,602,2026-11-19,0,0,,Standard
+SUB-0643,İrem Erdem,2026-12-06,2026-11-13T08:57:47Z,4,12,62,2025-02-20,4,0,,Standard
+SUB-0644,Serkan Bulut,2026-12-05,2026-11-05T13:53:51Z,0,13,0,2025-06-10,3,0,,Basic
+SUB-0645,Elif Öztürk,2026-12-04,2026-12-04T16:04:21Z,20,15,487,2025-12-29,3,0,,Standard
+SUB-0646,Murat Kılıç,2026-12-07,2026-09-24T15:49:52Z,0,0,0,2026-06-20,3,1,,Premium
+SUB-0647,Emre Örnek,2026-12-05,2026-12-05T20:15:35Z,11,11,242,2026-09-08,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Basic
+SUB-0648,Mert Yıldız,2026-12-04,2026-11-01T09:33:04Z,0,10,0,2026-08-01,3,1,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Standard
+SUB-0649,Melis Arslan,2026-12-05,,11,5,193,2025-04-05,3,2,,Basic
+SUB-0650,Eren Şahin,2026-12-06,2026-11-05T19:21:44Z,0,6,0,2026-08-30,3,0,,Basic
+SUB-0651,Ceren Karaca,2026-12-06,2026-11-21T07:59:29Z,4,23,48,2025-10-19,3,1,,Basic
+SUB-0652,Murat Erdem,2026-12-03,2026-11-04T10:00:36Z,1,12,14,2025-10-05,3,0,,Standard
+SUB-0653,Serkan Koç,2026-12-03,2026-12-03T10:10:53Z,10,14,219,2025-08-27,3,0,,Basic
+SUB-0654,Aslı Şahin,2026-12-07,2026-11-22T10:58:41Z,4,14,52,2025-10-23,3,0,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Basic
+SUB-0655,Barış Kılıç,2026-12-07,2026-09-07T20:15:21Z,0,0,0,2026-02-06,3,0,,Premium
+SUB-0656,Serkan Şahin,2026-12-06,2026-09-26T10:40:24Z,0,0,0,2025-06-16,3,0,,Standard
+SUB-0657,Ceren Çelik,2026-12-04,2026-12-01T18:27:56Z,6,12,145,2025-09-17,3,0,,Standard
+SUB-0658,Deniz Demir,2026-12-03,2026-12-03T17:20:34Z,13,13,289,2025-04-07,3,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Standard
+SUB-0659,Zeynep Şahin,2026-12-04,2026-12-04T15:41:36Z,15,18,307,2026-10-08,2,0,,Standard
+SUB-0660,Canan Aydın,2026-12-03,2026-09-07T07:50:04Z,0,0,0,2026-05-12,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Basic
+SUB-0661,Serkan Aydın,2026-12-07,2026-12-07T20:44:55Z,21,9,506,2025-06-16,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
+SUB-0662,Eren Koç,2026-12-03,2026-12-03T18:57:13Z,15,14,377,2025-04-04,3,0,,Basic
+SUB-0663,Barış Örnek,2026-12-05,2026-10-05T20:03:37Z,0,0,0,2025-04-21,3,0,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Basic
+SUB-0664,Elif Tekin,2026-12-04,2026-11-30T21:04:11Z,2,7,27,2025-11-21,4,2,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Basic
+SUB-0665,Melis Yıldız,2026-12-05,2026-12-05T09:03:24Z,6,13,123,2025-09-25,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Standard
+SUB-0666,Burak Tekin,2026-12-05,2026-11-12T17:02:57Z,1,12,12,2025-03-17,3,0,,Standard
+SUB-0667,Onur Tekin,2026-12-04,2026-11-04T13:35:22Z,0,8,0,2026-08-13,3,0,,Basic
+SUB-0668,Aslı Öztürk,2026-12-03,2026-12-03T16:32:22Z,12,21,274,2025-07-18,3,0,,Standard
+SUB-0669,Serkan Aydın,2026-12-04,2026-12-04T20:11:30Z,23,17,527,2026-05-27,3,0,,Premium
+SUB-0670,İrem Öztürk,2026-12-05,2026-12-05T13:15:32Z,11,0,257,2026-11-29,0,0,,Basic
+SUB-0671,Buse Yıldız,2026-12-06,2026-12-06T17:10:48Z,12,21,261,2026-01-24,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Premium
+SUB-0672,Eren Çelik,2026-12-05,2026-12-04T16:11:31Z,9,9,200,2025-11-05,3,0,,Basic
+SUB-0673,Elif Kılıç,2026-12-07,2026-11-19T10:26:48Z,3,12,44,2025-03-03,3,0,,Premium
+SUB-0674,Ayşe Arslan,2026-12-04,2026-12-04T20:32:33Z,22,15,517,2025-09-17,3,0,,Basic
+SUB-0675,Kaan Şahin,2026-12-03,2026-11-15T14:02:52Z,2,14,19,2025-11-17,3,0,,Premium
+SUB-0676,Seda Demir,2026-12-04,2026-12-04T18:08:37Z,18,19,362,2026-04-11,3,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Premium
+SUB-0677,Ece Öztürk,2026-12-06,2026-11-06T17:42:01Z,0,6,0,2026-03-01,3,0,,Premium
+SUB-0678,Burak Karaca,2026-12-07,2026-10-21T22:03:36Z,0,3,0,2025-03-10,3,0,,Premium
+SUB-0679,Arda Tekin,2026-12-07,2026-12-07T21:09:36Z,20,19,451,2026-05-05,3,0,,Premium
+SUB-0680,Emre Bulut,2026-12-07,2026-11-07T10:28:59Z,0,11,0,2026-05-06,3,0,"Üyeliğimi sonlandırmak istiyorum, otomatik yenilemeyi kapatır mısınız?",Standard
+SUB-0681,Selin Aksoy,2026-12-06,2026-12-01T13:39:32Z,4,22,62,2026-09-23,4,0,,Basic
+SUB-0682,Selin Polat,2026-12-06,2026-11-29T11:37:59Z,4,20,52,2026-02-03,3,0,,Premium
+SUB-0683,Mert Karaca,2026-12-06,2026-12-06T18:14:12Z,14,8,360,2026-02-18,3,0,,Premium
+SUB-0684,Zeynep Demir,2026-12-06,2026-11-25T15:28:16Z,2,13,21,2026-01-28,3,1,,Basic
+SUB-0685,Yusuf Karaca,2026-12-03,2026-12-03T12:11:57Z,7,23,171,2026-08-23,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
+SUB-0686,Kaan Öztürk,2026-12-07,2026-12-01T13:47:06Z,4,15,61,2026-02-26,3,0,,Basic
+SUB-0687,Seda Kaya,2026-12-07,2026-11-02T17:52:13Z,0,2,0,2025-10-27,3,0,,Basic
+SUB-0688,Deniz Yıldız,2026-12-05,2026-11-28T12:24:31Z,4,22,54,2026-07-23,3,0,,Basic
+SUB-0689,Elif Karaca,2026-12-07,2026-12-03T22:15:16Z,11,4,211,2025-04-23,3,3,,Basic
+SUB-0690,Murat Kurt,2026-12-07,,7,19,153,2026-03-30,3,0,,Standard
+SUB-0691,Deniz Tekin,2026-12-06,2026-12-06T11:00:24Z,13,18,290,2026-05-16,3,0,,Basic
+SUB-0692,Ece Öztürk,2026-12-06,2026-12-06T16:32:55Z,9,22,198,2026-03-01,3,0,,Premium
+SUB-0693,Kerem Yıldız,2026-12-06,2026-12-06T22:11:03Z,22,23,529,2025-06-26,3,0,,Basic
+SUB-0694,Tolga Yılmaz,2026-12-07,2026-12-02T16:02:16Z,11,15,189,2026-01-24,3,2,,Premium
+SUB-0695,Barış Koç,2026-12-07,2026-12-07T09:29:14Z,9,6,153,2026-02-19,3,3,,Premium
+SUB-0696,Oğuz Tekin,2026-12-05,2026-12-05T16:51:36Z,24,12,539,2025-12-09,3,1,,Premium
+SUB-0697,İrem Çelik,2026-12-05,2026-12-04T13:08:42Z,6,12,145,2025-11-03,3,0,,Premium
+SUB-0698,Kaan Şahin,2026-12-03,2026-12-03T13:25:02Z,21,9,477,2025-07-13,3,0,,Basic
+SUB-0699,Ceren Yıldız,2026-12-04,2026-11-19T10:40:26Z,2,18,34,2025-06-12,3,0,,Standard
+SUB-0700,Oğuz Kurt,2026-12-06,,9,10,196,2026-07-05,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Basic
+SUB-0701,Mert Doğan,2026-12-07,2026-12-07T21:08:33Z,12,16,242,2025-05-28,4,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Basic
+SUB-0702,Serkan Karaca,2026-12-04,2026-11-27T16:31:27Z,11,8,175,2025-02-10,3,2,,Basic
+SUB-0703,Serkan Erdem,2026-12-04,2026-11-20T10:51:13Z,4,12,50,2026-06-17,3,0,,Standard
+SUB-0704,Tolga Kılıç,2026-12-05,2026-12-02T11:54:05Z,7,9,93,2026-03-25,3,1,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Standard
+SUB-0705,Canan Bulut,2026-12-07,2026-11-30T13:58:35Z,1,4,12,2026-05-29,3,3,,Standard
+SUB-0706,Elif Tekin,2026-12-06,2026-08-28T08:53:43Z,0,0,0,2025-04-20,3,0,,Standard
+SUB-0707,Canan Kaya,2026-12-05,2026-11-30T12:41:01Z,2,22,28,2025-02-25,4,1,,Standard
+SUB-0708,Ceren Kaya,2026-12-06,2026-09-08T13:36:39Z,0,0,0,2026-04-09,3,0,Bu ay sonunda aboneliğimin iptal edilmesini talep ediyorum.,Standard
+SUB-0709,Oğuz Yılmaz,2026-12-07,2026-11-07T20:10:51Z,0,12,0,2025-10-06,3,0,Bu ay sonunda aboneliğimin iptal edilmesini talep ediyorum.,Basic
+SUB-0710,Onur Çelik,2026-12-07,2026-11-25T20:33:25Z,4,11,52,2026-01-01,4,0,,Standard
+SUB-0711,Oğuz Koç,2026-12-04,2026-11-26T06:40:52Z,4,11,69,2025-10-23,3,0,,Standard
+SUB-0712,Kerem Yıldız,2026-12-04,2026-12-04T20:33:57Z,4,6,66,2025-12-28,4,4,,Standard
+SUB-0713,Kaan Tekin,2026-12-05,2026-11-05T11:12:33Z,0,6,0,2026-09-09,3,0,,Standard
+SUB-0714,Eren Demir,2026-12-07,2026-09-21T22:41:17Z,0,0,0,2025-05-02,3,0,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Standard
+SUB-0715,Ayşe Demir,2026-12-07,2026-11-17T11:58:58Z,3,13,42,2026-06-12,3,0,,Standard
+SUB-0716,Defne Kaya,2026-12-06,2026-11-29T22:17:23Z,6,6,108,2025-09-05,3,2,,Premium
+SUB-0717,Melis Bulut,2026-12-03,2026-09-22T08:43:51Z,0,0,0,2025-12-02,4,1,,Premium
+SUB-0718,Ceren Tekin,2026-12-07,2026-11-26T07:30:10Z,4,14,55,2026-10-11,2,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Basic
+SUB-0719,Burak Öztürk,2026-12-05,2026-12-05T20:42:40Z,21,15,498,2026-02-14,3,0,,Standard
+SUB-0720,Aslı Kaya,2026-12-04,2026-09-24T08:35:40Z,0,0,0,2025-08-13,4,0,,Standard
+SUB-0721,Ayşe Kurt,2026-12-05,2026-12-05T07:34:08Z,7,6,124,2026-01-20,3,1,,Basic
+SUB-0722,Selin Kılıç,2026-12-05,2026-12-05T18:51:18Z,23,10,570,2025-05-09,3,0,,Standard
+SUB-0723,Derya Aksoy,2026-12-03,,0,13,0,2026-09-28,2,1,,Premium
+SUB-0724,Ayşe Kaya,2026-12-03,2026-11-14T08:18:56Z,4,13,54,2026-02-17,3,0,,Standard
+SUB-0725,Eren Kaya,2026-12-04,2026-12-03T15:47:49Z,8,0,108,2026-11-16,0,0,,Premium
+SUB-0726,Oğuz Tekin,2026-12-03,2026-12-03T08:53:52Z,7,10,153,2025-08-19,3,1,,Premium
+SUB-0727,Barış Demir,2026-12-03,2026-11-26T11:39:39Z,4,21,42,2025-03-13,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Premium
+SUB-0728,Murat Kurt,2026-12-03,2026-11-20T13:08:51Z,4,10,54,2025-03-27,3,0,,Standard
+SUB-0729,Barış Şahin,2026-12-06,2026-12-01T13:36:22Z,5,17,67,2026-02-01,3,0,,Standard
+SUB-0730,Oğuz Tekin,2026-12-06,,0,0,0,2026-11-23,0,0,,Basic
+SUB-0731,Arda Yılmaz,2026-12-06,2026-09-18T21:54:47Z,0,0,0,2026-08-17,3,1,,Basic
+SUB-0732,Ece Örnek,2026-12-04,2026-12-01T21:07:24Z,6,12,137,2026-02-19,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
+SUB-0733,Ece Demir,2026-12-04,2026-12-04T11:44:52Z,9,15,215,2025-06-14,3,0,,Basic
+SUB-0734,Selin Koç,2026-12-07,2026-12-01T12:31:52Z,2,19,30,2025-08-02,3,0,,Basic
+SUB-0735,Elif Kılıç,2026-12-07,2026-11-06T10:56:44Z,0,10,0,2025-04-09,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Basic
+SUB-0736,Buse Kaya,2026-12-04,2026-09-20T06:24:34Z,0,0,0,2026-03-26,4,0,,Standard
+SUB-0737,Onur Çelik,2026-12-05,2026-11-27T13:28:20Z,1,0,18,2026-11-26,0,0,,Standard
+SUB-0738,Ayşe Doğan,2026-12-06,2026-12-06T18:56:22Z,25,22,570,2025-12-17,3,0,,Standard
+SUB-0739,Onur Bulut,2026-12-04,2026-12-04T15:55:38Z,22,15,525,2025-11-28,3,0,,Basic
+SUB-0740,Kaan Öztürk,2026-12-04,2026-12-04T18:07:46Z,12,16,303,2025-12-03,3,1,,Standard
+SUB-0741,Ceren Karaca,2026-12-07,2026-11-30T09:47:12Z,5,10,86,2026-08-18,3,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Basic
+SUB-0742,Zeynep Öztürk,2026-12-03,2026-12-03T17:20:53Z,23,11,513,2025-04-12,3,0,,Standard
+SUB-0743,Burak Şahin,2026-12-03,2026-11-28T14:00:10Z,5,18,57,2025-10-26,3,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Standard
+SUB-0744,Aslı Yılmaz,2026-12-07,2026-12-07T22:56:31Z,21,10,479,2026-03-20,4,0,,Standard
+SUB-0745,Serkan Erdem,2026-12-06,,24,10,566,2026-09-20,3,0,,Basic
+SUB-0746,Tolga Polat,2026-12-06,2026-12-03T22:59:46Z,7,7,108,2025-06-06,3,2,,Basic
+SUB-0747,Elif Aydın,2026-12-05,2026-11-26T14:59:28Z,4,11,51,2026-09-29,2,1,,Basic
+SUB-0748,Murat Koç,2026-12-06,2026-11-03T19:46:15Z,0,12,0,2025-12-11,3,0,,Basic
+SUB-0749,Tolga Örnek,2026-12-07,2026-11-24T20:54:53Z,1,21,17,2025-07-21,3,0,,Basic
+SUB-0750,Eren Bulut,2026-12-04,2026-12-04T17:24:45Z,8,15,199,2025-02-10,3,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Basic
+SUB-0751,Ece Aydın,2026-12-04,2026-11-20T19:56:16Z,5,11,55,2026-06-18,3,0,,Basic
+SUB-0752,Onur Aksoy,2026-12-07,2026-12-07T17:32:29Z,23,16,499,2026-06-25,4,0,,Standard
+SUB-0753,Gamze Yılmaz,2026-12-05,2026-11-28T20:18:17Z,3,14,42,2026-03-04,3,0,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Basic
+SUB-0754,Oğuz Bulut,2026-12-05,2026-12-05T11:30:40Z,6,16,156,2026-06-02,3,0,,Basic
+SUB-0755,Defne Aydın,2026-12-07,2026-12-07T19:33:31Z,14,13,336,2025-02-23,3,1,,Basic
+SUB-0756,Derya Tekin,2026-12-03,2026-12-03T13:12:02Z,14,11,333,2025-03-14,3,0,,Premium
+SUB-0757,Arda Kaya,2026-12-05,2026-11-05T15:40:17Z,0,12,0,2026-08-19,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Standard
+SUB-0758,Burak Demir,2026-12-05,2026-11-01T14:10:31Z,0,12,0,2026-08-24,3,1,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Basic
+SUB-0759,Buse Aydın,2026-12-03,2026-11-26T06:58:37Z,1,19,15,2026-09-14,3,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Standard
+SUB-0760,Derya Bulut,2026-12-06,2026-12-06T13:30:04Z,14,20,330,2026-04-26,3,0,,Standard
+SUB-0761,İrem Çelik,2026-12-06,2026-11-18T11:39:13Z,2,22,28,2025-07-18,3,0,,Basic
+SUB-0762,Derya Bulut,2026-12-07,2026-11-27T13:47:35Z,2,19,23,2026-08-15,4,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Standard
+SUB-0763,Seda Tekin,2026-12-04,2026-12-04T21:17:45Z,24,14,576,2025-09-20,3,0,,Basic
+SUB-0764,Barış Demir,2026-12-05,2026-10-31T14:04:12Z,0,6,0,2025-09-24,3,0,,Premium
+SUB-0765,Murat Polat,2026-12-06,2026-12-06T07:44:37Z,15,13,352,2026-07-14,3,0,,Basic
+SUB-0766,Selin Örnek,2026-12-06,2026-11-22T10:17:34Z,3,15,71,2025-12-10,3,2,,Basic
+SUB-0767,Derya Tekin,2026-12-04,2026-12-04T09:25:26Z,18,19,407,2025-03-02,3,0,,Premium
+SUB-0768,Zeynep Erdem,2026-12-05,2026-12-05T15:08:03Z,15,9,359,2025-02-03,3,0,,Standard
+SUB-0769,Ceren Yıldız,2026-12-04,2026-09-15T11:29:22Z,0,0,0,2025-03-04,3,0,,Premium
+SUB-0770,Kaan Erdem,2026-12-06,2026-12-06T22:32:04Z,17,9,393,2026-07-23,3,0,,Standard
+SUB-0771,Ece Kurt,2026-12-05,2026-12-04T13:14:32Z,10,11,192,2025-08-28,3,1,,Standard
+SUB-0772,Elif Erdem,2026-12-06,2026-12-01T14:01:29Z,3,6,41,2025-10-16,3,3,,Standard
+SUB-0773,Buse Kurt,2026-12-06,,6,0,138,2026-11-22,0,0,,Standard
+SUB-0774,Ayşe Aksoy,2026-12-07,2026-12-07T11:36:20Z,11,18,264,2025-04-24,3,0,,Standard
+SUB-0775,Gamze Yılmaz,2026-12-06,2026-12-06T15:03:05Z,12,15,263,2026-07-02,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Premium
+SUB-0776,Kaan Örnek,2026-12-06,2026-12-06T18:25:25Z,21,10,482,2026-07-28,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
+SUB-0777,Selin Yılmaz,2026-12-04,,11,21,260,2025-11-08,3,0,,Premium
+SUB-0778,Kaan Kaya,2026-12-04,2026-12-02T10:07:21Z,11,0,178,2026-11-18,0,0,,Standard
+SUB-0779,Arda Arslan,2026-12-07,2026-12-07T20:52:33Z,10,18,208,2026-08-11,3,0,,Premium
+SUB-0780,Derya Karaca,2026-12-03,2026-12-03T17:08:44Z,10,16,238,2026-03-06,3,0,,Basic
+SUB-0781,Arda Arslan,2026-12-07,2026-12-07T21:53:14Z,17,23,443,2026-02-28,3,0,,Standard
+SUB-0782,Canan Çelik,2026-12-07,2026-11-28T08:13:46Z,3,18,31,2025-04-05,3,0,,Premium
+SUB-0783,Elif Örnek,2026-12-04,2026-12-04T18:39:09Z,10,12,233,2026-08-03,3,0,,Basic
+SUB-0784,Ayşe Öztürk,2026-12-07,2026-11-27T19:35:15Z,5,11,71,2025-07-31,4,0,"Mobil ve masaüstü arasında verilerim senkronize olmuyor, hata kodu alıyorum.",Premium
+SUB-0785,Defne Yılmaz,2026-12-04,2026-11-07T12:10:55Z,1,12,9,2025-12-01,3,0,,Basic
+SUB-0786,Mert Şahin,2026-12-07,2026-09-30T09:21:37Z,0,0,0,2025-03-15,3,0,,Standard
+SUB-0787,Defne Doğan,2026-12-05,2026-12-05T16:29:49Z,14,23,294,2025-07-15,3,0,,Basic
+SUB-0788,Seda Örnek,2026-12-07,2026-10-08T14:02:58Z,0,0,0,2026-09-04,3,0,,Basic
+SUB-0789,Yusuf Karaca,2026-12-07,,0,5,0,2025-07-16,3,0,,Basic
+SUB-0790,Aslı Kılıç,2026-12-04,2026-11-04T14:14:20Z,0,5,0,2025-09-12,3,0,,Standard
+SUB-0791,Burak Arslan,2026-12-07,2026-12-02T12:58:47Z,5,19,77,2025-08-15,3,0,,Basic
+SUB-0792,Derya Çelik,2026-12-04,2026-12-04T20:01:01Z,10,16,248,2026-03-19,3,0,,Basic
+SUB-0793,Seda Aksoy,2026-12-07,2026-12-07T20:40:41Z,20,21,450,2025-07-02,3,0,,Standard
+SUB-0794,Zeynep Polat,2026-12-03,2026-11-27T16:46:01Z,5,11,76,2025-06-09,3,0,,Basic
+SUB-0795,Burak Arslan,2026-12-06,2026-12-04T15:03:00Z,7,19,169,2025-12-21,3,0,,Premium
+SUB-0796,Yusuf Yıldız,2026-12-06,2026-12-06T21:53:04Z,11,8,234,2025-11-08,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Premium
+SUB-0797,Gamze Doğan,2026-12-05,2026-12-05T22:40:44Z,20,22,494,2025-10-14,4,0,,Premium
+SUB-0798,Ceren Yılmaz,2026-12-04,2026-12-04T19:16:27Z,14,23,307,2025-12-21,3,0,,Basic
+SUB-0799,Aslı Öztürk,2026-12-06,2026-11-13T12:27:59Z,1,5,15,2026-10-24,1,1,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Premium
+SUB-0800,Ceren Arslan,2026-12-07,,0,0,0,2026-11-24,0,0,,Standard
+SUB-0801,Kerem Tekin,2026-12-03,2026-11-14T20:06:21Z,5,18,79,2026-08-20,3,0,,Standard
+SUB-0802,Barış Şahin,2026-12-07,2026-12-01T19:08:38Z,4,0,63,2026-11-28,0,0,,Standard
+SUB-0803,Selin Kurt,2026-12-03,2026-12-03T11:16:55Z,11,9,201,2025-06-03,3,2,,Basic
+SUB-0804,Tolga Bulut,2026-12-05,2026-12-05T19:29:11Z,25,8,533,2026-08-26,3,0,,Premium
+SUB-0805,Onur Örnek,2026-12-07,2026-12-03T15:06:57Z,4,8,61,2025-09-08,3,1,,Standard
+SUB-0806,Onur Şahin,2026-12-07,2026-10-18T19:46:41Z,0,2,0,2025-11-19,3,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Basic
+SUB-0807,Eren Doğan,2026-12-05,2026-10-02T20:18:33Z,0,0,0,2026-05-23,3,0,,Basic
+SUB-0808,Buse Bulut,2026-12-03,2026-12-02T09:38:49Z,8,15,177,2025-08-25,3,0,,Basic
+SUB-0809,Yusuf Örnek,2026-12-03,2026-11-01T22:20:01Z,0,7,0,2025-10-02,3,0,,Premium
+SUB-0810,Canan Bulut,2026-12-03,2026-08-21T08:57:31Z,0,0,0,2026-05-14,3,0,,Premium
+SUB-0811,Kerem Arslan,2026-12-07,2026-12-07T12:33:09Z,18,18,407,2025-05-27,3,0,,Standard
+SUB-0812,Emre Çelik,2026-12-03,2026-11-28T08:56:08Z,5,17,73,2026-07-27,3,0,,Premium
+SUB-0813,Tolga Aksoy,2026-12-03,2026-12-03T22:52:48Z,20,0,464,2026-11-27,0,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
+SUB-0814,Emre Arslan,2026-12-05,2026-11-27T10:25:25Z,5,14,79,2025-04-02,3,1,,Standard
+SUB-0815,Emre Örnek,2026-12-05,2026-12-05T09:51:04Z,11,0,199,2026-11-24,0,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Basic
+SUB-0816,Kaan Yılmaz,2026-12-05,2026-12-05T18:39:13Z,12,10,240,2026-03-25,3,0,,Premium
+SUB-0817,Defne Kılıç,2026-12-04,2026-12-04T17:34:03Z,24,18,585,2026-02-12,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Premium
+SUB-0818,Buse Polat,2026-12-04,2026-12-04T17:21:53Z,9,23,178,2025-03-23,3,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Standard
+SUB-0819,Defne Yılmaz,2026-12-04,2026-12-04T16:46:14Z,16,16,355,2025-06-12,3,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Standard
+SUB-0820,Barış Kurt,2026-12-04,2026-11-23T14:05:04Z,3,23,40,2026-10-16,2,0,,Basic
+SUB-0821,Gamze Karaca,2026-12-07,2026-11-25T22:46:13Z,1,19,19,2025-07-07,3,0,,Basic
+SUB-0822,Barış Karaca,2026-12-07,2026-12-07T20:23:24Z,17,10,392,2025-04-03,3,0,,Basic
+SUB-0823,Melis Çelik,2026-12-03,2026-11-09T09:54:52Z,1,17,14,2026-09-12,3,0,,Standard
+SUB-0824,Ayşe Doğan,2026-12-03,2026-12-03T20:17:36Z,21,18,535,2026-02-06,3,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Premium
+SUB-0825,Onur Koç,2026-12-07,2026-11-30T21:05:42Z,5,12,73,2026-05-16,4,0,,Standard
+SUB-0826,Emre Erdem,2026-12-06,2026-11-25T16:36:57Z,3,17,43,2025-05-31,3,0,,Basic
+SUB-0827,Ayşe Demir,2026-12-07,2026-12-07T15:31:09Z,14,22,308,2025-09-20,3,0,,Basic
+SUB-0828,Ece Bulut,2026-12-07,2026-12-06T11:02:01Z,8,0,124,2026-11-27,0,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Premium
+SUB-0829,Canan Kılıç,2026-12-04,2026-11-21T10:21:39Z,2,12,31,2025-08-12,3,0,,Standard
+SUB-0830,Ceren Doğan,2026-12-03,2026-12-02T11:18:31Z,10,13,260,2025-06-05,3,0,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Standard
+SUB-0831,Serkan Tekin,2026-12-04,2026-11-13T06:31:42Z,1,13,19,2026-04-11,3,0,,Basic
+SUB-0832,Eren Öztürk,2026-12-03,2026-11-28T07:31:21Z,2,23,32,2025-10-04,3,0,,Standard
+SUB-0833,Derya Tekin,2026-12-07,2026-12-07T07:13:41Z,20,10,482,2025-03-14,3,0,,Standard
+SUB-0834,Mert Demir,2026-12-07,2026-12-07T16:17:21Z,20,13,420,2025-08-31,3,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Premium
+SUB-0835,Murat Öztürk,2026-12-05,2026-11-05T10:16:04Z,0,11,0,2025-07-17,3,0,,Basic
+SUB-0836,Zeynep Tekin,2026-12-07,2026-12-02T11:08:43Z,5,17,65,2025-12-28,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Premium
+SUB-0837,Zeynep Koç,2026-12-05,2026-11-25T12:22:37Z,5,11,80,2026-07-05,3,0,,Basic
+SUB-0838,Kaan Arslan,2026-12-07,2026-11-06T15:10:53Z,0,8,0,2025-02-02,3,0,,Standard
+SUB-0839,Oğuz Örnek,2026-12-06,2026-11-21T22:39:10Z,3,8,48,2026-10-09,2,2,,Standard
+SUB-0840,Arda Doğan,2026-12-06,2026-11-24T17:00:38Z,1,0,11,2026-11-20,0,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Basic
+SUB-0841,İrem Çelik,2026-12-04,2026-12-04T14:36:42Z,21,14,465,2026-01-09,3,0,,Premium
+SUB-0842,Canan Tekin,2026-12-07,2026-12-01T15:43:33Z,4,11,58,2025-12-14,3,0,,Premium
+SUB-0843,Canan Polat,2026-12-05,2026-11-26T08:23:32Z,2,5,28,2025-08-13,3,2,,Basic
+SUB-0844,Onur Bulut,2026-12-05,2026-11-12T18:11:25Z,2,22,30,2025-05-12,3,0,,Basic
+SUB-0845,Serkan Arslan,2026-12-04,2026-11-24T08:13:58Z,1,10,14,2026-05-28,3,0,,Basic
+SUB-0846,Oğuz Arslan,2026-12-06,2026-12-06T11:19:05Z,9,14,225,2026-06-14,3,0,,Basic
+SUB-0847,Derya Doğan,2026-12-06,2026-12-06T21:06:12Z,11,10,230,2025-10-08,3,0,,Standard
+SUB-0848,Emre Tekin,2026-12-03,2026-10-27T18:46:02Z,0,6,0,2026-01-22,3,0,,Standard
+SUB-0849,Selin Örnek,2026-12-03,2026-12-03T12:55:58Z,13,14,284,2026-08-24,3,0,,Standard
+SUB-0850,Canan Öztürk,2026-12-03,2026-10-04T16:18:15Z,0,0,0,2026-06-18,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Basic
+SUB-0851,Murat Kurt,2026-12-06,2026-12-01T18:49:23Z,4,21,70,2025-07-13,4,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Premium
+SUB-0852,Barış Aydın,2026-12-04,2026-12-04T22:21:39Z,25,0,560,2026-11-28,0,0,,Premium
+SUB-0853,Gamze Erdem,2026-12-04,2026-11-29T18:22:38Z,5,23,59,2026-09-30,2,0,,Standard
+SUB-0854,Melis Kaya,2026-12-04,,9,15,190,2026-03-13,4,0,,Standard
+SUB-0855,Elif Aydın,2026-12-05,2026-12-05T10:23:25Z,18,14,364,2025-06-25,3,0,,Standard
+SUB-0856,Barış Kılıç,2026-12-04,2026-12-04T19:12:46Z,2,14,36,2025-01-29,3,1,,Premium
+SUB-0857,Derya Polat,2026-12-06,,5,7,92,2025-11-18,3,2,,Standard
+SUB-0858,Serkan Aksoy,2026-12-07,2026-12-07T16:22:50Z,23,9,538,2026-02-18,3,0,,Standard
+SUB-0859,Emre Karaca,2026-12-03,2026-12-03T06:13:50Z,9,11,178,2026-07-15,3,0,,Standard
+SUB-0860,Mert Demir,2026-12-03,2026-11-27T21:34:34Z,5,10,85,2025-08-10,4,0,,Standard
+SUB-0861,Derya Demir,2026-12-06,2026-11-06T06:23:16Z,0,6,0,2025-04-02,3,1,,Standard
+SUB-0862,Ece Koç,2026-12-04,,17,11,411,2025-12-18,3,0,,Standard
+SUB-0863,Ece Tekin,2026-12-04,2026-12-03T21:53:04Z,21,20,479,2026-08-02,3,0,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Basic
+SUB-0864,Yusuf Arslan,2026-12-03,2026-12-02T22:35:05Z,2,11,36,2026-05-09,3,2,,Basic
+SUB-0865,Buse Bulut,2026-12-04,2026-11-19T13:58:21Z,1,20,8,2025-03-28,3,0,,Basic
+SUB-0866,Ayşe Öztürk,2026-12-06,2026-10-04T19:21:50Z,0,0,0,2025-06-30,3,0,,Basic
+SUB-0867,Barış Demir,2026-12-04,2026-12-04T14:30:34Z,9,0,134,2026-11-26,0,0,Bu ay sonunda aboneliğimin iptal edilmesini talep ediyorum.,Premium
+SUB-0868,Seda Kılıç,2026-12-07,2026-12-07T22:23:49Z,19,11,421,2025-12-27,3,0,,Premium
+SUB-0869,Melis Koç,2026-12-05,2026-09-08T15:30:41Z,0,0,0,2026-05-13,3,0,,Standard
+SUB-0870,Onur Kılıç,2026-12-03,2026-12-03T09:38:38Z,6,19,122,2025-10-07,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, video donuyor.",Standard
+SUB-0871,Melis Çelik,2026-12-03,2026-12-03T20:54:26Z,16,18,352,2025-03-08,3,0,,Standard
+SUB-0872,Elif Örnek,2026-12-04,2026-12-04T22:11:57Z,19,14,433,2026-05-05,3,0,,Premium
+SUB-0873,Burak Bulut,2026-12-04,2026-12-04T06:41:55Z,24,23,545,2025-04-01,3,0,,Standard
+SUB-0874,Murat Erdem,2026-12-03,2026-11-28T14:52:42Z,3,10,47,2025-08-20,4,1,,Standard
+SUB-0875,Onur Kaya,2026-12-05,2026-12-04T19:22:43Z,11,15,248,2025-09-12,3,0,,Standard
+SUB-0876,İrem Aydın,2026-12-06,,0,0,0,2026-11-26,0,0,,Premium
+SUB-0877,Barış Arslan,2026-12-07,2026-11-17T22:25:13Z,2,14,34,2026-10-08,2,1,,Basic
+SUB-0878,Eren Örnek,2026-12-07,2026-12-02T21:04:25Z,2,17,31,2025-08-07,3,1,,Basic
+SUB-0879,Elif Bulut,2026-12-07,2026-12-05T14:20:53Z,3,12,44,2026-03-23,3,3,,Basic
+SUB-0880,Defne Tekin,2026-12-06,2026-10-05T17:54:22Z,0,0,0,2026-05-12,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Premium
+SUB-0881,Eren Demir,2026-12-05,2026-12-05T22:54:06Z,23,23,556,2026-08-20,3,0,,Standard
+SUB-0882,Selin Bulut,2026-12-05,2026-12-05T22:51:27Z,19,20,443,2026-05-17,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Premium
+SUB-0883,Burak Aksoy,2026-12-05,2026-11-20T16:51:32Z,3,17,48,2026-04-29,3,0,,Basic
+SUB-0884,Aslı Öztürk,2026-12-06,2026-12-06T21:06:17Z,9,17,189,2026-03-09,3,0,,Basic
+SUB-0885,Eren Aksoy,2026-12-07,2026-11-29T18:17:59Z,7,15,137,2025-12-04,3,3,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Basic
+SUB-0886,Melis Kaya,2026-12-05,2026-12-04T22:50:10Z,12,8,286,2025-06-22,4,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Basic
+SUB-0887,Seda Karaca,2026-12-07,2026-12-07T19:45:29Z,11,13,272,2025-07-07,3,0,,Basic
+SUB-0888,Onur Öztürk,2026-12-06,2026-11-30T10:00:35Z,4,12,55,2025-12-31,3,1,,Basic
+SUB-0889,Eren Kaya,2026-12-04,2026-12-04T16:21:11Z,17,0,408,2026-11-19,0,0,,Standard
+SUB-0890,Kerem Şahin,2026-12-04,2026-12-04T18:34:06Z,21,9,468,2025-04-23,3,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Standard
+SUB-0891,Ece Çelik,2026-12-05,2026-12-05T21:45:31Z,25,0,553,2026-11-23,0,0,,Basic
+SUB-0892,Burak Arslan,2026-12-03,2026-12-03T17:51:08Z,25,23,543,2026-08-09,3,1,,Basic
+SUB-0893,Derya Polat,2026-12-03,2026-12-03T20:04:57Z,22,13,525,2026-04-11,3,0,,Basic
+SUB-0894,Eren Polat,2026-12-07,2026-12-06T11:17:10Z,7,8,121,2026-03-20,3,2,,Standard
+SUB-0895,Kaan Tekin,2026-12-06,2026-12-06T17:35:13Z,18,22,419,2025-12-30,4,0,,Basic
+SUB-0896,Zeynep Şahin,2026-12-06,2026-11-27T06:07:22Z,1,16,10,2025-02-04,3,0,,Basic
+SUB-0897,İrem Çelik,2026-12-06,2026-12-06T20:26:31Z,10,12,211,2026-10-12,2,0,,Premium
+SUB-0898,Canan Kılıç,2026-12-04,2026-11-04T16:30:07Z,0,11,0,2025-04-14,3,0,,Standard
+SUB-0899,Kerem Kaya,2026-12-07,2026-11-30T08:08:31Z,4,15,70,2025-09-07,4,0,,Basic
+SUB-0900,Gamze Kurt,2026-12-07,2026-12-06T09:32:08Z,7,16,181,2025-07-06,3,0,,Basic
+SUB-0901,Yusuf Örnek,2026-12-03,2026-11-01T15:28:16Z,0,11,0,2025-08-27,3,0,,Standard
+SUB-0902,Oğuz Yıldız,2026-12-03,2026-11-07T12:37:17Z,1,11,11,2025-06-20,3,1,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Basic
+SUB-0903,Onur Aksoy,2026-12-05,2026-12-05T22:01:16Z,16,8,386,2025-08-15,3,0,,Standard
+SUB-0904,Elif Koç,2026-12-03,2026-12-03T10:46:05Z,14,20,314,2026-01-20,3,0,,Basic
+SUB-0905,Murat Polat,2026-12-07,2026-12-07T13:18:02Z,8,21,206,2026-07-10,3,0,,Basic
+SUB-0906,Onur Kılıç,2026-12-03,2026-12-03T20:04:28Z,10,19,256,2026-05-22,3,0,,Standard
+SUB-0907,Melis Şahin,2026-12-06,2026-12-01T21:34:05Z,5,0,76,2026-12-01,0,0,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Standard
+SUB-0908,Barış Öztürk,2026-12-03,2026-11-05T13:49:56Z,2,21,28,2026-07-02,3,0,Bu ay sonunda aboneliğimin iptal edilmesini talep ediyorum.,Premium
+SUB-0909,İrem Polat,2026-12-07,2026-12-07T21:35:53Z,9,21,201,2025-06-26,3,0,,Premium
+SUB-0910,Kaan Örnek,2026-12-06,2026-12-06T13:12:40Z,7,22,164,2026-10-18,2,0,,Standard
+SUB-0911,Arda Demir,2026-12-07,2026-12-07T15:51:04Z,9,9,232,2026-08-26,4,0,,Standard
+SUB-0912,Oğuz Şahin,2026-12-06,2026-12-06T21:39:06Z,14,13,308,2026-05-24,3,0,,Premium
+SUB-0913,Emre Demir,2026-12-03,2026-12-01T11:33:27Z,8,13,150,2026-09-16,3,1,,Premium
+SUB-0914,Ece Şahin,2026-12-04,,0,0,0,2026-11-22,0,0,,Standard
+SUB-0915,Onur Öztürk,2026-12-03,2026-12-03T21:12:24Z,16,18,371,2025-04-15,3,0,,Premium
+SUB-0916,Ece Koç,2026-12-04,2026-12-04T20:35:32Z,18,0,352,2026-11-21,0,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Premium
+SUB-0917,Kerem Koç,2026-12-03,2026-12-03T08:48:34Z,20,20,464,2025-02-28,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
+SUB-0918,Arda Doğan,2026-12-06,2026-12-06T08:48:31Z,10,22,237,2025-08-05,4,0,,Basic
+SUB-0919,Oğuz Karaca,2026-12-06,2026-11-28T09:41:21Z,5,13,71,2025-07-07,3,0,,Standard
+SUB-0920,Ceren Koç,2026-12-05,2026-11-23T09:44:55Z,3,22,37,2025-11-24,3,0,,Standard
+SUB-0921,Ayşe Polat,2026-12-07,2026-12-07T20:12:05Z,20,22,503,2026-08-11,3,0,,Basic
+SUB-0922,Tolga Aksoy,2026-12-05,2026-12-05T06:07:31Z,6,16,127,2025-05-16,3,0,,Premium
+SUB-0923,Emre Kurt,2026-12-06,2026-12-06T17:24:20Z,17,22,446,2026-04-23,4,0,,Premium
+SUB-0924,Gamze Örnek,2026-12-07,2026-11-29T10:23:45Z,4,19,52,2026-03-06,3,1,Yeni cihaz doğrulamasından sonra izleme listem yüklenmiyor.,Standard
+SUB-0925,Melis Bulut,2026-12-03,,0,0,0,2026-10-11,2,1,,Basic
+SUB-0926,Mert Yılmaz,2026-12-05,2026-12-05T21:24:58Z,25,14,579,2026-06-29,3,0,,Premium
+SUB-0927,Ayşe Kurt,2026-12-03,2026-12-03T22:56:59Z,14,18,333,2026-06-23,3,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Basic
+SUB-0928,Arda Aydın,2026-12-04,2026-12-04T11:55:18Z,11,9,221,2025-10-13,3,2,,Standard
+SUB-0929,Yusuf Erdem,2026-12-07,2026-12-04T17:48:16Z,6,9,95,2025-02-01,4,2,,Standard
+SUB-0930,Serkan Polat,2026-12-06,2026-12-06T15:45:31Z,14,19,326,2026-09-25,2,0,,Standard
+SUB-0931,Buse Polat,2026-12-04,2026-11-13T08:24:47Z,1,20,15,2026-09-12,3,0,,Premium
+SUB-0932,Serkan Aydın,2026-12-06,2026-12-06T20:42:06Z,20,13,521,2026-03-17,3,0,Bu ay sonunda aboneliğimin iptal edilmesini talep ediyorum.,Basic
+SUB-0933,Mert Örnek,2026-12-04,2026-11-29T06:58:12Z,7,9,108,2025-12-27,3,1,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Premium
+SUB-0934,Gamze Kılıç,2026-12-05,2026-11-05T21:54:19Z,0,12,0,2026-07-16,3,0,,Premium
+SUB-0935,Mert Tekin,2026-12-04,2026-12-04T21:18:04Z,20,9,476,2026-07-26,3,1,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Premium
+SUB-0936,Buse Koç,2026-12-04,2026-12-04T16:45:52Z,12,12,278,2025-04-10,3,0,,Standard
+SUB-0937,Arda Şahin,2026-12-07,2026-12-07T17:25:48Z,20,19,447,2025-06-24,3,0,,Basic
+SUB-0938,Buse Demir,2026-12-07,2026-12-07T15:57:38Z,21,13,473,2026-01-30,3,0,,Basic
+SUB-0939,Seda Koç,2026-12-05,2026-12-04T22:28:02Z,9,20,202,2026-01-14,3,0,,Premium
+SUB-0940,Ceren Aksoy,2026-12-07,2026-12-07T16:52:31Z,16,21,370,2026-01-24,3,0,,Basic
+SUB-0941,Gamze Örnek,2026-12-05,2026-11-01T08:03:41Z,0,13,0,2026-07-13,3,0,,Standard
+SUB-0942,Defne Arslan,2026-12-07,2026-10-31T14:26:25Z,0,13,0,2025-08-04,3,0,,Basic
+SUB-0943,Selin Yıldız,2026-12-03,2026-12-03T20:00:49Z,16,9,359,2026-02-08,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Premium
+SUB-0944,Emre Erdem,2026-12-06,,24,22,515,2026-05-08,3,0,,Basic
+SUB-0945,Defne Örnek,2026-12-06,2026-11-27T16:59:41Z,1,5,23,2025-10-19,3,2,,Basic
+SUB-0946,Oğuz Arslan,2026-12-07,2026-12-07T15:48:18Z,16,11,373,2025-05-12,3,0,,Basic
+SUB-0947,Aslı Örnek,2026-12-04,2026-12-04T18:50:09Z,19,18,434,2026-01-13,3,0,,Standard
+SUB-0948,Oğuz Karaca,2026-12-06,2026-12-02T10:48:30Z,4,9,60,2025-01-31,3,2,,Standard
+SUB-0949,Ece Demir,2026-12-07,2026-12-07T16:49:31Z,7,18,150,2025-07-31,3,0,,Premium
+SUB-0950,Murat Demir,2026-12-06,2026-12-06T14:01:32Z,23,20,562,2025-02-06,4,0,,Premium
+SUB-0951,Seda Çelik,2026-12-07,2026-12-07T22:03:26Z,5,12,83,2026-02-24,3,1,,Basic
+SUB-0952,Aslı Koç,2026-12-03,2026-11-29T14:56:27Z,6,14,100,2026-03-22,3,3,,Standard
+SUB-0953,Onur Erdem,2026-12-05,2026-11-29T14:48:06Z,4,19,47,2026-06-24,3,0,,Basic
+SUB-0954,Zeynep Yıldız,2026-12-06,2026-12-06T20:27:02Z,25,21,524,2025-08-18,3,0,,Premium
+SUB-0955,Melis Tekin,2026-12-04,2026-11-27T19:22:09Z,4,19,47,2025-04-13,3,0,,Premium
+SUB-0956,Oğuz Aksoy,2026-12-05,2026-12-05T21:36:49Z,24,20,600,2025-06-14,3,0,,Premium
+SUB-0957,Deniz Şahin,2026-12-07,,0,0,0,2026-04-29,3,0,,Basic
+SUB-0958,Serkan Şahin,2026-12-03,2026-11-02T14:08:14Z,0,7,0,2025-08-30,3,1,,Basic
+SUB-0959,Ceren Çelik,2026-12-06,2026-12-01T21:29:33Z,9,5,144,2026-09-23,3,1,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Premium
+SUB-0960,Ayşe Yılmaz,2026-12-03,2026-11-25T22:45:49Z,1,11,9,2025-04-05,3,1,,Standard
+SUB-0961,Arda Örnek,2026-12-06,2026-12-06T14:16:01Z,13,20,281,2026-05-14,3,0,"Fatura tutarı geçen aya göre farklı görünüyor, detayını öğrenebilir miyim?",Standard
+SUB-0962,Murat Örnek,2026-12-03,2026-12-03T22:04:56Z,12,22,289,2025-02-16,3,0,,Basic
+SUB-0963,Barış Aksoy,2026-12-03,2026-09-18T16:17:42Z,0,0,0,2026-07-25,3,0,,Basic
+SUB-0964,Murat Aydın,2026-12-05,2026-11-23T22:09:29Z,5,22,83,2026-04-07,3,0,"Uygulama açılışta sürekli çöküyor, son güncellemeden sonra giriş yapamıyorum.",Basic
+SUB-0965,Tolga Karaca,2026-12-03,2026-12-02T20:02:24Z,7,9,150,2025-07-04,3,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Premium
+SUB-0966,Eren Yılmaz,2026-12-06,2026-11-12T15:57:23Z,1,13,17,2026-01-25,3,3,"Artık kullanmıyorum, ücretli paketimi iptal edip ücretsiz plana geçmek istiyorum.",Premium
+SUB-0967,Gamze Koç,2026-12-06,2026-12-06T11:59:33Z,7,19,161,2025-05-20,3,0,,Standard
+SUB-0968,Melis Koç,2026-12-05,2026-12-05T20:17:14Z,11,10,228,2025-08-24,3,0,,Basic
+SUB-0969,Derya Demir,2026-12-03,2026-12-03T20:09:52Z,14,14,329,2026-05-15,3,0,,Basic
+SUB-0970,Selin Demir,2026-12-07,2026-12-07T20:41:49Z,21,17,499,2025-05-20,3,0,,Premium
+SUB-0971,Derya Öztürk,2026-12-07,2026-12-07T11:10:28Z,11,0,237,2026-11-19,0,0,Ekip arkadaşım için ek kullanıcı daveti nasıl gönderiliyor?,Standard
+SUB-0972,Tolga Arslan,2026-12-03,2026-12-03T12:41:52Z,17,10,385,2025-07-16,3,0,,Basic
+SUB-0973,Eren Erdem,2026-12-04,2026-11-20T14:55:45Z,4,15,62,2025-05-21,3,0,"Yeni eklenen raporlama ekranı oldukça kullanışlı olmuş, teşekkürler.",Basic
+SUB-0974,Aslı Bulut,2026-12-04,2026-12-04T21:41:58Z,17,16,395,2026-08-11,3,0,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Standard
+SUB-0975,Aslı Kaya,2026-12-07,2026-11-05T15:12:55Z,0,10,0,2025-01-31,3,0,,Basic
+SUB-0976,Ece Kılıç,2026-12-07,2026-12-07T22:32:36Z,20,8,501,2026-05-04,3,0,,Premium
+SUB-0977,Tolga Arslan,2026-12-04,2026-12-04T18:43:54Z,10,11,162,2025-07-30,3,1,Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum.,Standard
+SUB-0978,Deniz Aydın,2026-12-03,2026-12-03T14:02:50Z,12,0,302,2026-11-24,0,0,"Otomatik ödeme talimatım başarısız olmuş, tekrar çekim nasıl yapılır?",Premium
+SUB-0979,Kerem Kurt,2026-12-03,2026-12-03T07:01:09Z,11,14,190,2025-08-13,3,1,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Basic
+SUB-0980,Serkan Aydın,2026-12-04,2026-12-01T18:45:04Z,5,4,80,2025-12-28,3,2,,Standard
+SUB-0981,Buse Arslan,2026-12-05,2026-12-02T14:36:24Z,1,9,23,2025-10-31,3,3,,Basic
+SUB-0982,Kerem Çelik,2026-12-07,2026-12-06T22:54:59Z,6,7,106,2026-01-03,3,2,Kart bilgilerimi güncelledim ancak ödeme hâlâ beklemede görünüyor.,Basic
+SUB-0983,Murat Kaya,2026-12-03,2026-12-03T21:04:56Z,8,12,139,2025-07-30,3,2,,Standard
+SUB-0984,Barış Çelik,2026-12-06,2026-11-26T14:11:39Z,9,10,144,2026-08-28,3,2,,Basic
+SUB-0985,Barış Kılıç,2026-12-03,2026-12-02T07:23:10Z,2,0,28,2026-11-27,0,0,"Bu ay faturamda iki kez çekim yapılmış, fazla tutarın iadesini rica ediyorum.",Standard
+SUB-0986,Mert Kurt,2026-12-04,2026-12-04T20:10:51Z,15,11,326,2026-03-24,3,0,,Standard
+SUB-0987,Emre Arslan,2026-12-05,2026-12-05T22:13:36Z,23,23,544,2025-09-02,3,1,"Profil e-posta adresimi değiştirmek istiyorum, ayarlarda bulamadım.",Premium
+SUB-0988,Aslı Yıldız,2026-12-06,2026-12-06T15:18:08Z,11,19,278,2025-10-11,4,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
+SUB-0989,Derya Yıldız,2026-12-05,2026-09-08T10:30:25Z,0,0,0,2025-08-07,3,0,,Standard
+SUB-0990,Kaan Çelik,2026-12-06,2026-12-06T09:32:46Z,3,8,60,2025-06-03,3,3,,Standard
+SUB-0991,Serkan Bulut,2026-12-07,2026-11-28T13:50:21Z,2,13,33,2026-03-30,3,1,,Premium
+SUB-0992,Tolga Arslan,2026-12-06,2026-12-06T15:31:30Z,11,14,288,2026-02-26,3,0,,Basic
+SUB-0993,Tolga Polat,2026-12-05,2026-12-05T09:01:31Z,6,19,152,2025-12-31,3,0,,Basic
+SUB-0994,Oğuz Koç,2026-12-07,2026-10-04T20:52:26Z,0,0,0,2025-11-20,3,0,"Paket karşılaştırma ekranında yıllık plan indirim oranını göremedim, bilgi alabilir miyim?",Basic
+SUB-0995,Onur Çelik,2026-12-07,2026-12-02T06:05:57Z,2,10,18,2025-08-14,3,0,,Standard
+SUB-0996,Barış Kılıç,2026-12-03,,2,12,36,2025-06-23,3,1,,Basic
+SUB-0997,Barış Çelik,2026-12-04,2026-12-04T21:39:29Z,13,13,277,2025-07-16,3,0,,Basic
+SUB-0998,Serkan Kurt,2026-12-04,2026-12-04T21:10:28Z,22,8,530,2025-03-04,4,0,,Standard
+SUB-0999,Serkan Aksoy,2026-12-04,,11,7,163,2025-10-30,3,1,,Basic
+SUB-1000,Kaan Tekin,2026-12-04,2026-12-04T16:30:57Z,21,0,502,2026-11-29,0,0,,Basic
