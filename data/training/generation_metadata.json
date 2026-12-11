@@ -1,0 +1,27 @@
+{
+  "seed": 42,
+  "generated_at_utc": "2026-12-11T17:36:17.955096+00:00",
+  "datasets": {
+    "demo_subscribers_small": {
+      "path": "data/examples/demo_subscribers_small.csv",
+      "rows": 18,
+      "valid": true
+    },
+    "subscribers_1000": {
+      "path": "data/examples/subscribers_1000.csv",
+      "rows": 1000,
+      "support_messages": 175,
+      "null_last_login": 120,
+      "zero_payment_due": 69,
+      "valid": true
+    },
+    "subscribers_training": {
+      "path": "data/training/subscribers_training.csv",
+      "rows": 3000,
+      "unique_subscribers": 2000,
+      "churned_positive": 701,
+      "churned_rate": 0.2337,
+      "valid": true
+    }
+  }
+}
