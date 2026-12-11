@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import io
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -88,12 +89,35 @@ def _parse_non_negative_int(value: str) -> int | None:
     return int(text)
 
 
+def parse_csv_records(path: str | Path) -> tuple[list[str], list[tuple[int, list[str]]]]:
+    """UTF-8 CSV dosyasını çok satırlı hücreleri koruyarak ve fiziksel başlangıç satır numarasıyla okur."""
+    raw_text = Path(path).read_text(encoding="utf-8")
+    if not raw_text.strip():
+        return [], []
+
+    reader = csv.reader(io.StringIO(raw_text, newline=""), strict=True)
+    try:
+        headers = [h.strip() for h in next(reader)]
+    except StopIteration:
+        return [], []
+
+    records: list[tuple[int, list[str]]] = []
+    while True:
+        start_line = reader.line_num + 1
+        try:
+            raw_row = next(reader)
+        except StopIteration:
+            break
+        records.append((start_line, raw_row))
+    return headers, records
+
+
 def validate_subscriber_row(
     row: dict[str, Any],
     row_num: int,
     expect_label: bool = False,
 ) -> list[RowError]:
-    """Tek bir abone satırını §2 kurallarına göre doğrular."""
+    """Tek bir abone satırını §2 ve giriş/kullanım tutarlılığı kurallarına göre doğrular."""
     errors: list[RowError] = []
 
     subscriber_id = str(row.get("subscriber_id") or "").strip()
@@ -141,9 +165,12 @@ def validate_subscriber_row(
 
     last_login_raw = row.get("last_login_at")
     last_login_str = "" if last_login_raw is None else str(last_login_raw).strip()
+    last_login_dt: datetime | None = None
+    last_login_valid = True
     if last_login_str:
         last_login_dt = _parse_iso_timestamptz(last_login_str)
         if last_login_dt is None:
+            last_login_valid = False
             errors.append(
                 RowError(
                     row=row_num,
@@ -151,6 +178,7 @@ def validate_subscriber_row(
                 )
             )
         elif snapshot_dt is not None and last_login_dt.date() > snapshot_dt:
+            last_login_valid = False
             errors.append(
                 RowError(
                     row=row_num,
@@ -175,6 +203,50 @@ def validate_subscriber_row(
                 RowError(
                     row=row_num,
                     message="Geciken ödeme sayısı toplam ödeme sayısını aşamaz.",
+                )
+            )
+
+    # Giriş sayısı ile kullanım süresi tutarlılığı
+    if "logins_last_30d" in parsed_ints and "usage_minutes_last_30d" in parsed_ints:
+        if parsed_ints["logins_last_30d"] == 0 and parsed_ints["usage_minutes_last_30d"] != 0:
+            errors.append(
+                RowError(
+                    row=row_num,
+                    message="Son 30 günde giriş sayısı sıfırken kullanım süresi de sıfır olmalıdır.",
+                )
+            )
+
+    # Son giriş tarihi ile giriş sayıları tutarlılığı
+    if (
+        last_login_dt is not None
+        and last_login_valid
+        and snapshot_dt is not None
+        and "logins_last_30d" in parsed_ints
+        and "logins_prev_30d" in parsed_ints
+    ):
+        days_ago = (snapshot_dt - last_login_dt.date()).days
+        logins_last = parsed_ints["logins_last_30d"]
+        logins_prev = parsed_ints["logins_prev_30d"]
+
+        if logins_last > 0 and not (0 <= days_ago <= 29):
+            errors.append(
+                RowError(
+                    row=row_num,
+                    message="Son 30 günlük giriş sayısı sıfırdan büyükken son giriş tarihi son 30 günlük pencere içinde olmalıdır.",
+                )
+            )
+        elif logins_last == 0 and logins_prev > 0 and not (30 <= days_ago <= 59):
+            errors.append(
+                RowError(
+                    row=row_num,
+                    message="Son 30 günde giriş yokken ve önceki 30 günde giriş varken son giriş tarihi önceki 30 günlük pencere içinde olmalıdır.",
+                )
+            )
+        elif logins_last == 0 and logins_prev == 0 and days_ago < 60:
+            errors.append(
+                RowError(
+                    row=row_num,
+                    message="Her iki dönemde de giriş sayısı sıfırken son giriş tarihi iki 30 günlük pencerenin dışında olmalıdır.",
                 )
             )
 
@@ -217,7 +289,7 @@ def validate_csv_file(path: str | Path, expect_label: bool = False) -> Validatio
         )
 
     try:
-        raw_text = file_path.read_text(encoding="utf-8")
+        headers, data_records = parse_csv_records(file_path)
     except UnicodeDecodeError:
         return ValidationResult(
             valid=False,
@@ -229,22 +301,6 @@ def validate_csv_file(path: str | Path, expect_label: bool = False) -> Validatio
             rejected_rows=0,
             errors=[],
         )
-
-    if not raw_text.strip():
-        return ValidationResult(
-            valid=False,
-            code="empty_csv",
-            message="CSV dosyası boş veya içe aktarılabilecek veri bulunmuyor.",
-            missing_columns=[],
-            total_rows=0,
-            valid_rows=0,
-            rejected_rows=0,
-            errors=[],
-        )
-
-    try:
-        reader = csv.reader(raw_text.splitlines())
-        rows = list(reader)
     except csv.Error as exc:
         return ValidationResult(
             valid=False,
@@ -257,11 +313,11 @@ def validate_csv_file(path: str | Path, expect_label: bool = False) -> Validatio
             errors=[],
         )
 
-    if not rows:
+    if not headers:
         return ValidationResult(
             valid=False,
             code="empty_csv",
-            message="CSV dosyası boş.",
+            message="CSV dosyası boş veya içe aktarılabilecek veri bulunmuyor.",
             missing_columns=[],
             total_rows=0,
             valid_rows=0,
@@ -269,7 +325,6 @@ def validate_csv_file(path: str | Path, expect_label: bool = False) -> Validatio
             errors=[],
         )
 
-    headers = [h.strip() for h in rows[0]]
     required_set = list(REQUIRED_COLUMNS) + ([LABEL_COLUMN] if expect_label else [])
     missing = [col for col in required_set if col not in headers]
     if missing:
@@ -278,7 +333,7 @@ def validate_csv_file(path: str | Path, expect_label: bool = False) -> Validatio
             code="missing_required_columns",
             message="CSV dosyasında zorunlu sütun eksik.",
             missing_columns=missing,
-            total_rows=max(len(rows) - 1, 0),
+            total_rows=len(data_records),
             valid_rows=0,
             rejected_rows=0,
             errors=[],
@@ -290,14 +345,13 @@ def validate_csv_file(path: str | Path, expect_label: bool = False) -> Validatio
             code="unexpected_label_column",
             message="Yükleme CSV dosyasında eğitim etiketi (churned_next_30d) yer almamalıdır.",
             missing_columns=[],
-            total_rows=len(rows) - 1,
+            total_rows=len(data_records),
             valid_rows=0,
-            rejected_rows=len(rows) - 1,
+            rejected_rows=len(data_records),
             errors=[],
         )
 
-    data_rows = rows[1:]
-    if not data_rows:
+    if not data_records:
         return ValidationResult(
             valid=False,
             code="empty_csv",
@@ -314,46 +368,45 @@ def validate_csv_file(path: str | Path, expect_label: bool = False) -> Validatio
     valid_count = 0
     rejected_count = 0
 
-    for idx, raw_row in enumerate(data_rows, start=2):
+    for start_line, raw_row in data_records:
         if len(raw_row) != len(headers):
             rejected_count += 1
             all_errors.append(
                 RowError(
-                    row=idx,
+                    row=start_line,
                     message=f"Satır sütun sayısı ({len(raw_row)}) başlık sayısıyla ({len(headers)}) uyuşmuyor.",
                 )
             )
             continue
 
         row_dict = dict(zip(headers, raw_row))
-        row_errors = validate_subscriber_row(row_dict, row_num=idx, expect_label=expect_label)
+        row_errors = validate_subscriber_row(row_dict, row_num=start_line, expect_label=expect_label)
         key = (
             str(row_dict.get("subscriber_id") or "").strip(),
             str(row_dict.get("snapshot_date") or "").strip(),
         )
-        if key[0] and key[1]:
-            if key in seen_keys:
-                row_errors.append(
-                    RowError(
-                        row=idx,
-                        message=f"Yinelenen kayıt: ({key[0]}, {key[1]}) dosya içinde zaten mevcut.",
-                    )
+        if key[0] and key[1] and key in seen_keys:
+            row_errors.append(
+                RowError(
+                    row=start_line,
+                    message=f"Yinelenen kayıt: ({key[0]}, {key[1]}) dosya içinde zaten mevcut.",
                 )
-            else:
-                seen_keys.add(key)
+            )
 
         if row_errors:
             rejected_count += 1
             all_errors.extend(row_errors)
         else:
             valid_count += 1
+            if key[0] and key[1]:
+                seen_keys.add(key)
 
     return ValidationResult(
         valid=(rejected_count == 0 and valid_count > 0),
         code=None if rejected_count == 0 else "row_validation_errors",
         message="Doğrulama başarılı." if rejected_count == 0 else f"{rejected_count} satırda doğrulama hatası bulundu.",
         missing_columns=[],
-        total_rows=len(data_rows),
+        total_rows=len(data_records),
         valid_rows=valid_count,
         rejected_rows=rejected_count,
         errors=all_errors,

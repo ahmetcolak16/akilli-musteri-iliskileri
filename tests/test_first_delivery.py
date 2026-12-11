@@ -1,18 +1,57 @@
-"""İlk Teslim doğrulama testleri (CSV şeması, abone bazlı bölünme ve sızıntısız temel model)."""
+"""İlk Teslim doğrulama testleri (tutarlılık, kronolojik dönemler, yeniden abonelik, çok satırlı CSV ve sızıntısız model)."""
 
 from __future__ import annotations
 
 import csv
 import json
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import joblib
 import pandas as pd
 
 from ml.features import STRUCTURED_INPUT_COLUMNS
-from ml.schema import MAX_CSV_BYTES, REQUIRED_COLUMNS, validate_csv_file
+from ml.generate_data import (
+    SubscriptionPeriod,
+    active_plan_on,
+    compute_churn_label,
+    generate_training_lifecycle_bundle,
+)
+from ml.schema import (
+    MAX_CSV_BYTES,
+    REQUIRED_COLUMNS,
+    parse_csv_records,
+    validate_csv_file,
+    validate_subscriber_row,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _parse_utc_date(value: str) -> date:
+    text = value.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    return datetime.fromisoformat(text).astimezone(timezone.utc).date()
+
+
+def _base_valid_row(**overrides: object) -> dict[str, object]:
+    row: dict[str, object] = {
+        "subscriber_id": "TST-001",
+        "full_name": "Deneme Bir",
+        "snapshot_date": "2026-12-07",
+        "last_login_at": "2026-12-03T15:00:00Z",
+        "logins_last_30d": 4,
+        "logins_prev_30d": 12,
+        "usage_minutes_last_30d": 95,
+        "subscription_started_at": "2026-03-10",
+        "payments_due_last_90d": 3,
+        "late_payments_last_90d": 1,
+        "latest_support_message": "",
+        "subscription_plan": "Premium",
+    }
+    row.update(overrides)
+    return row
 
 
 def test_demo_small_csv_meets_first_delivery_requirements() -> None:
@@ -50,7 +89,201 @@ def test_1000_upload_and_training_csv_valid() -> None:
     assert set(train_df["churned_next_30d"].unique()) == {0, 1}
 
 
-def test_baseline_metrics_and_untouched_test_split() -> None:
+def test_last_login_and_usage_consistency_across_all_generated_csvs() -> None:
+    csv_paths = [
+        (PROJECT_ROOT / "data" / "examples" / "demo_subscribers_small.csv", False),
+        (PROJECT_ROOT / "data" / "examples" / "subscribers_1000.csv", False),
+        (PROJECT_ROOT / "data" / "training" / "subscribers_training.csv", True),
+    ]
+    for path, expect_label in csv_paths:
+        res = validate_csv_file(path, expect_label=expect_label)
+        assert res.valid, f"{path} doğrulama hatası verdi: {res.errors[:3]}"
+
+        with path.open("r", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                snap_dt = date.fromisoformat(row["snapshot_date"])
+                logins_last = int(row["logins_last_30d"])
+                logins_prev = int(row["logins_prev_30d"])
+                usage = int(row["usage_minutes_last_30d"])
+
+                if logins_last == 0:
+                    assert usage == 0
+
+                if row["last_login_at"]:
+                    days_ago = (snap_dt - _parse_utc_date(row["last_login_at"])).days
+                    if logins_last > 0:
+                        assert 0 <= days_ago <= 29
+                    elif logins_prev > 0:
+                        assert 30 <= days_ago <= 59
+                    else:
+                        assert days_ago >= 60
+
+    # Tutarsız satırların reddedildiğini doğrula
+    assert validate_subscriber_row(
+        _base_valid_row(logins_last_30d=3, last_login_at="2026-10-20T12:00:00Z"),
+        row_num=2,
+    )
+    assert validate_subscriber_row(
+        _base_valid_row(logins_last_30d=0, logins_prev_30d=4, usage_minutes_last_30d=0, last_login_at="2026-12-01T12:00:00Z"),
+        row_num=2,
+    )
+    assert validate_subscriber_row(
+        _base_valid_row(logins_last_30d=0, logins_prev_30d=0, usage_minutes_last_30d=0, last_login_at="2026-11-01T12:00:00Z"),
+        row_num=2,
+    )
+    assert validate_subscriber_row(
+        _base_valid_row(logins_last_30d=0, logins_prev_30d=5, usage_minutes_last_30d=25, last_login_at=""),
+        row_num=2,
+    )
+
+
+def test_chronological_periods_active_snapshots_and_resubscription() -> None:
+    bundle = generate_training_lifecycle_bundle(seed=42)
+    rows = bundle["rows"]
+    sub_periods: dict[str, list[SubscriptionPeriod]] = bundle["subscriber_periods"]
+
+    assert len(rows) == 3000
+    assert len(sub_periods) == 2000
+    assert len(bundle["resubscribed_ids"]) >= 50
+    assert len(bundle["resubscribed_within_30d_ids"]) >= 10
+    assert len(bundle["plan_switched_ids"]) >= 20
+
+    # Dönemlerin çakışmadığını ve kronolojik olduğunu doğrula
+    for sub_id, periods in sub_periods.items():
+        for i, period in enumerate(periods):
+            if period.subscription_end_date is not None:
+                assert period.subscription_started_at < period.subscription_end_date
+                if period.resubscription_date is not None:
+                    assert period.subscription_end_date < period.resubscription_date
+            if i > 0:
+                prev = periods[i - 1]
+                assert prev.subscription_end_date is not None
+                assert prev.subscription_end_date < period.subscription_started_at
+
+    # Her kayıt aktif bir dönemde olmalı; yeniden abonelikte kimlik/ad korunup başlangıç güncellenmeli
+    rows_by_sub: dict[str, list[dict[str, object]]] = {}
+    for r in rows:
+        sub_id = str(r["subscriber_id"])
+        rows_by_sub.setdefault(sub_id, []).append(r)
+        snap_dt = date.fromisoformat(str(r["snapshot_date"]))
+        started_dt = date.fromisoformat(str(r["subscription_started_at"]))
+        matching = [
+            p
+            for p in sub_periods[sub_id]
+            if p.subscription_started_at == started_dt
+            and p.subscription_started_at <= snap_dt
+            and (p.subscription_end_date is None or snap_dt < p.subscription_end_date)
+        ]
+        assert len(matching) == 1, f"{sub_id} için {snap_dt} tarihinde aktif dönem bulunamadı!"
+
+    # Ayrılıp yeniden abone olan müşteride kimlik/ad sabit, başlangıç tarihi yeni, geçmiş etiket = 1
+    sample_resub_id = bundle["resubscribed_within_30d_ids"][0]
+    snaps = sorted(rows_by_sub[sample_resub_id], key=lambda x: str(x["snapshot_date"]))
+    assert len(snaps) == 2
+    assert snaps[0]["subscriber_id"] == snaps[1]["subscriber_id"]
+    assert snaps[0]["full_name"] == snaps[1]["full_name"]
+    assert snaps[0]["subscription_started_at"] != snaps[1]["subscription_started_at"]
+    assert snaps[0]["churned_next_30d"] == 1
+
+
+def test_churn_labeling_edge_rules_and_incomplete_followup() -> None:
+    obs_end = date(2026, 12, 7)
+
+    # 1) Ücretli paket değişikliği tek başına churn oluşturmaz
+    p_switch = SubscriptionPeriod(
+        subscription_period_id="P-SW",
+        subscriber_id="TST-SW",
+        full_name="Paket Değişen",
+        subscription_started_at=date(2026, 3, 1),
+        subscription_end_date=None,
+        plan_history=[(date(2026, 3, 1), "Basic"), (date(2026, 10, 10), "Premium")],
+    )
+    assert active_plan_on(p_switch, date(2026, 10, 1)) == "Basic"
+    assert active_plan_on(p_switch, date(2026, 10, 15)) == "Premium"
+    assert compute_churn_label(p_switch, date(2026, 10, 1), obs_end) == 0
+
+    # 2) İptal talebi verilmiş ama ücretli abonelik 30 gün içinde bitmemiş -> 0
+    p_cancel_late = SubscriptionPeriod(
+        subscription_period_id="P-CL",
+        subscriber_id="TST-CL",
+        full_name="Geç Biten",
+        subscription_started_at=date(2026, 3, 1),
+        subscription_end_date=date(2026, 11, 15),
+        cancel_requested_at=date(2026, 9, 28),
+        plan_history=[(date(2026, 3, 1), "Standard")],
+    )
+    assert compute_churn_label(p_cancel_late, date(2026, 10, 1), obs_end) == 0
+
+    # 3) 30 gün içinde ayrılıp yeniden abone olan müşteride geçmiş dönem etiketi 1 kalır
+    p_resub_1 = SubscriptionPeriod(
+        subscription_period_id="P-R1",
+        subscriber_id="TST-RS",
+        full_name="Yeniden Abone",
+        subscription_started_at=date(2026, 3, 1),
+        subscription_end_date=date(2026, 10, 15),
+        resubscription_date=date(2026, 10, 25),
+        plan_history=[(date(2026, 3, 1), "Basic")],
+    )
+    assert compute_churn_label(p_resub_1, date(2026, 10, 1), obs_end) == 1
+
+    # 4) Aktif olmayan tarihte ve 30 günlük takibi tamamlanmamış aktif kayıtta None döner
+    assert compute_churn_label(p_resub_1, date(2026, 10, 20), obs_end) is None
+    assert compute_churn_label(p_switch, date(2026, 11, 20), obs_end) is None
+
+
+def test_multiline_csv_physical_line_numbers_and_duplicate_isolation(tmp_path: Path) -> None:
+    header = ",".join(REQUIRED_COLUMNS)
+    row1 = (
+        'M001,Deniz Örnek,2026-12-07,2026-12-03T15:00:00Z,4,12,95,'
+        '2026-03-10,3,1,"İlk satır mesaj\nİkinci satır devamı",Premium'
+    )
+    # Fiziksel satır 4'te geçersiz kayıt (late=5 > due=3, aynı zamanda M002/2026-12-07)
+    row2_invalid = (
+        "M002,Ece Yıldız,2026-12-07,2026-12-03T15:00:00Z,4,12,95,"
+        "2026-03-10,3,5,,Standard"
+    )
+    # Fiziksel satır 5'te geçerli M002/2026-12-07: önceki geçersiz satır bunu duplicate yapmamalı!
+    row3_valid_same_key = (
+        "M002,Ece Yıldız,2026-12-07,2026-12-03T15:00:00Z,4,12,95,"
+        "2026-03-10,3,1,,Standard"
+    )
+    # Fiziksel satır 6'da geçersiz kayıt (logins=0 ama usage=20)
+    row4_invalid = (
+        "M003,Kerem Aksoy,2026-12-07,,0,5,20,"
+        "2026-03-10,3,0,,Basic"
+    )
+
+    csv_path = tmp_path / "multiline_and_errors.csv"
+    csv_path.write_text(
+        "\n".join([header, row1, row2_invalid, row3_valid_same_key, row4_invalid]) + "\n",
+        encoding="utf-8",
+    )
+
+    _, parsed = parse_csv_records(csv_path)
+    assert parsed[0][0] == 2
+    assert parsed[0][1][10] == "İlk satır mesaj\nİkinci satır devamı"
+    assert parsed[1][0] == 4
+    assert parsed[2][0] == 5
+    assert parsed[3][0] == 6
+
+    res = validate_csv_file(csv_path, expect_label=False)
+    assert res.valid_rows == 2
+    assert res.rejected_rows == 2
+    assert [e.row for e in res.errors] == [4, 6]
+    assert all("Yinelenen" not in e.message for e in res.errors)
+
+    # Bozuk CSV biçimi (kapatılmamış tırnak) invalid_csv ile reddedilmeli
+    malformed_path = tmp_path / "malformed.csv"
+    malformed_path.write_text(
+        header + '\nM001,Deniz Örnek,2026-12-07,,1,1,10,2026-03-10,1,0,"kapanmayan tirnak,Premium\n',
+        encoding="utf-8",
+    )
+    malformed_res = validate_csv_file(malformed_path, expect_label=False)
+    assert malformed_res.valid is False
+    assert malformed_res.code == "invalid_csv"
+
+
+def test_baseline_metrics_disjoint_splits_and_untouched_test_split() -> None:
     metrics_path = PROJECT_ROOT / "ml" / "artifacts" / "baseline_metrics.json"
     metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
 
@@ -61,28 +294,27 @@ def test_baseline_metrics_and_untouched_test_split() -> None:
     assert dummy_auc == 0.5
     assert logreg_auc > 0.75
 
+    # Eğitim/doğrulama/test bölmelerinde abone çakışması olmadığını doğrula
+    train_df = pd.read_csv(PROJECT_ROOT / "data" / "training" / "subscribers_training.csv", keep_default_na=False)
+    from ml.train_baseline import _grouped_stratified_split
+
+    tr, va, te = _grouped_stratified_split(train_df, seed=42)
+    tr_ids = set(tr["subscriber_id"])
+    va_ids = set(va["subscriber_id"])
+    te_ids = set(te["subscriber_id"])
+    assert tr_ids.isdisjoint(va_ids)
+    assert tr_ids.isdisjoint(te_ids)
+    assert va_ids.isdisjoint(te_ids)
+    assert len(tr_ids) + len(va_ids) + len(te_ids) == train_df["subscriber_id"].nunique()
+
 
 def test_baseline_model_has_zero_leakage() -> None:
     model_path = PROJECT_ROOT / "ml" / "artifacts" / "baseline_model.joblib"
     artifact = joblib.load(model_path)
     pipe = artifact["pipeline"]
 
-    sample_a = {
-        "subscriber_id": "TST-001",
-        "full_name": "Deneme Bir",
-        "snapshot_date": "2026-12-07",
-        "last_login_at": "2026-12-03T15:00:00Z",
-        "logins_last_30d": 4,
-        "logins_prev_30d": 12,
-        "usage_minutes_last_30d": 95,
-        "subscription_started_at": "2026-03-10",
-        "payments_due_last_90d": 3,
-        "late_payments_last_90d": 1,
-        "latest_support_message": "",
-        "subscription_plan": "Premium",
-    }
-    sample_b = dict(
-        sample_a,
+    sample_a = _base_valid_row(subscriber_id="TST-001", full_name="Deneme Bir", latest_support_message="")
+    sample_b = _base_valid_row(
         subscriber_id="TST-999",
         full_name="Farklı İsim",
         latest_support_message="Aboneliğimi hemen iptal etmek istiyorum!",

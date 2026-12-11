@@ -1,41 +1,41 @@
 {
   "random_seed": 42,
   "scikit_learn_version": "1.9.1",
-  "trained_at_utc": "2026-12-11T17:36:21.179539+00:00",
+  "trained_at_utc": "2026-12-11T18:51:28.953688+00:00",
   "splits": {
     "total_rows": 3000,
     "total_unique_subscribers": 2000,
-    "total_positive_count": 701,
-    "total_positive_rate": 0.2337,
+    "total_positive_count": 826,
+    "total_positive_rate": 0.2753,
     "train": {
-      "rows": 1824,
+      "rows": 1807,
       "unique_subscribers": 1200,
-      "positive_count": 419,
-      "positive_rate": 0.2297
+      "positive_count": 497,
+      "positive_rate": 0.275
     },
     "validation": {
-      "rows": 583,
+      "rows": 608,
       "unique_subscribers": 400,
-      "positive_count": 143,
-      "positive_rate": 0.2453
+      "positive_count": 164,
+      "positive_rate": 0.2697
     },
     "held_out_test": {
-      "rows": 593,
+      "rows": 585,
       "unique_subscribers": 400,
-      "positive_count": 139,
-      "positive_rate": 0.2344
+      "positive_count": 165,
+      "positive_rate": 0.2821
     }
   },
   "validation_metrics": {
     "DummyClassifier": {
       "roc_auc": 0.5,
-      "pr_auc": 0.2453,
-      "brier": 0.1854
+      "pr_auc": 0.2697,
+      "brier": 0.197
     },
     "LogisticRegression": {
-      "roc_auc": 0.9012,
-      "pr_auc": 0.7011,
-      "brier": 0.1093
+      "roc_auc": 0.8926,
+      "pr_auc": 0.717,
+      "brier": 0.1118
     }
   },
   "held_out_test_evaluated": false,
