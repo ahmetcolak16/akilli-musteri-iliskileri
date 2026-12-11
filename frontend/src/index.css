@@ -326,10 +326,391 @@ body {
   }
 }
 
-[aria-labelledby="interventionSummaryTitle"] {
+[aria-labelledby="interventionSummaryTitle"],
+#outcomePreviewView {
   --returned-color: #047857;
   --not-returned-color: #be123c;
   --pending-color: #b45309;
+}
+
+.filter-control-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+#outcomePreviewView {
+  width: 100%;
+  max-width: 84rem;
+  align-self: center;
+}
+
+.preview-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  align-items: end;
+}
+
+.preview-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-block: 1.5rem;
+}
+
+.preview-kpis > div {
+  padding: 0.75rem;
+  border: 3px solid #dbe4ef;
+  border-radius: 0.5rem;
+}
+
+.preview-kpis dt {
+  font-size: 0.75rem;
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: white;
+  border: 1px solid #dce5f0;
+  border-radius: 0.75rem;
+}
+
+.preview-grid[hidden] {
+  display: none;
+}
+
+.preview-chart,
+.preview-impact {
+  min-width: 0;
+  padding: 1rem;
+}
+
+.preview-kpis dd > span:first-child {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1.375rem;
+  letter-spacing: -0.025em;
+  font-weight: 650;
+  color: #0f172a;
+}
+
+.preview-kpis dd > [data-impact-difference]:first-child {
+  color: var(--impact-value-color, #475569);
+}
+
+.preview-kpis dd.preview-kpi-with-unit {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.preview-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.preview-bar-row {
+  position: relative;
+  min-width: 0;
+}
+
+.preview-bar {
+  display: flex;
+  height: 2rem;
+  background: #eef2f7;
+  border-radius: 0.375rem;
+}
+
+.preview-bar:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
+.preview-bar > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: white;
+  background: var(--segment-color);
+}
+
+.preview-bar > span:first-child {
+  width: var(--returned-share, 0%);
+  --segment-color: var(--returned-color);
+  --segment-outline: #022c22;
+  border-radius: 0.375rem 0 0 0.375rem;
+}
+
+.preview-bar > span:nth-child(2) {
+  flex: 1;
+  --segment-color: #f8dce4;
+  --segment-outline: #9f1239;
+  border-radius: 0 0.375rem 0.375rem 0;
+  color: #881337;
+}
+
+.preview-bar[data-single-segment] > span {
+  border-radius: inherit;
+}
+
+@media (hover: hover) {
+  .preview-bar:not([data-empty]) > span:hover {
+    z-index: 1;
+    overflow: visible;
+    box-shadow: 0 0 0 1px var(--segment-color), 0 0 0 3px var(--segment-outline);
+  }
+  .preview-bar:not([data-empty]) > span:hover::after {
+    content: attr(data-subscriber-count);
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(100% + 0.375rem);
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    background: #0f172a;
+    color: #fff;
+    font-weight: 500;
+    pointer-events: none;
+  }
+}
+
+.preview-chart .outcome-key[data-outcome="not-returned"] {
+  background: #f8dce4;
+  border: 1px solid #be123c;
+}
+
+.preview-bar[data-empty] > span {
+  visibility: hidden;
+}
+
+.preview-bar:not([data-empty]):focus-visible {
+  filter: brightness(1.08);
+}
+
+.preview-tooltip {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 5;
+  inset-inline-end: 0;
+  top: 100%;
+  margin-top: 0.25rem;
+  max-width: 100%;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  background: #0f172a;
+  color: white;
+  font-size: 0.75rem;
+}
+
+.preview-bar:focus-visible:not([data-dismissed]) + .preview-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
+.preview-impact {
+  background: #eef4fc;
+  border-top: 1px solid #dce5f0;
+  border-radius: 0 0 0.6875rem 0.6875rem;
+}
+
+.preview-impact-value {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+  color: var(--impact-value-color, #475569);
+}
+
+[data-impact-difference][data-direction="positive"] {
+  --impact-value-color: #047857;
+}
+
+[data-impact-difference][data-direction="negative"] {
+  --impact-value-color: #be123c;
+}
+
+@supports (color: color-mix(in srgb, black, white)) {
+  [data-impact-difference][data-direction="positive"] {
+    --impact-value-color: color-mix(
+      in srgb,
+      #047857,
+      #022c22 var(--impact-intensity)
+    );
+  }
+  [data-impact-difference][data-direction="negative"] {
+    --impact-value-color: color-mix(
+      in srgb,
+      #be123c,
+      #450a0a var(--impact-intensity)
+    );
+  }
+}
+
+.preview-impact-info {
+  display: inline-grid;
+  place-items: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.625rem;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.preview-impact-info-tip {
+  display: none;
+  position: absolute;
+  inset-inline-start: 0;
+  top: 100%;
+  z-index: 5;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.375rem;
+  background: #0f172a;
+  color: white;
+  font-size: 0.75rem;
+}
+
+.preview-impact-info:is(:hover, :focus-visible) + .preview-impact-info-tip {
+  display: block;
+}
+
+.preview-impact dl > div {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 0.5rem;
+  border-top: 1px solid #d5e1f1;
+}
+
+.preview-impact dd {
+  font-weight: 650;
+}
+
+#outcomeRelativeChange {
+  font-size: 1.05rem;
+}
+
+.preview-empty {
+  padding: 1rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: 0.5rem;
+}
+
+.preview-segment,
+.preview-segment-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.preview-segment {
+  padding-block: 0.75rem;
+  border-top: 1px solid #dbe4ef;
+}
+
+.preview-segment-columns > span:first-child {
+  grid-column: -3;
+}
+
+.preview-segment > div:first-child {
+  grid-column: 1 / -1;
+}
+
+.preview-segment-track {
+  height: 0.375rem;
+  margin-top: 0.375rem;
+  background: #e3eaf3;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.preview-segment-track span {
+  display: block;
+  height: 100%;
+  width: var(--segment-share, 0%);
+  background: #1d4ed8;
+  border-radius: inherit;
+}
+
+.preview-segment > div:last-child .preview-segment-track span {
+  background: #64748b;
+}
+
+@media (min-width: 40rem) {
+  .preview-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .preview-kpis > div {
+    padding: 0.75rem 1rem;
+  }
+  .preview-chart,
+  .preview-impact {
+    padding: 1.5rem;
+  }
+  .preview-segment,
+  .preview-segment-columns {
+    grid-template-columns: minmax(7rem, 0.6fr) repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: center;
+  }
+  .preview-segment > div:first-child {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 64rem) {
+  .preview-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .preview-impact {
+    border-top: 0;
+    border-inline-start: 1px solid #dce5f0;
+    border-radius: 0 0.6875rem 0.6875rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .preview-kpis dd {
+    animation: preview-metric-in 220ms ease-out both;
+  }
+  .preview-bar > span {
+    transition: width 260ms ease-out, box-shadow 140ms ease-out;
+  }
+  .preview-bar,
+  .preview-tooltip {
+    transition: filter 160ms ease-out, opacity 160ms ease-out;
+  }
+  .preview-bar {
+    animation: preview-bar-in 280ms ease-out;
+  }
+  @keyframes preview-metric-in {
+    from {
+      opacity: var(--preview-metric-start-opacity, 0.55);
+      transform: translateY(3px);
+    }
+  }
+  @keyframes preview-bar-in {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
 }
 
 .outcome-key {
@@ -614,14 +995,89 @@ html[data-theme="dark"] #interventionResultBadge {
   color: var(--dark-page);
 }
 
-html[data-theme="dark"] [aria-labelledby="interventionSummaryTitle"] {
+html[data-theme="dark"]
+  :is([aria-labelledby="interventionSummaryTitle"], #outcomePreviewView) {
   --returned-color: var(--dark-positive);
   --not-returned-color: var(--dark-negative);
   --pending-color: var(--dark-pending);
 }
 
-html[data-theme="dark"] #interventionDistribution > span {
+html[data-theme="dark"]
+  :is(
+    .preview-grid,
+    .preview-impact,
+    .preview-kpis > div,
+    .preview-impact dl > div,
+    .preview-segment,
+    .preview-empty
+  ) {
+  border-color: var(--dark-divider);
+}
+
+html[data-theme="dark"] :is(.preview-grid, .preview-kpis > div) {
+  background-color: var(--dark-card);
+}
+
+html[data-theme="dark"]
+  :is(.preview-impact, .preview-bar, .preview-segment-track) {
+  background-color: var(--dark-control);
+}
+
+html[data-theme="dark"]
+  :is(#interventionDistribution > span, .preview-bar > span) {
   color: var(--dark-page);
+}
+
+html[data-theme="dark"] .preview-bar > span {
+  --segment-outline: var(--dark-edge);
+}
+
+html[data-theme="dark"] .preview-bar > span:nth-child(2) {
+  --segment-color: var(--not-returned-color);
+}
+
+html[data-theme="dark"] .preview-chart .outcome-key[data-outcome="not-returned"] {
+  background: var(--not-returned-color);
+  border: 0;
+}
+
+html[data-theme="dark"] :is(.preview-tooltip, .preview-impact-info-tip),
+html[data-theme="dark"] .preview-bar > span:hover::after {
+  background-color: var(--dark-selected);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .preview-segment-track span {
+  background-color: var(--dark-positive);
+}
+
+html[data-theme="dark"]
+  .preview-segment
+  > div:last-child
+  .preview-segment-track
+  span {
+  background-color: var(--dark-muted);
+}
+
+html[data-theme="dark"] .preview-kpis {
+  --preview-metric-start-opacity: 1;
+}
+
+html[data-theme="dark"] .preview-kpis dd > span:first-child {
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"]
+  :is(.preview-kpis dd > [data-impact-difference]:first-child, .preview-impact-value) {
+  color: var(--impact-value-color, var(--dark-text));
+}
+
+html[data-theme="dark"] [data-impact-difference][data-direction="positive"] {
+  --impact-value-color: var(--dark-positive);
+}
+
+html[data-theme="dark"] [data-impact-difference][data-direction="negative"] {
+  --impact-value-color: var(--dark-negative);
 }
 
 html[data-theme="dark"] :is(button, input, select, [tabindex]):focus-visible {

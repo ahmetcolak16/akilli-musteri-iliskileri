@@ -34,7 +34,13 @@ const NAV_TABS = [
     controls: "interventionsView",
     interactive: true,
   },
-  { id: "outcomePreviewTab", key: "outcomePreview", label: "Sonuç Önizleme" },
+  {
+    id: "outcomePreviewTab",
+    key: "outcomePreview",
+    label: "Sonuç Önizleme",
+    controls: "outcomePreviewView",
+    interactive: true,
+  },
   {
     id: "dataUploadTab",
     key: "dataUpload",

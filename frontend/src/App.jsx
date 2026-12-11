@@ -3,6 +3,7 @@ import Header, { DEMO_ROLES } from "./components/Header";
 import DataUploadView from "./components/DataUploadView";
 import SubscribersView from "./components/SubscribersView";
 import InterventionsView from "./components/InterventionsView";
+import OutcomePreviewView from "./components/OutcomePreviewView";
 import { SUBSCRIBERS } from "./data/subscribers";
 import { DETAIL_EDGE_TEST_SUBSCRIBERS } from "./data/detailTestFixtures";
 
@@ -181,6 +182,13 @@ export default function App() {
         )}
         {activeTab === "interventions" && (
           <InterventionsView
+            subscribers={subscribersData}
+            decisions={decisions}
+            startedAt={startedAt}
+          />
+        )}
+        {activeTab === "outcomePreview" && (
+          <OutcomePreviewView
             subscribers={subscribersData}
             decisions={decisions}
             startedAt={startedAt}
