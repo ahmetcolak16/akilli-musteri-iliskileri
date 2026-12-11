@@ -7,6 +7,7 @@ export const DEMO_ROLES = [
     roleTitle: "Sistem Yöneticisi",
     initials: "AÇ",
     canViewSystemManagement: true,
+    canDecideInterventions: false,
   },
   {
     id: "representative",
@@ -14,6 +15,7 @@ export const DEMO_ROLES = [
     roleTitle: "Müşteri İlişkileri Yetkilisi",
     initials: "SY",
     canViewSystemManagement: false,
+    canDecideInterventions: true,
   },
 ];
 

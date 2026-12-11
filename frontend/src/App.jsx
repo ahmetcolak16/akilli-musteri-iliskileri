@@ -53,7 +53,10 @@ export default function App() {
         className="flex min-h-0 flex-1 w-full max-w-[1536px] mx-auto px-6 pt-6 flex-col space-y-4 overflow-y-auto overscroll-contain"
       >
         {activeTab === "subscribers" && (
-          <SubscribersView subscribers={subscribersData} />
+          <SubscribersView
+            subscribers={subscribersData}
+            canDecide={currentRole.canDecideInterventions}
+          />
         )}
         {activeTab === "dataUpload" && <DataUploadView />}
       </main>

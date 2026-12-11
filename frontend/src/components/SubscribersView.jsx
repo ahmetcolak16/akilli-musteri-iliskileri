@@ -1,5 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { SUBSCRIBERS } from "../data/subscribers";
+import {
+  getInitialDecisionMockOutcome,
+  getMockDecisionRequestCount,
+  saveInterventionDecision,
+} from "../api/decisionsClient";
 import FilterDropdown from "./FilterDropdown";
 import SubscriberDetailPanel from "./SubscriberDetailPanel";
 
@@ -28,10 +33,9 @@ const RISK_STYLES = {
   },
 };
 
-function readStoredDecisions() {
-  const approved = new Set();
-  const rejected = new Set();
-  const validIds = new Set(SUBSCRIBERS.map((s) => s.id));
+function readStoredDecisions(subscribers) {
+  const decisions = {};
+  const validIds = new Set(subscribers.map((s) => s.id));
   try {
     const approvedRaw = JSON.parse(
       localStorage.getItem("churn-prototype-approved-subscribers")
@@ -40,7 +44,9 @@ function readStoredDecisions() {
       approvedRaw
         .map(String)
         .filter((id) => validIds.has(id))
-        .forEach((id) => approved.add(id));
+        .forEach((id) => {
+          decisions[id] = "approved";
+        });
     }
     const rejectedRaw = JSON.parse(
       localStorage.getItem("churn-prototype-rejected-subscribers")
@@ -49,12 +55,43 @@ function readStoredDecisions() {
       rejectedRaw
         .map(String)
         .filter((id) => validIds.has(id))
-        .forEach((id) => rejected.add(id));
+        .forEach((id) => {
+          decisions[id] = "rejected";
+        });
     }
   } catch {
     // Local storage may be unavailable.
   }
-  return { approved, rejected };
+  return decisions;
+}
+
+function persistDecisions(decisions) {
+  try {
+    const approvedIds = Object.entries(decisions)
+      .filter(([, state]) => state === "approved")
+      .map(([id]) => id);
+    const rejectedIds = Object.entries(decisions)
+      .filter(([, state]) => state === "rejected")
+      .map(([id]) => id);
+    localStorage.setItem(
+      "churn-prototype-approved-subscribers",
+      JSON.stringify(approvedIds)
+    );
+    localStorage.setItem(
+      "churn-prototype-rejected-subscribers",
+      JSON.stringify(rejectedIds)
+    );
+  } catch {
+    // Keep decisions in memory if local storage is unavailable.
+  }
+}
+
+function isDemoModeEnabled() {
+  try {
+    return new URLSearchParams(window.location.search).get("demo") === "1";
+  } catch {
+    return false;
+  }
 }
 
 function buildPageList(currentPage, pageCount) {
@@ -78,7 +115,11 @@ function buildPageList(currentPage, pageCount) {
   return [1, null, currentPage - 1, currentPage, currentPage + 1, null, pageCount];
 }
 
-export default function SubscribersView({ subscribers = SUBSCRIBERS }) {
+export default function SubscribersView({
+  subscribers = SUBSCRIBERS,
+  canDecide = false,
+}) {
+  const showDemoControls = isDemoModeEnabled();
   const [searchQuery, setSearchQuery] = useState("");
   const [reviewFilter, setReviewFilter] = useState("Tümü");
   const [riskFilter, setRiskFilter] = useState("Tümü");
@@ -91,8 +132,21 @@ export default function SubscribersView({ subscribers = SUBSCRIBERS }) {
   const [viewportHeight, setViewportHeight] = useState(null);
   const [emptyTopOffset, setEmptyTopOffset] = useState(40);
 
-  const [{ approved, rejected }] = useState(() => readStoredDecisions());
+  const [decisions, setDecisions] = useState(() =>
+    readStoredDecisions(subscribers)
+  );
+  const [inFlightBySubscriber, setInFlightBySubscriber] = useState({});
+  const [decisionErrors, setDecisionErrors] = useState({});
+  const [animatedDecisionBySubscriber, setAnimatedDecisionBySubscriber] =
+    useState({});
+  const [decisionMockOutcome, setDecisionMockOutcome] = useState(() =>
+    getInitialDecisionMockOutcome()
+  );
+  const [decisionRequestCount, setDecisionRequestCount] = useState(() =>
+    getMockDecisionRequestCount()
+  );
 
+  const inFlightRef = useRef(new Set());
   const filtersGroupRef = useRef(null);
   const tableRef = useRef(null);
   const tableHeadRef = useRef(null);
@@ -162,8 +216,7 @@ export default function SubscribersView({ subscribers = SUBSCRIBERS }) {
       }
 
       if (reviewFilter !== "Tümü") {
-        const isReviewed =
-          approved.has(subscriber.id) || rejected.has(subscriber.id);
+        const isReviewed = Boolean(decisions[subscriber.id]);
         if (reviewFilter === "İncelendi" ? !isReviewed : isReviewed) {
           return false;
         }
@@ -198,18 +251,17 @@ export default function SubscribersView({ subscribers = SUBSCRIBERS }) {
     riskFilter,
     dateFilter,
     probSort,
-    approved,
-    rejected,
+    decisions,
   ]);
 
   const pageCount = Math.max(1, Math.ceil(matchingSubscribers.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, pageCount);
   const startIndex = (safePage - 1) * PAGE_SIZE;
-  const pageSubscribers = matchingSubscribers.slice(
-    startIndex,
-    startIndex + PAGE_SIZE
-  );
-  const hasSubscribers = pageSubscribers.length > 0;
+  const pageSubscribers =
+    viewportHeight === null
+      ? subscribers.slice(0, PAGE_SIZE)
+      : matchingSubscribers.slice(startIndex, startIndex + PAGE_SIZE);
+  const hasSubscribers = matchingSubscribers.length > 0;
 
   const activeSelectedId =
     hasSubscribers && pageSubscribers.some((s) => s.id === selectedId)
@@ -240,6 +292,58 @@ export default function SubscribersView({ subscribers = SUBSCRIBERS }) {
     row?.focus();
   }
 
+  async function handleCommitDecision(targetSubscriberId, decision) {
+    if (!canDecide) return;
+    if (inFlightRef.current.has(targetSubscriberId)) return;
+
+    inFlightRef.current.add(targetSubscriberId);
+    setInFlightBySubscriber((prev) => ({
+      ...prev,
+      [targetSubscriberId]: decision,
+    }));
+    setDecisionErrors((prev) => {
+      if (!prev[targetSubscriberId]) return prev;
+      const next = { ...prev };
+      delete next[targetSubscriberId];
+      return next;
+    });
+
+    try {
+      const result = await saveInterventionDecision({
+        subscriberId: targetSubscriberId,
+        decision,
+        outcome: decisionMockOutcome,
+      });
+      setDecisionRequestCount(getMockDecisionRequestCount());
+
+      if (result.ok) {
+        setDecisions((prev) => {
+          const next = { ...prev, [targetSubscriberId]: decision };
+          persistDecisions(next);
+          return next;
+        });
+        setAnimatedDecisionBySubscriber((prev) => ({
+          ...prev,
+          [targetSubscriberId]: decision,
+        }));
+      } else {
+        setDecisionErrors((prev) => ({
+          ...prev,
+          [targetSubscriberId]:
+            result.message ||
+            "Karar kaydedilemedi. Son kaydedilen durum korundu.",
+        }));
+      }
+    } finally {
+      inFlightRef.current.delete(targetSubscriberId);
+      setInFlightBySubscriber((prev) => {
+        const next = { ...prev };
+        delete next[targetSubscriberId];
+        return next;
+      });
+    }
+  }
+
   useEffect(() => {
     if (shouldFocusCurrentPageRef.current) {
       shouldFocusCurrentPageRef.current = false;
@@ -263,6 +367,7 @@ export default function SubscribersView({ subscribers = SUBSCRIBERS }) {
       id="subscribersView"
       role="tabpanel"
       aria-labelledby="subscribersTab"
+      data-decision-requests={decisionRequestCount}
     >
       <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 overflow-visible relative z-20">
         <div className="flex items-center gap-6">
@@ -423,11 +528,13 @@ export default function SubscribersView({ subscribers = SUBSCRIBERS }) {
                       isDetailOpen && subscriber.id === activeSelectedId;
                     const riskStyle =
                       RISK_STYLES[subscriber.riskLevel] ?? RISK_STYLES.Orta;
-                    const decisionClass = approved.has(subscriber.id)
-                      ? " is-approved"
-                      : rejected.has(subscriber.id)
-                        ? " is-rejected"
-                        : "";
+                    const savedState = decisions[subscriber.id];
+                    const decisionClass =
+                      savedState === "approved"
+                        ? " is-approved"
+                        : savedState === "rejected"
+                          ? " is-rejected"
+                          : "";
 
                     return (
                       <tr
@@ -579,6 +686,29 @@ export default function SubscribersView({ subscribers = SUBSCRIBERS }) {
           isOpen={isDetailOpen}
           isVisible={hasSubscribers}
           onClose={handleCloseDetail}
+          canDecide={canDecide}
+          savedDecision={
+            selectedSubscriber ? decisions[selectedSubscriber.id] ?? null : null
+          }
+          inFlightDecision={
+            selectedSubscriber
+              ? inFlightBySubscriber[selectedSubscriber.id] ?? null
+              : null
+          }
+          decisionError={
+            selectedSubscriber
+              ? decisionErrors[selectedSubscriber.id] ?? ""
+              : ""
+          }
+          lastAnimatedDecision={
+            selectedSubscriber
+              ? animatedDecisionBySubscriber[selectedSubscriber.id] ?? null
+              : null
+          }
+          onCommitDecision={handleCommitDecision}
+          showDemoControls={showDemoControls}
+          decisionMockOutcome={decisionMockOutcome}
+          onDecisionMockOutcomeChange={setDecisionMockOutcome}
         />
       </div>
     </section>

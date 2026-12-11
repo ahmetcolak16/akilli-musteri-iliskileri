@@ -1,4 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  DECISION_CONFIRMATION_DURATION_MS,
+  MOCK_DECISION_OUTCOMES,
+} from "../api/decisionsClient";
 
 const RISK_DOT_CLASS = {
   Yüksek: "bg-[#dc2626]",
@@ -6,19 +10,111 @@ const RISK_DOT_CLASS = {
   Düşük: "bg-[#047857]",
 };
 
+const DECISION_COPY = {
+  approved: {
+    defaultLabel: "Öneri Onayla",
+    confirmLabel: "Onaylamak için tekrar bas",
+    savedLabel: "Öneri Onaylandı",
+    savingLabel: "Onay kaydediliyor...",
+  },
+  rejected: {
+    defaultLabel: "Öneri Reddet",
+    confirmLabel: "Öneriyi reddetmek için tekrar basın",
+    savedLabel: "Öneri Reddedildi",
+    savingLabel: "Ret kaydediliyor...",
+  },
+};
+
 export default function SubscriberDetailPanel({
   subscriber,
   isOpen,
   isVisible = true,
   onClose,
+  canDecide = false,
+  savedDecision = null,
+  inFlightDecision = null,
+  decisionError = "",
+  lastAnimatedDecision = null,
+  onCommitDecision,
+  showDemoControls = false,
+  decisionMockOutcome = "success",
+  onDecisionMockOutcomeChange,
 }) {
-  const panelContentRef = useRef(null);
+  const [pendingDecision, setPendingDecision] = useState(null);
+  const [announcement, setAnnouncement] = useState("");
 
+  const panelContentRef = useRef(null);
+  const approveButtonRef = useRef(null);
+  const rejectButtonRef = useRef(null);
+  const confirmationTimerRef = useRef(null);
+
+  const cancelPendingConfirmation = useCallback(() => {
+    if (confirmationTimerRef.current) {
+      window.clearTimeout(confirmationTimerRef.current);
+      confirmationTimerRef.current = null;
+    }
+    setPendingDecision(null);
+  }, []);
+
+  // Reset scroll and pending confirmation when subscriber, visibility, or role changes
   useEffect(() => {
     if (panelContentRef.current) {
       panelContentRef.current.scrollTop = 0;
     }
-  }, [subscriber?.id]);
+    cancelPendingConfirmation();
+    setAnnouncement("");
+  }, [subscriber?.id, isOpen, canDecide, cancelPendingConfirmation]);
+
+  // Clear timer on unmount
+  useEffect(() => {
+    return () => {
+      if (confirmationTimerRef.current) {
+        window.clearTimeout(confirmationTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Cancel pending confirmation on outside click or Escape
+  useEffect(() => {
+    if (!pendingDecision) return;
+
+    const activeBtn =
+      pendingDecision === "approved"
+        ? approveButtonRef.current
+        : rejectButtonRef.current;
+
+    function handleDocumentClick(event) {
+      if (activeBtn && !activeBtn.contains(event.target)) {
+        cancelPendingConfirmation();
+        setAnnouncement("");
+      }
+    }
+
+    function handleDocumentKeyDown(event) {
+      if (event.key === "Escape") {
+        cancelPendingConfirmation();
+        setAnnouncement("");
+      }
+    }
+
+    document.addEventListener("click", handleDocumentClick);
+    document.addEventListener("keydown", handleDocumentKeyDown);
+    return () => {
+      document.removeEventListener("click", handleDocumentClick);
+      document.removeEventListener("keydown", handleDocumentKeyDown);
+    };
+  }, [pendingDecision, cancelPendingConfirmation]);
+
+  // Announce saved decision or error for screen readers
+  useEffect(() => {
+    if (decisionError) {
+      setAnnouncement(decisionError);
+    } else if (lastAnimatedDecision === "approved") {
+      setAnnouncement(DECISION_COPY.approved.savedLabel);
+    } else if (lastAnimatedDecision === "rejected") {
+      setAnnouncement(DECISION_COPY.rejected.savedLabel);
+    }
+  }, [decisionError, lastAnimatedDecision]);
 
   if (!subscriber) {
     return null;
@@ -34,20 +130,82 @@ export default function SubscriberDetailPanel({
     ? null
     : subscriber.messageClass || "Belirlenemedi";
   const messageClassStyle =
-    !hasSupportMessage || isClassificationUnavailable || !subscriber.messageClassColor
+    !hasSupportMessage ||
+    isClassificationUnavailable ||
+    !subscriber.messageClassColor
       ? "border-slate-200 bg-white text-slate-600"
       : subscriber.messageClassColor;
 
   let cancellationIntentText = "Belirlenemedi";
   let cancellationIntentStyle = "border-slate-200 bg-white text-slate-600";
-  if (typeof subscriber.cancellationIntent === "boolean" && !isClassificationUnavailable) {
+  if (
+    typeof subscriber.cancellationIntent === "boolean" &&
+    !isClassificationUnavailable
+  ) {
     cancellationIntentText = subscriber.cancellationIntent ? "Evet" : "Hayır";
     cancellationIntentStyle = subscriber.cancellationIntent
       ? "border-rose-100 bg-rose-50 text-rose-700"
       : "border-slate-200 bg-white text-slate-600";
   }
 
+  const hasRecommendation =
+    typeof subscriber.recommendation === "string" &&
+    subscriber.recommendation.trim().length > 0;
+  const riskSignals = Array.isArray(subscriber.riskSignals)
+    ? subscriber.riskSignals.filter(Boolean)
+    : subscriber.signal
+      ? [subscriber.signal]
+      : [];
+
+  const isSaving = Boolean(inFlightDecision);
+  const actionsDisabled = !canDecide || !hasRecommendation || isSaving;
+
+  function handleDecisionClick(decisionType) {
+    if (actionsDisabled) return;
+    // Undo flow is outside this delivery; clicking an already-saved decision is a no-op.
+    if (savedDecision === decisionType) return;
+
+    if (pendingDecision !== decisionType) {
+      cancelPendingConfirmation();
+      setPendingDecision(decisionType);
+      setAnnouncement(DECISION_COPY[decisionType].confirmLabel);
+      confirmationTimerRef.current = window.setTimeout(() => {
+        confirmationTimerRef.current = null;
+        setPendingDecision(null);
+        setAnnouncement("");
+      }, DECISION_CONFIRMATION_DURATION_MS);
+      return;
+    }
+
+    cancelPendingConfirmation();
+    setAnnouncement(DECISION_COPY[decisionType].savingLabel);
+    onCommitDecision?.(subscriber.id, decisionType);
+  }
+
   const riskDotClass = RISK_DOT_CLASS[subscriber.riskLevel] ?? "bg-[#dc2626]";
+
+  const approveSelected = savedDecision === "approved";
+  const rejectSelected = savedDecision === "rejected";
+  const approveConfirming = pendingDecision === "approved";
+  const rejectConfirming = pendingDecision === "rejected";
+
+  const approveLabel =
+    inFlightDecision === "approved"
+      ? DECISION_COPY.approved.savingLabel
+      : approveConfirming
+        ? DECISION_COPY.approved.confirmLabel
+        : approveSelected
+          ? DECISION_COPY.approved.savedLabel
+          : DECISION_COPY.approved.defaultLabel;
+
+  const rejectLabel =
+    inFlightDecision === "rejected"
+      ? DECISION_COPY.rejected.savingLabel
+      : rejectConfirming
+        ? DECISION_COPY.rejected.confirmLabel
+        : rejectSelected
+          ? DECISION_COPY.rejected.savedLabel
+          : DECISION_COPY.rejected.defaultLabel;
 
   return (
     <aside
@@ -79,7 +237,10 @@ export default function SubscriberDetailPanel({
           className="text-slate-400 hover:text-slate-600 transition p-0.5 rounded cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
           id="closeDetailBtn"
           type="button"
-          onClick={onClose}
+          onClick={() => {
+            cancelPendingConfirmation();
+            onClose();
+          }}
         >
           <svg
             className="w-4 h-4"
@@ -242,38 +403,124 @@ export default function SubscriberDetailPanel({
           <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
             ÖNERİLEN MÜDAHALE
           </span>
-          <div className="bg-[#f0f7ff] border border-blue-100 rounded-md p-3 flex items-start space-x-2.5">
-            <div className="text-[#2563eb] flex-shrink-0 mt-0.5">
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-            <p
-              className="text-[12px] leading-relaxed text-slate-800 font-normal"
+          {!hasRecommendation ? (
+            <div
+              className="bg-slate-50/70 border border-slate-200/80 rounded-md p-3 text-[12px] leading-relaxed text-slate-600"
               id="panelRecommendation"
             >
-              {subscriber.recommendation}
-            </p>
-          </div>
+              Bu abone için müdahale önerisi bulunmuyor.
+            </div>
+          ) : (
+            <div className="bg-[#f0f7ff] border border-blue-100 rounded-md p-3 space-y-2">
+              <div className="flex items-start space-x-2.5">
+                <div className="text-[#2563eb] flex-shrink-0 mt-0.5">
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+                <p
+                  className="text-[12px] leading-relaxed text-slate-800 font-normal"
+                  id="panelRecommendation"
+                >
+                  {subscriber.recommendation}
+                </p>
+              </div>
+              {riskSignals.length > 0 && (
+                <div
+                  id="panelRiskSignals"
+                  className="border-t border-blue-100 pt-2 text-[11.5px] text-slate-600"
+                >
+                  <span className="font-semibold text-slate-700">
+                    Dayandığı risk sinyali:{" "}
+                  </span>
+                  <span>{riskSignals.join("; ")}</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
+
+        {decisionError && (
+          <div
+            id="decisionErrorBanner"
+            role="alert"
+            className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800"
+          >
+            {decisionError}
+          </div>
+        )}
+
+        {showDemoControls && (
+          <div
+            id="decisionDemoControls"
+            className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 flex items-center justify-between gap-2"
+          >
+            <label
+              htmlFor="decisionMockOutcomeSelect"
+              className="font-medium text-slate-700"
+            >
+              Örnek karar yanıtı
+            </label>
+            <select
+              id="decisionMockOutcomeSelect"
+              value={decisionMockOutcome}
+              disabled={isSaving}
+              onChange={(event) =>
+                onDecisionMockOutcomeChange?.(event.target.value)
+              }
+              className="rounded-md border border-slate-200 bg-white py-1 pl-2 pr-7 text-xs text-slate-700 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600 disabled:opacity-60"
+            >
+              {MOCK_DECISION_OUTCOMES.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       <div className="flex shrink-0 flex-col space-y-2 pt-1">
+        {!canDecide && hasRecommendation && (
+          <p
+            id="decisionRoleNotice"
+            className="text-[11px] text-slate-500 text-center"
+          >
+            Müdahale kararını yalnızca Müşteri İlişkileri Yetkilisi kaydedebilir.
+          </p>
+        )}
+
         <button
-          className="w-full font-medium text-xs py-2 px-3 rounded-md shadow-sm transition cursor-pointer border border-[#86efbd] bg-[#ddfaeb] text-[#065f46] hover:bg-[#d1fae5] active:bg-[#a7f3d0]"
+          ref={approveButtonRef}
+          className={`w-full font-medium text-xs py-2 px-3 rounded-md shadow-sm transition cursor-pointer border border-[#86efbd] bg-[#ddfaeb] text-[#065f46] hover:bg-[#d1fae5] active:bg-[#a7f3d0] disabled:opacity-50 disabled:cursor-not-allowed${
+            approveSelected ? " is-approved" : ""
+          }${approveConfirming ? " is-confirming" : ""}${
+            lastAnimatedDecision === "approved" ? " play-approval" : ""
+          }`}
           id="btnApprove"
           type="button"
+          disabled={actionsDisabled}
+          aria-pressed={approveSelected ? "true" : "false"}
+          aria-busy={inFlightDecision === "approved" ? "true" : "false"}
+          style={
+            approveConfirming
+              ? {
+                  "--decision-confirmation-duration": `${DECISION_CONFIRMATION_DURATION_MS}ms`,
+                }
+              : undefined
+          }
+          onClick={() => handleDecisionClick("approved")}
         >
           <svg
             className="approval-symbol"
@@ -292,19 +539,38 @@ export default function SubscriberDetailPanel({
               r="9"
               pathLength="1"
             />
-            <path className="approval-tick" d="m8.5 12 2.5 2.5 4.5-5" />
+            <path
+              className="approval-tick animate__bounceIn"
+              d="m8.5 12 2.5 2.5 4.5-5"
+            />
             <path
               className="approval-undo"
               d="M11 8l-2.5 2.5L11 13m-2.5-2.5H13a2.75 2.75 0 0 1 0 5.5h-2"
             />
           </svg>
-          <span id="approvalButtonLabel">Öneri Onayla</span>
+          <span id="approvalButtonLabel">{approveLabel}</span>
         </button>
 
         <button
-          className="w-full font-medium text-xs py-2 px-3 rounded-md transition cursor-pointer border border-[#f8b6ba] bg-[#fee9e9] text-[#b91c1c] hover:bg-[#fee2e2] active:bg-[#fecaca]"
+          ref={rejectButtonRef}
+          className={`w-full font-medium text-xs py-2 px-3 rounded-md transition cursor-pointer border border-[#f8b6ba] bg-[#fee9e9] text-[#b91c1c] hover:bg-[#fee2e2] active:bg-[#fecaca] disabled:opacity-50 disabled:cursor-not-allowed${
+            rejectSelected ? " is-rejected" : ""
+          }${rejectConfirming ? " is-confirming" : ""}${
+            lastAnimatedDecision === "rejected" ? " play-approval" : ""
+          }`}
           id="btnReject"
           type="button"
+          disabled={actionsDisabled}
+          aria-pressed={rejectSelected ? "true" : "false"}
+          aria-busy={inFlightDecision === "rejected" ? "true" : "false"}
+          style={
+            rejectConfirming
+              ? {
+                  "--decision-confirmation-duration": `${DECISION_CONFIRMATION_DURATION_MS}ms`,
+                }
+              : undefined
+          }
+          onClick={() => handleDecisionClick("rejected")}
         >
           <svg
             className="approval-symbol"
@@ -322,15 +588,22 @@ export default function SubscriberDetailPanel({
               r="9"
               pathLength="1"
             />
-            <path className="approval-tick" d="m9 9 6 6m0-6-6 6" />
+            <path
+              className="approval-tick animate__bounceIn"
+              d="m9 9 6 6m0-6-6 6"
+            />
             <path
               className="approval-undo"
               d="M11 8l-2.5 2.5L11 13m-2.5-2.5H13a2.75 2.75 0 0 1 0 5.5h-2"
             />
           </svg>
-          <span id="rejectButtonLabel">Öneri Reddet</span>
+          <span id="rejectButtonLabel">{rejectLabel}</span>
         </button>
       </div>
+
+      <span className="sr-only" id="approvalAnnouncement" role="status">
+        {announcement}
+      </span>
     </aside>
   );
 }

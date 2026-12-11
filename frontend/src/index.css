@@ -96,6 +96,93 @@ body {
   justify-content: center;
   column-gap: 0.375rem;
   text-align: start;
+  transition: background-color 160ms ease-in-out, transform 160ms ease-in-out,
+    scale 120ms ease-out;
+}
+
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(#btnApprove, #btnReject):not(:disabled):active {
+    scale: 0.98;
+  }
+}
+
+@media (hover: hover) {
+  :is(#btnApprove, #btnReject):not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+  #btnApprove:not(:disabled):hover {
+    background-color: #cef3e1;
+  }
+  #btnReject:not(:disabled):hover {
+    background-color: #f9dcdc;
+  }
+  #btnApprove.is-approved:not(:disabled):hover {
+    background-color: #046b4e;
+  }
+  #btnReject.is-rejected:not(:disabled):hover {
+    background-color: #a71919;
+  }
+}
+
+:is(#btnApprove, #btnReject).is-confirming {
+  grid-template-columns: 1rem minmax(0, max-content);
+  text-align: center;
+  position: relative;
+}
+
+:is(#btnApprove, #btnReject).is-confirming::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.65;
+  pointer-events: none;
+  transform-origin: left;
+  animation: decision-countdown var(--decision-confirmation-duration, 4000ms)
+    linear forwards;
+}
+
+@keyframes decision-countdown {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(#btnApprove, #btnReject) {
+    transition: none;
+  }
+  :is(#btnApprove, #btnReject):hover {
+    transform: none;
+  }
+  :is(#btnApprove, #btnReject).is-confirming::after {
+    animation: none;
+  }
+  :is(#btnApprove, #btnReject).play-approval
+    :is(.approval-ring, .animate__bounceIn) {
+    animation: none;
+  }
+}
+
+#btnApprove.is-confirming {
+  border-color: #047857;
+}
+
+#btnReject.is-confirming {
+  border-color: #b91c1c;
+}
+
+#btnApprove.is-approved {
+  background-color: #047857;
+  border-color: #047857;
+  color: #fff;
+}
+
+#btnReject.is-rejected {
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
 }
 
 .approval-symbol {
@@ -104,8 +191,69 @@ body {
   flex-shrink: 0;
 }
 
+.approval-ring {
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.approval-tick {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 .approval-undo {
   opacity: 0;
+  transform-origin: center;
+}
+
+:is(#btnApprove, #btnReject).play-approval .approval-ring {
+  stroke-dasharray: 1;
+  animation: approval-draw 300ms ease-out both;
+}
+
+:is(#btnApprove, #btnReject).play-approval .animate__bounceIn {
+  animation: bounceIn 560ms 300ms both;
+}
+
+@keyframes approval-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes bounceIn {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    animation-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  20% {
+    transform: scale(1.1);
+  }
+  40% {
+    transform: scale(0.9);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  80% {
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .dashboard-tab {
@@ -171,11 +319,13 @@ html[data-theme="dark"] {
   --dark-positive-row: #07451f;
   --dark-positive-hover: #20452e;
   --dark-positive-edge: #78b98c;
+  --dark-positive-solid: #21a453;
   --dark-negative: #fdb4be;
   --dark-negative-surface: #500813;
   --dark-negative-row: #5d0818;
   --dark-negative-hover: #562c32;
   --dark-negative-edge: #e8919b;
+  --dark-negative-solid: #ad2323;
   --dark-pending: #fde68a;
   --dark-pending-surface: #3c301e;
   background-color: var(--dark-page);
@@ -330,6 +480,7 @@ html[data-theme="dark"] #btnApprove {
   --decision-hover: var(--dark-positive-hover);
   --decision-text: var(--dark-positive);
   --decision-edge: var(--dark-positive-edge);
+  --decision-solid: var(--dark-positive-solid);
 }
 
 html[data-theme="dark"] #btnReject {
@@ -337,6 +488,7 @@ html[data-theme="dark"] #btnReject {
   --decision-hover: var(--dark-negative-hover);
   --decision-text: var(--dark-negative);
   --decision-edge: var(--dark-negative-edge);
+  --decision-solid: var(--dark-negative-solid);
 }
 
 html[data-theme="dark"] :is(#btnApprove, #btnReject) {
@@ -345,8 +497,24 @@ html[data-theme="dark"] :is(#btnApprove, #btnReject) {
   color: var(--decision-text);
 }
 
-html[data-theme="dark"] :is(#btnApprove, #btnReject):hover {
+html[data-theme="dark"]
+  :is(#btnApprove, #btnReject):not(:disabled):is(:hover, .is-confirming) {
   background-color: var(--decision-hover);
+}
+
+html[data-theme="dark"]
+  :is(#btnApprove.is-approved, #btnReject.is-rejected) {
+  background-color: var(--decision-solid);
+  color: #fff;
+}
+
+html[data-theme="dark"]
+  :is(#btnApprove.is-approved, #btnReject.is-rejected):not(:disabled):hover {
+  border-color: var(--decision-text);
+}
+
+html[data-theme="dark"] :is(#btnApprove, #btnReject).is-confirming {
+  border-color: var(--decision-text);
 }
 
 html[data-theme="dark"] #themeToggle [data-theme-icon="sun"] {
