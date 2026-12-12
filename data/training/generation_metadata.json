@@ -1,0 +1,88 @@
+{
+  "seed": 42,
+  "generated_at_utc": "2026-12-11T22:25:32.580422+00:00",
+  "datasets": {
+    "demo_subscribers_small": {
+      "path": "data/examples/demo_subscribers_small.csv",
+      "rows": 18,
+      "valid": true
+    },
+    "subscribers_1000": {
+      "path": "data/examples/subscribers_1000.csv",
+      "rows": 1000,
+      "support_messages": 212,
+      "null_last_login": 53,
+      "zero_payment_due": 52,
+      "valid": true
+    },
+    "subscribers_training": {
+      "path": "data/training/subscribers_training.csv",
+      "rows": 3000,
+      "unique_subscribers": 2000,
+      "churned_positive": 795,
+      "churned_negative": 2205,
+      "churned_rate": 0.265,
+      "resubscribed_subscribers": 284,
+      "resubscribed_within_30d_subscribers": 88,
+      "plan_switched_subscribers": 105,
+      "cancel_after_30d_subscribers": 68,
+      "resubscription_examples": [
+        {
+          "subscriber_id": "TRN-0005",
+          "full_name": "Seda Örnek",
+          "snapshots": [
+            {
+              "snapshot_date": "2026-06-24",
+              "subscription_started_at": "2025-06-02",
+              "subscription_plan": "Standard",
+              "churned_next_30d": 1
+            },
+            {
+              "snapshot_date": "2026-08-17",
+              "subscription_started_at": "2026-07-29",
+              "subscription_plan": "Basic",
+              "churned_next_30d": 1
+            }
+          ]
+        },
+        {
+          "subscriber_id": "TRN-0015",
+          "full_name": "Kerem Karaca",
+          "snapshots": [
+            {
+              "snapshot_date": "2026-06-24",
+              "subscription_started_at": "2025-05-05",
+              "subscription_plan": "Basic",
+              "churned_next_30d": 1
+            },
+            {
+              "snapshot_date": "2026-08-13",
+              "subscription_started_at": "2026-08-02",
+              "subscription_plan": "Standard",
+              "churned_next_30d": 0
+            }
+          ]
+        },
+        {
+          "subscriber_id": "TRN-0017",
+          "full_name": "Yusuf Çelik",
+          "snapshots": [
+            {
+              "snapshot_date": "2026-06-23",
+              "subscription_started_at": "2025-01-30",
+              "subscription_plan": "Basic",
+              "churned_next_30d": 1
+            },
+            {
+              "snapshot_date": "2026-08-23",
+              "subscription_started_at": "2026-08-09",
+              "subscription_plan": "Basic",
+              "churned_next_30d": 0
+            }
+          ]
+        }
+      ],
+      "valid": true
+    }
+  }
+}

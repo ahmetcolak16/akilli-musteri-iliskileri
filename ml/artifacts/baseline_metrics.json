@@ -1,0 +1,43 @@
+{
+  "random_seed": 42,
+  "scikit_learn_version": "1.9.1",
+  "trained_at_utc": "2026-12-11T22:25:43.941269+00:00",
+  "splits": {
+    "total_rows": 3000,
+    "total_unique_subscribers": 2000,
+    "total_positive_count": 795,
+    "total_positive_rate": 0.265,
+    "train": {
+      "rows": 1819,
+      "unique_subscribers": 1200,
+      "positive_count": 478,
+      "positive_rate": 0.2628
+    },
+    "validation": {
+      "rows": 596,
+      "unique_subscribers": 400,
+      "positive_count": 157,
+      "positive_rate": 0.2634
+    },
+    "held_out_test": {
+      "rows": 585,
+      "unique_subscribers": 400,
+      "positive_count": 160,
+      "positive_rate": 0.2735
+    }
+  },
+  "validation_metrics": {
+    "DummyClassifier": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.2634,
+      "brier": 0.194
+    },
+    "LogisticRegression": {
+      "roc_auc": 0.8966,
+      "pr_auc": 0.7154,
+      "brier": 0.1121
+    }
+  },
+  "held_out_test_evaluated": false,
+  "note": "Nihai test bölümü model seçimi tamamlanana kadar ayrılmıştır (§5 İlk teslim #5)."
+}

@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# Yerel model ikili dosyaları
+ml/artifacts/*.joblib
+
+# Ortam / gizli bilgiler
+.env
+.env.*
