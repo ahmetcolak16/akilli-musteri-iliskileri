@@ -1,0 +1,549 @@
+{
+  "demo_small_summary": {
+    "total_subscribers": 18,
+    "churn_completed": 18,
+    "churn_failed": 0,
+    "laya_classified": 13,
+    "laya_no_message": 5,
+    "laya_failed": 0,
+    "recommendations_created": 11,
+    "risk_thresholds": {
+      "low_max": 0.35,
+      "medium_max": 0.75
+    },
+    "budget_and_capacity": {
+      "max_budget_try": 2500.0,
+      "used_budget_try": 39.8,
+      "remaining_budget_try": 2460.2,
+      "max_support_slots": 15,
+      "used_support_slots": 10,
+      "remaining_support_slots": 5,
+      "downgraded_due_to_constraints": 0
+    },
+    "elapsed_ms": 14104.48
+  },
+  "demo_small_examples": {
+    "high_risk_with_cancel_message": {
+      "subscriber_id": "DEMO-001",
+      "full_name": "Deniz Örnek",
+      "snapshot_date": "2026-12-07",
+      "subscription_plan": "Premium",
+      "churn": {
+        "status": "completed",
+        "churn_probability": 0.684,
+        "risk_level": "Orta",
+        "risk_signals": [
+          "Giriş sıklığı önceki döneme göre belirgin düştü (14 -> 1)",
+          "14 gündür aktif oturum yok",
+          "Aylık kullanım süresi çok düşük (18 dk)",
+          "Son 90 günde 1/3 gecikmiş ödeme"
+        ],
+        "primary_risk_signal": "Giriş sıklığı önceki döneme göre belirgin düştü (14 -> 1)",
+        "error": null
+      },
+      "loyalty": {
+        "usage_continuity": {
+          "score": 6.3,
+          "level": "Düşük",
+          "trend": "Düşüş",
+          "logins_last_30d": 1,
+          "logins_prev_30d": 14,
+          "login_change_pct": -92.9,
+          "usage_minutes_last_30d": 18,
+          "days_since_last_login": 14,
+          "summary": "Son 30 günde 1 giriş / 18 dk (önceki 30 gün: 14 giriş, değişim: %-92.9)."
+        },
+        "subscription_tenure": {
+          "days": 272,
+          "months": 8.9,
+          "score": 37.3,
+          "level": "Yerleşik",
+          "summary": "9 aydır abone (272 gün, Yerleşik)."
+        },
+        "payment_regularity": {
+          "has_data": true,
+          "status": "Kısmen Gecikmeli",
+          "score": 66.7,
+          "on_time_rate": 0.6667,
+          "payments_due_last_90d": 3,
+          "late_payments_last_90d": 1,
+          "summary": "Son 90 günde 3 ödemeden 2 tanesi zamanında, 1 gecikme (Kısmen Gecikmeli)."
+        },
+        "combined_loyalty_score": 35.2,
+        "scenario_weights_used": {
+          "usage_continuity": 0.4,
+          "subscription_tenure": 0.25,
+          "payment_regularity": 0.35
+        },
+        "plan_priority": {
+          "tier": "Premium",
+          "rank": 3,
+          "label": "Yüksek Öncelik"
+        }
+      },
+      "support_message_analysis": {
+        "status": "Sınıflandırıldı",
+        "category": "İptal Talebi",
+        "cancellation_intent": "Evet",
+        "rationale": "Mesaj 'İptal Talebi' kategorisinde sınıflandırıldı; iptal niyeti 'Evet' olarak işaretlendi.",
+        "laya_scores": {
+          "category_probabilities": {
+            "Ödeme": 0.9908,
+            "Teknik Sorun": 0.9875,
+            "İptal Talebi": 0.9982,
+            "Diğer": 0.0018
+          },
+          "cancellation_intent_probability": 0.9854,
+          "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
+        },
+        "error": null
+      },
+      "intervention_recommendation": {
+        "has_recommendation": true,
+        "offer_code": "flexible_payment_plan",
+        "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 1,
+        "based_on_signals": [
+          "Giriş sıklığı önceki döneme göre belirgin düştü (14 -> 1)",
+          "14 gündür aktif oturum yok",
+          "Aylık kullanım süresi çok düşük (18 dk)",
+          "Son 90 günde 1/3 gecikmiş ödeme",
+          "Destek mesajı sınıfı: İptal Talebi",
+          "Destek mesajında iptal niyeti tespit edildi",
+          "Sadakat süresi: 9 aydır abone (272 gün, Yerleşik)."
+        ],
+        "rationale": "Ödeme gecikmesi veya fatura sorusu nedeniyle esnek ödeme planı desteği önerildi.",
+        "constraint_applied": false,
+        "message": "Esnek Ödeme Planı ve Fatura Desteği"
+      }
+    },
+    "no_support_message": {
+      "subscriber_id": "DEMO-004",
+      "full_name": "Derya Kılıç",
+      "snapshot_date": "2026-12-07",
+      "subscription_plan": "Basic",
+      "churn": {
+        "status": "completed",
+        "churn_probability": 0.9499,
+        "risk_level": "Yüksek",
+        "risk_signals": [
+          "Son 30 günde hiç giriş yapılmadı",
+          "Son giriş zamanı kaydı bulunmuyor",
+          "Son 90 günde 2/3 gecikmiş ödeme"
+        ],
+        "primary_risk_signal": "Son 30 günde hiç giriş yapılmadı",
+        "error": null
+      },
+      "loyalty": {
+        "usage_continuity": {
+          "score": 0.0,
+          "level": "Düşük",
+          "trend": "Hareketsiz",
+          "logins_last_30d": 0,
+          "logins_prev_30d": 9,
+          "login_change_pct": -100.0,
+          "usage_minutes_last_30d": 0,
+          "days_since_last_login": null,
+          "summary": "Son 30 günde giriş yok (önceki 30 gün: 9 giriş)."
+        },
+        "subscription_tenure": {
+          "days": 201,
+          "months": 6.6,
+          "score": 27.5,
+          "level": "Yerleşik",
+          "summary": "7 aydır abone (201 gün, Yerleşik)."
+        },
+        "payment_regularity": {
+          "has_data": true,
+          "status": "Düzensiz",
+          "score": 33.3,
+          "on_time_rate": 0.3333,
+          "payments_due_last_90d": 3,
+          "late_payments_last_90d": 2,
+          "summary": "Son 90 günde 3 ödemeden 1 tanesi zamanında, 2 gecikme (Düzensiz)."
+        },
+        "combined_loyalty_score": 18.5,
+        "scenario_weights_used": {
+          "usage_continuity": 0.4,
+          "subscription_tenure": 0.25,
+          "payment_regularity": 0.35
+        },
+        "plan_priority": {
+          "tier": "Basic",
+          "rank": 1,
+          "label": "Standart Öncelik"
+        }
+      },
+      "support_message_analysis": {
+        "status": "Destek mesajı yok",
+        "category": null,
+        "cancellation_intent": null,
+        "rationale": "Aboneye ait destek mesajı bulunmuyor.",
+        "laya_scores": null,
+        "error": null
+      },
+      "intervention_recommendation": {
+        "has_recommendation": true,
+        "offer_code": "flexible_payment_plan",
+        "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 1,
+        "based_on_signals": [
+          "Son 30 günde hiç giriş yapılmadı",
+          "Son giriş zamanı kaydı bulunmuyor",
+          "Son 90 günde 2/3 gecikmiş ödeme",
+          "Sadakat süresi: 7 aydır abone (201 gün, Yerleşik)."
+        ],
+        "rationale": "Yüksek ayrılma riski ve ödeme gecikmesi/fatura talebi sinyalleri nedeniyle esnek ödeme planı ve fatura desteği önerildi.",
+        "constraint_applied": false,
+        "message": "Esnek Ödeme Planı ve Fatura Desteği"
+      }
+    },
+    "zero_payment_due": {
+      "subscriber_id": "DEMO-006",
+      "full_name": "Arda Koç",
+      "snapshot_date": "2026-12-07",
+      "subscription_plan": "Basic",
+      "churn": {
+        "status": "completed",
+        "churn_probability": 0.1389,
+        "risk_level": "Düşük",
+        "risk_signals": [
+          "Düzenli kullanım ve ödeme profili"
+        ],
+        "primary_risk_signal": "Düzenli kullanım ve ödeme profili",
+        "error": null
+      },
+      "loyalty": {
+        "usage_continuity": {
+          "score": 49.2,
+          "level": "Orta",
+          "trend": "İstikrarlı",
+          "logins_last_30d": 6,
+          "logins_prev_30d": 0,
+          "login_change_pct": 100.0,
+          "usage_minutes_last_30d": 110,
+          "days_since_last_login": 6,
+          "summary": "Son 30 günde 6 giriş / 110 dk (önceki 30 gün: 0 giriş, değişim: %+100.0)."
+        },
+        "subscription_tenure": {
+          "days": 15,
+          "months": 0.5,
+          "score": 2.1,
+          "level": "Yeni",
+          "summary": "15 gündür abone (Yeni)."
+        },
+        "payment_regularity": {
+          "has_data": false,
+          "status": "Veri yok",
+          "score": null,
+          "on_time_rate": null,
+          "payments_due_last_90d": 0,
+          "late_payments_last_90d": 0,
+          "summary": "Son 90 günde ödeme yükümlülüğü bulunmadığından ödeme düzeni değerlendirilemedi."
+        },
+        "combined_loyalty_score": 31.1,
+        "scenario_weights_used": {
+          "usage_continuity": 0.6154,
+          "subscription_tenure": 0.3846
+        },
+        "plan_priority": {
+          "tier": "Basic",
+          "rank": 1,
+          "label": "Standart Öncelik"
+        }
+      },
+      "support_message_analysis": {
+        "status": "Sınıflandırıldı",
+        "category": "Teknik Sorun",
+        "cancellation_intent": "Hayır",
+        "rationale": "Mesaj 'Teknik Sorun' kategorisinde sınıflandırıldı; iptal niyeti 'Hayır' olarak işaretlendi.",
+        "laya_scores": {
+          "category_probabilities": {
+            "Ödeme": 0.0,
+            "Teknik Sorun": 0.8081,
+            "İptal Talebi": 0.0004,
+            "Diğer": 0.1919
+          },
+          "cancellation_intent_probability": 0.0011,
+          "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
+        },
+        "error": null
+      },
+      "intervention_recommendation": {
+        "has_recommendation": true,
+        "offer_code": "technical_support_call",
+        "offer_title": "Öncelikli Teknik Destek Görüşmesi",
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 1,
+        "based_on_signals": [
+          "Düzenli kullanım ve ödeme profili",
+          "Destek mesajı sınıfı: Teknik Sorun"
+        ],
+        "rationale": "Teknik sorun bildirimine yanıt olarak öncelikli teknik destek görüşmesi önerildi.",
+        "constraint_applied": false,
+        "message": "Öncelikli Teknik Destek Görüşmesi"
+      }
+    },
+    "low_risk_no_intervention": {
+      "subscriber_id": "DEMO-008",
+      "full_name": "Barış Erdem",
+      "snapshot_date": "2026-12-07",
+      "subscription_plan": "Premium",
+      "churn": {
+        "status": "completed",
+        "churn_probability": 0.003,
+        "risk_level": "Düşük",
+        "risk_signals": [
+          "Düzenli kullanım ve ödeme profili"
+        ],
+        "primary_risk_signal": "Düzenli kullanım ve ödeme profili",
+        "error": null
+      },
+      "loyalty": {
+        "usage_continuity": {
+          "score": 98.2,
+          "level": "Yüksek",
+          "trend": "Artış",
+          "logins_last_30d": 22,
+          "logins_prev_30d": 19,
+          "login_change_pct": 15.8,
+          "usage_minutes_last_30d": 540,
+          "days_since_last_login": 0,
+          "summary": "Son 30 günde 22 giriş / 540 dk (önceki 30 gün: 19 giriş, değişim: %+15.8)."
+        },
+        "subscription_tenure": {
+          "days": 786,
+          "months": 25.8,
+          "score": 100.0,
+          "level": "Uzun Süreli",
+          "summary": "26 aydır abone (786 gün, Uzun Süreli)."
+        },
+        "payment_regularity": {
+          "has_data": true,
+          "status": "Düzenli",
+          "score": 100.0,
+          "on_time_rate": 1.0,
+          "payments_due_last_90d": 3,
+          "late_payments_last_90d": 0,
+          "summary": "Son 90 günde 3 ödemeden 3 tanesi zamanında, 0 gecikme (Düzenli)."
+        },
+        "combined_loyalty_score": 99.3,
+        "scenario_weights_used": {
+          "usage_continuity": 0.4,
+          "subscription_tenure": 0.25,
+          "payment_regularity": 0.35
+        },
+        "plan_priority": {
+          "tier": "Premium",
+          "rank": 3,
+          "label": "Yüksek Öncelik"
+        }
+      },
+      "support_message_analysis": {
+        "status": "Sınıflandırıldı",
+        "category": "Diğer",
+        "cancellation_intent": "Hayır",
+        "rationale": "Mesaj 'Diğer' kategorisinde sınıflandırıldı; iptal niyeti 'Hayır' olarak işaretlendi.",
+        "laya_scores": {
+          "category_probabilities": {
+            "Ödeme": 0.0026,
+            "Teknik Sorun": 0.4084,
+            "İptal Talebi": 0.0009,
+            "Diğer": 0.5916
+          },
+          "cancellation_intent_probability": 0.0003,
+          "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
+        },
+        "error": null
+      },
+      "intervention_recommendation": {
+        "has_recommendation": false,
+        "offer_code": null,
+        "offer_title": null,
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 0,
+        "based_on_signals": [],
+        "rationale": "Bu abone için müdahale önerisi bulunmuyor.",
+        "constraint_applied": false,
+        "message": "Bu abone için müdahale önerisi bulunmuyor."
+      }
+    },
+    "simulated_laya_failure": {
+      "subscriber_id": "DEMO-001",
+      "full_name": "Deniz Örnek",
+      "snapshot_date": "2026-12-07",
+      "subscription_plan": "Premium",
+      "churn": {
+        "status": "completed",
+        "churn_probability": 0.684,
+        "risk_level": "Orta",
+        "risk_signals": [
+          "Giriş sıklığı önceki döneme göre belirgin düştü (14 -> 1)",
+          "14 gündür aktif oturum yok",
+          "Aylık kullanım süresi çok düşük (18 dk)",
+          "Son 90 günde 1/3 gecikmiş ödeme"
+        ],
+        "primary_risk_signal": "Giriş sıklığı önceki döneme göre belirgin düştü (14 -> 1)",
+        "error": null
+      },
+      "loyalty": {
+        "usage_continuity": {
+          "score": 6.3,
+          "level": "Düşük",
+          "trend": "Düşüş",
+          "logins_last_30d": 1,
+          "logins_prev_30d": 14,
+          "login_change_pct": -92.9,
+          "usage_minutes_last_30d": 18,
+          "days_since_last_login": 14,
+          "summary": "Son 30 günde 1 giriş / 18 dk (önceki 30 gün: 14 giriş, değişim: %-92.9)."
+        },
+        "subscription_tenure": {
+          "days": 272,
+          "months": 8.9,
+          "score": 37.3,
+          "level": "Yerleşik",
+          "summary": "9 aydır abone (272 gün, Yerleşik)."
+        },
+        "payment_regularity": {
+          "has_data": true,
+          "status": "Kısmen Gecikmeli",
+          "score": 66.7,
+          "on_time_rate": 0.6667,
+          "payments_due_last_90d": 3,
+          "late_payments_last_90d": 1,
+          "summary": "Son 90 günde 3 ödemeden 2 tanesi zamanında, 1 gecikme (Kısmen Gecikmeli)."
+        },
+        "combined_loyalty_score": 35.2,
+        "scenario_weights_used": {
+          "usage_continuity": 0.4,
+          "subscription_tenure": 0.25,
+          "payment_regularity": 0.35
+        },
+        "plan_priority": {
+          "tier": "Premium",
+          "rank": 3,
+          "label": "Yüksek Öncelik"
+        }
+      },
+      "support_message_analysis": {
+        "status": "Destek mesajı sınıflandırılamadı",
+        "category": "Belirlenemedi",
+        "cancellation_intent": "Belirlenemedi",
+        "rationale": "Destek mesajı sınıflandırma bileşeni geçerli bir sonuç üretemedi.",
+        "laya_scores": null,
+        "error": "Simüle edilmiş Laya model hatası"
+      },
+      "intervention_recommendation": {
+        "has_recommendation": true,
+        "offer_code": "flexible_payment_plan",
+        "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 1,
+        "based_on_signals": [
+          "Giriş sıklığı önceki döneme göre belirgin düştü (14 -> 1)",
+          "14 gündür aktif oturum yok",
+          "Aylık kullanım süresi çok düşük (18 dk)",
+          "Son 90 günde 1/3 gecikmiş ödeme",
+          "Sadakat süresi: 9 aydır abone (272 gün, Yerleşik)."
+        ],
+        "rationale": "Ödeme gecikmesi veya fatura sorusu nedeniyle esnek ödeme planı desteği önerildi.",
+        "constraint_applied": false,
+        "message": "Esnek Ödeme Planı ve Fatura Desteği"
+      }
+    },
+    "simulated_churn_failure": {
+      "subscriber_id": "DEMO-001",
+      "full_name": "Deniz Örnek",
+      "snapshot_date": "2026-12-07",
+      "subscription_plan": "Premium",
+      "churn": {
+        "status": "failed",
+        "churn_probability": null,
+        "risk_level": null,
+        "risk_signals": [],
+        "primary_risk_signal": null,
+        "error": "Geciken ödeme sayısı toplam ödeme sayısını aşamaz."
+      },
+      "loyalty": {
+        "usage_continuity": {
+          "score": 6.3,
+          "level": "Düşük",
+          "trend": "Düşüş",
+          "logins_last_30d": 1,
+          "logins_prev_30d": 14,
+          "login_change_pct": -92.9,
+          "usage_minutes_last_30d": 18,
+          "days_since_last_login": 14,
+          "summary": "Son 30 günde 1 giriş / 18 dk (önceki 30 gün: 14 giriş, değişim: %-92.9)."
+        },
+        "subscription_tenure": {
+          "days": 272,
+          "months": 8.9,
+          "score": 37.3,
+          "level": "Yerleşik",
+          "summary": "9 aydır abone (272 gün, Yerleşik)."
+        },
+        "payment_regularity": {
+          "has_data": true,
+          "status": "Düzensiz",
+          "score": 0.0,
+          "on_time_rate": 0.0,
+          "payments_due_last_90d": 3,
+          "late_payments_last_90d": 99,
+          "summary": "Son 90 günde 3 ödemeden 0 tanesi zamanında, 99 gecikme (Düzensiz)."
+        },
+        "combined_loyalty_score": 11.8,
+        "scenario_weights_used": {
+          "usage_continuity": 0.4,
+          "subscription_tenure": 0.25,
+          "payment_regularity": 0.35
+        },
+        "plan_priority": {
+          "tier": "Premium",
+          "rank": 3,
+          "label": "Yüksek Öncelik"
+        }
+      },
+      "support_message_analysis": {
+        "status": "Sınıflandırıldı",
+        "category": "İptal Talebi",
+        "cancellation_intent": "Evet",
+        "rationale": "Mesaj 'İptal Talebi' kategorisinde sınıflandırıldı; iptal niyeti 'Evet' olarak işaretlendi.",
+        "laya_scores": {
+          "category_probabilities": {
+            "Ödeme": 0.9908,
+            "Teknik Sorun": 0.9875,
+            "İptal Talebi": 0.9982,
+            "Diğer": 0.0018
+          },
+          "cancellation_intent_probability": 0.9854,
+          "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
+        },
+        "error": null
+      },
+      "intervention_recommendation": {
+        "has_recommendation": false,
+        "offer_code": null,
+        "offer_title": null,
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 0,
+        "based_on_signals": [],
+        "rationale": "Risk tahmini tamamlanamadığı için müdahale önerisi üretilmedi.",
+        "constraint_applied": false,
+        "message": "Risk tahmini tamamlanamadığı için müdahale önerisi üretilmedi."
+      }
+    }
+  },
+  "batch_1000_benchmark": {
+    "total_subscribers": 1000,
+    "laya_classified": 212,
+    "laya_no_message": 788,
+    "recommendations_created": 599,
+    "total_elapsed_sec": 3.982,
+    "nfr_002_target_sec": 60.0,
+    "nfr_002_passed": true
+  }
+}

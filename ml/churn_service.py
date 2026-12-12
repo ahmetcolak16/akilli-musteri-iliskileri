@@ -1,0 +1,132 @@
+"""Müşteri kaybı tahmin servisi (FR-008, FR-015, FR-053, NFR-015, İK-002)."""
+
+from __future__ import annotations
+
+from datetime import date, datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import joblib
+import pandas as pd
+
+from ml.features import STRUCTURED_INPUT_COLUMNS
+from ml.schema import validate_subscriber_row
+
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parent / "artifacts" / "churn_model.joblib"
+
+
+def _derive_risk_signals(record: dict[str, Any]) -> list[str]:
+    """Yapılandırılmış kullanım, giriş ve ödeme alanlarından okunabilir risk sinyalleri üretir."""
+    signals: list[str] = []
+
+    logins_last = int(record["logins_last_30d"])
+    logins_prev = int(record["logins_prev_30d"])
+    usage_mins = int(record["usage_minutes_last_30d"])
+    payments_due = int(record["payments_due_last_90d"])
+    late_payments = int(record["late_payments_last_90d"])
+
+    if logins_last == 0:
+        signals.append("Son 30 günde hiç giriş yapılmadı")
+    elif logins_prev > 0 and logins_last <= logins_prev * 0.5:
+        signals.append(f"Giriş sıklığı önceki döneme göre belirgin düştü ({logins_prev} -> {logins_last})")
+    elif logins_prev > 0 and logins_last < logins_prev:
+        signals.append(f"Giriş sıklığında düşüş ({logins_prev} -> {logins_last})")
+
+    last_login_raw = str(record.get("last_login_at") or "").strip()
+    if not last_login_raw:
+        signals.append("Son giriş zamanı kaydı bulunmuyor")
+    else:
+        snap_dt = date.fromisoformat(str(record["snapshot_date"]).strip())
+        login_str = last_login_raw[:-1] + "+00:00" if last_login_raw.endswith("Z") else last_login_raw
+        login_dt = datetime.fromisoformat(login_str).astimezone(timezone.utc).date()
+        days_ago = (snap_dt - login_dt).days
+        if days_ago >= 14:
+            signals.append(f"{days_ago} gündür aktif oturum yok")
+
+    if usage_mins <= 30 and logins_last > 0:
+        signals.append(f"Aylık kullanım süresi çok düşük ({usage_mins} dk)")
+
+    if payments_due > 0 and late_payments > 0:
+        signals.append(f"Son 90 günde {late_payments}/{payments_due} gecikmiş ödeme")
+
+    if not signals:
+        signals.append("Düzenli kullanım ve ödeme profili")
+
+    return signals
+
+
+class ChurnPredictor:
+    """Eğitilmiş churn modelini yükleyip güvenli tekil/toplu tahmin yapar."""
+
+    def __init__(self, model_path: str | Path | None = None) -> None:
+        self.model_path = Path(model_path) if model_path is not None else DEFAULT_MODEL_PATH
+        if not self.model_path.exists():
+            raise FileNotFoundError(
+                f"Churn model dosyası bulunamadı: {self.model_path}. "
+                "Önce `python -m ml.train_churn` çalıştırın."
+            )
+        artifact = joblib.load(self.model_path)
+        self.pipeline = artifact["pipeline"]
+        self.thresholds = artifact["thresholds"]
+        self.model_name = artifact["model_name"]
+        self.version = artifact.get("version", "1.0.0")
+
+    def classify_risk_level(self, probability: float) -> str:
+        """Tüm aboneler için aynı doğrulama eşiklerini uygular (İK-002)."""
+        if probability < float(self.thresholds["low_max"]):
+            return "Düşük"
+        if probability < float(self.thresholds["medium_max"]):
+            return "Orta"
+        return "Yüksek"
+
+    def predict_one(self, record: dict[str, Any]) -> dict[str, Any]:
+        return self.predict_batch([record])[0]
+
+    def predict_batch(self, records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Geçerli kayıtlar için toplu tahmin üretir; hatalı kayıtta sahte puan üretmez (FR-015)."""
+        results: list[dict[str, Any] | None] = [None] * len(records)
+        valid_indices: list[int] = []
+        valid_rows: list[dict[str, Any]] = []
+
+        for idx, rec in enumerate(records):
+            row_errors = validate_subscriber_row(rec, row_num=idx + 1, expect_label=False)
+            if row_errors:
+                results[idx] = {
+                    "status": "failed",
+                    "churn_probability": None,
+                    "risk_level": None,
+                    "risk_signals": [],
+                    "primary_risk_signal": None,
+                    "error": "; ".join(e.message for e in row_errors),
+                }
+            else:
+                valid_indices.append(idx)
+                valid_rows.append({col: rec.get(col, "") for col in STRUCTURED_INPUT_COLUMNS})
+
+        if valid_rows:
+            try:
+                batch_df = pd.DataFrame(valid_rows, columns=list(STRUCTURED_INPUT_COLUMNS))
+                probs = self.pipeline.predict_proba(batch_df)[:, 1]
+                for pos, prob in zip(valid_indices, probs):
+                    prob_val = round(float(prob), 4)
+                    signals = _derive_risk_signals(records[pos])
+                    results[pos] = {
+                        "status": "completed",
+                        "churn_probability": prob_val,
+                        "risk_level": self.classify_risk_level(prob_val),
+                        "risk_signals": signals,
+                        "primary_risk_signal": signals[0],
+                        "error": None,
+                    }
+            except Exception as exc:
+                for pos in valid_indices:
+                    results[pos] = {
+                        "status": "failed",
+                        "churn_probability": None,
+                        "risk_level": None,
+                        "risk_signals": [],
+                        "primary_risk_signal": None,
+                        "error": f"Risk tahmini tamamlanamadı: {exc}",
+                    }
+
+        return [r for r in results if r is not None]

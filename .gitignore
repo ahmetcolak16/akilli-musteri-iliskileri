@@ -7,7 +7,8 @@ __pycache__/
 .mypy_cache/
 *.egg-info/
 
-# Yerel model ikili dosyaları
+# Yerel Hugging Face ve model ikili dosyaları
+.hf_cache/
 ml/artifacts/*.joblib
 
 # Ortam / gizli bilgiler

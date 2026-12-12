@@ -1,0 +1,87 @@
+{
+  "description": "Demo Müdahale Sonuçları örnek senaryo verisi. Eğitim etiketi (churned_next_30d) ve yetkilinin onay/ret kararından (officer_decision) tamamen bağımsızdır (İK-005).",
+  "scenario_settings": {
+    "followup_window_start_rule": "intervention_approval_date",
+    "followup_window_days": 30,
+    "note": "Takip başlangıcı ve süresi ekip kararına göre değiştirilebilir senaryo ayarlarıdır."
+  },
+  "outcome_definitions": {
+    "Geri döndü": "Riskli müşteri ayrılmaktan vazgeçti veya ayrıldıktan sonra takip süresi içinde yeniden abone oldu.",
+    "Dönmedi": "Müşteri ayrıldı ve takip süresi içinde yeniden abone olmadı.",
+    "Sonuç bekliyor": "Takip süreci devam ediyor ve sonuç henüz kesinleşmedi."
+  },
+  "records": [
+    {
+      "intervention_id": "INT-001",
+      "subscriber_id": "DEMO-001",
+      "full_name": "Deniz Örnek",
+      "subscription_plan": "Premium",
+      "offer_type": "Özel Müşteri Temsilcisi Görüşmesi + %15 İndirim",
+      "officer_decision": "Onaylandı",
+      "scenario_outcome": "Geri döndü",
+      "resubscribed_in_followup": false,
+      "followup_7d_logins": 3,
+      "note": "Riskli abone görüşme sonrasında ayrılmaktan vazgeçip aktif kaldı (sentetik senaryo)."
+    },
+    {
+      "intervention_id": "INT-002",
+      "subscriber_id": "DEMO-012",
+      "full_name": "Elif Kaya",
+      "subscription_plan": "Basic",
+      "offer_type": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
+      "officer_decision": "Onaylandı",
+      "scenario_outcome": "Geri döndü",
+      "resubscribed_in_followup": true,
+      "followup_7d_logins": 2,
+      "note": "Aynı indirim teklifinde dönem sonu ayrılıp takip süresi içinde yeniden abone oldu; geçmiş churn etiketi 1 olsa da müdahale sonucu 'Geri döndü' (sentetik senaryo)."
+    },
+    {
+      "intervention_id": "INT-003",
+      "subscriber_id": "DEMO-017",
+      "full_name": "Onur Arslan",
+      "subscription_plan": "Standard",
+      "offer_type": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
+      "officer_decision": "Onaylandı",
+      "scenario_outcome": "Dönmedi",
+      "resubscribed_in_followup": false,
+      "followup_7d_logins": 0,
+      "note": "Aynı indirim teklifine rağmen abone ayrıldı ve takip süresi içinde yeniden abone olmadı (sentetik senaryo)."
+    },
+    {
+      "intervention_id": "INT-004",
+      "subscriber_id": "DEMO-002",
+      "full_name": "Ece Yıldız",
+      "subscription_plan": "Premium",
+      "offer_type": "Öncelikli Teknik Destek Görüşmesi",
+      "officer_decision": "Onaylandı",
+      "scenario_outcome": "Sonuç bekliyor",
+      "resubscribed_in_followup": null,
+      "followup_7d_logins": 1,
+      "note": "Teknik destek bileti açık, takip penceresi devam ediyor (sentetik senaryo)."
+    },
+    {
+      "intervention_id": "INT-005",
+      "subscriber_id": "DEMO-003",
+      "full_name": "Kerem Aksoy",
+      "subscription_plan": "Standard",
+      "offer_type": "Esnek Ödeme Planı ve Fatura Desteği",
+      "officer_decision": "Onaylandı",
+      "scenario_outcome": "Geri döndü",
+      "resubscribed_in_followup": false,
+      "followup_7d_logins": 2,
+      "note": "Fatura iadesi ve taksit planı sonrası ayrılmaktan vazgeçti (sentetik senaryo)."
+    },
+    {
+      "intervention_id": "INT-006",
+      "subscriber_id": "DEMO-004",
+      "full_name": "Derya Kılıç",
+      "subscription_plan": "Basic",
+      "offer_type": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+      "officer_decision": "Reddedildi",
+      "scenario_outcome": "Dönmedi",
+      "resubscribed_in_followup": false,
+      "followup_7d_logins": 0,
+      "note": "Yetkili öneriyi reddetti; abone ayrıldı ve takip süresi içinde geri dönmedi (sentetik senaryo)."
+    }
+  ]
+}

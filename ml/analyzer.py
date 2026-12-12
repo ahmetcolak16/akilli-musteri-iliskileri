@@ -1,0 +1,115 @@
+"""Birleşik abone analiz akışı (Churn + Sadakat + Laya + Müdahale Önerisi).
+
+Abdulsamet Pamuk'un FastAPI arka ucu ile doğrudan bütünleştirme için tek giriş noktasıdır.
+"""
+
+from __future__ import annotations
+
+import time
+from pathlib import Path
+from typing import Any
+
+from ml.churn_service import ChurnPredictor
+from ml.interventions import ScenarioConstraints, recommend_batch
+from ml.laya_classifier import LayaSupportClassifier
+from ml.loyalty import compute_loyalty_indicators
+
+
+class SubscriberAnalyzer:
+    """Abone kayıtlarını uçtan uca analiz eder; kısmi hataları güvenli biçimde izole eder."""
+
+    def __init__(
+        self,
+        model_path: str | Path | None = None,
+        laya_classifier: LayaSupportClassifier | None = None,
+        use_laya: bool = True,
+        loyalty_weights: dict[str, float] | None = None,
+        constraints: ScenarioConstraints | None = None,
+    ) -> None:
+        self.churn_predictor = ChurnPredictor(model_path=model_path)
+        self.use_laya = use_laya
+        self.laya_classifier = laya_classifier if laya_classifier is not None else LayaSupportClassifier()
+        self.loyalty_weights = loyalty_weights
+        self.constraints = constraints if constraints is not None else ScenarioConstraints()
+
+    def analyze_subscriber(self, record: dict[str, Any]) -> dict[str, Any]:
+        return self.analyze_batch([record])["subscribers"][0]
+
+    def analyze_batch(self, records: list[dict[str, Any]]) -> dict[str, Any]:
+        t0 = time.perf_counter()
+
+        churn_results = self.churn_predictor.predict_batch(records)
+
+        loyalty_results: list[dict[str, Any]] = []
+        for rec in records:
+            try:
+                loyalty_results.append(compute_loyalty_indicators(rec, weights=self.loyalty_weights))
+            except Exception as exc:
+                loyalty_results.append(
+                    {
+                        "error": str(exc),
+                        "usage_continuity": {"trend": "Bilinmiyor", "logins_last_30d": 0},
+                        "subscription_tenure": {"level": "Bilinmiyor", "summary": "Hesaplanamadı"},
+                        "payment_regularity": {"has_data": False, "late_payments_last_90d": 0},
+                        "combined_loyalty_score": None,
+                        "plan_priority": {"tier": str(rec.get("subscription_plan", "")), "rank": 1, "label": "Standart Öncelik"},
+                    }
+                )
+
+        messages = [rec.get("latest_support_message") for rec in records]
+        if self.use_laya:
+            laya_results = self.laya_classifier.classify_batch(messages)
+        else:
+            laya_results = [
+                LayaSupportClassifier.no_message_result()
+                if not str(m or "").strip()
+                else LayaSupportClassifier.failure_result("Laya devre dışı bırakıldı.")
+                for m in messages
+            ]
+
+        combined_items = [
+            {
+                "record": rec,
+                "churn": ch,
+                "loyalty": loy,
+                "laya": lay,
+            }
+            for rec, ch, loy, lay in zip(records, churn_results, loyalty_results, laya_results)
+        ]
+
+        interventions, budget_summary = recommend_batch(combined_items, constraints=self.constraints)
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+        subscribers_out: list[dict[str, Any]] = []
+        for item, inter in zip(combined_items, interventions):
+            rec = item["record"]
+            subscribers_out.append(
+                {
+                    "subscriber_id": rec.get("subscriber_id"),
+                    "full_name": rec.get("full_name"),
+                    "snapshot_date": rec.get("snapshot_date"),
+                    "subscription_plan": rec.get("subscription_plan"),
+                    "churn": item["churn"],
+                    "loyalty": item["loyalty"],
+                    "support_message_analysis": item["laya"],
+                    "intervention_recommendation": inter,
+                }
+            )
+
+        summary = {
+            "total_subscribers": len(records),
+            "churn_completed": sum(1 for c in churn_results if c["status"] == "completed"),
+            "churn_failed": sum(1 for c in churn_results if c["status"] == "failed"),
+            "laya_classified": sum(1 for l in laya_results if l["status"] == "Sınıflandırıldı"),
+            "laya_no_message": sum(1 for l in laya_results if l["status"] == "Destek mesajı yok"),
+            "laya_failed": sum(1 for l in laya_results if l["status"] == "Destek mesajı sınıflandırılamadı"),
+            "recommendations_created": sum(1 for i in interventions if i["has_recommendation"]),
+            "risk_thresholds": self.churn_predictor.thresholds,
+            "budget_and_capacity": budget_summary,
+            "elapsed_ms": elapsed_ms,
+        }
+
+        return {
+            "summary": summary,
+            "subscribers": subscribers_out,
+        }

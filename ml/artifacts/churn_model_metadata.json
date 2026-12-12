@@ -1,0 +1,155 @@
+{
+  "random_seed": 42,
+  "trained_at_utc": "2026-12-12T11:58:40.953340+00:00",
+  "versions": {
+    "scikit_learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  },
+  "splits": {
+    "train": {
+      "rows": 1819,
+      "unique_subscribers": 1200,
+      "positive_count": 478,
+      "positive_rate": 0.2628
+    },
+    "validation": {
+      "rows": 596,
+      "unique_subscribers": 400,
+      "positive_count": 157,
+      "positive_rate": 0.2634
+    },
+    "test": {
+      "rows": 585,
+      "unique_subscribers": 400,
+      "positive_count": 160,
+      "positive_rate": 0.2735
+    }
+  },
+  "model_comparison_validation": [
+    {
+      "model_name": "DummyClassifier",
+      "is_baseline": true,
+      "val_roc_auc": 0.5,
+      "val_pr_auc": 0.2634,
+      "val_brier": 0.194,
+      "fit_time_sec": 0.0129,
+      "predict_1000_ms": 12.8
+    },
+    {
+      "model_name": "LogisticRegression",
+      "is_baseline": false,
+      "val_roc_auc": 0.8966,
+      "val_pr_auc": 0.7154,
+      "val_brier": 0.1121,
+      "fit_time_sec": 0.0343,
+      "predict_1000_ms": 12.4
+    },
+    {
+      "model_name": "DecisionTreeClassifier",
+      "is_baseline": false,
+      "val_roc_auc": 0.8671,
+      "val_pr_auc": 0.6541,
+      "val_brier": 0.1259,
+      "fit_time_sec": 0.0234,
+      "predict_1000_ms": 11.95
+    },
+    {
+      "model_name": "RandomForestClassifier",
+      "is_baseline": false,
+      "val_roc_auc": 0.884,
+      "val_pr_auc": 0.6827,
+      "val_brier": 0.1175,
+      "fit_time_sec": 0.3121,
+      "predict_1000_ms": 51.48
+    },
+    {
+      "model_name": "HistGradientBoostingClassifier",
+      "is_baseline": false,
+      "val_roc_auc": 0.8605,
+      "val_pr_auc": 0.6249,
+      "val_brier": 0.1403,
+      "fit_time_sec": 0.2388,
+      "predict_1000_ms": 14.44
+    },
+    {
+      "model_name": "XGBoost",
+      "is_baseline": false,
+      "val_roc_auc": 0.8538,
+      "val_pr_auc": 0.6156,
+      "val_brier": 0.1485,
+      "fit_time_sec": 0.1884,
+      "predict_1000_ms": 9.86
+    }
+  ],
+  "top2_candidates": [
+    "LogisticRegression",
+    "RandomForestClassifier"
+  ],
+  "hyperparameter_tuning": [
+    {
+      "model_name": "LogisticRegression",
+      "best_cv_roc_auc": 0.8883,
+      "best_params": {
+        "classifier__C": 0.1,
+        "classifier__class_weight": "balanced"
+      },
+      "val_roc_auc": 0.8961,
+      "val_pr_auc": 0.7164,
+      "val_brier": 0.1339,
+      "tune_time_sec": 3.368,
+      "predict_1000_ms": 11.35
+    },
+    {
+      "model_name": "RandomForestClassifier",
+      "best_cv_roc_auc": 0.889,
+      "best_params": {
+        "classifier__max_depth": null,
+        "classifier__min_samples_leaf": 15,
+        "classifier__n_estimators": 150
+      },
+      "val_roc_auc": 0.8873,
+      "val_pr_auc": 0.693,
+      "val_brier": 0.1164,
+      "tune_time_sec": 3.738,
+      "predict_1000_ms": 56.15
+    }
+  ],
+  "selected_model": {
+    "model_name": "LogisticRegression",
+    "val_roc_auc": 0.8961,
+    "val_pr_auc": 0.7164,
+    "val_brier": 0.1339,
+    "predict_1000_ms": 11.35
+  },
+  "risk_thresholds": {
+    "low_max": 0.35,
+    "medium_max": 0.75,
+    "rule": "Düşük: p < 0.35, Orta: 0.35 <= p < 0.75, Yüksek: p >= 0.75",
+    "validation_tier_calibration": {
+      "Düşük": {
+        "count": 298,
+        "share": 0.5,
+        "observed_churn_rate": 0.0268
+      },
+      "Orta": {
+        "count": 177,
+        "share": 0.297,
+        "observed_churn_rate": 0.3164
+      },
+      "Yüksek": {
+        "count": 121,
+        "share": 0.203,
+        "observed_churn_rate": 0.7686
+      }
+    }
+  },
+  "held_out_test_metrics": {
+    "roc_auc": 0.893,
+    "pr_auc": 0.7237,
+    "brier": 0.1387,
+    "nfr_016_target": 0.75,
+    "nfr_016_passed": true
+  }
+}

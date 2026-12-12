@@ -1,5 +1,7 @@
 scikit-learn==1.9.1
+xgboost==3.4.1
 pandas==3.1.2
 numpy==2.5.5
 joblib==1.6.0
 pytest==9.2.0
+laya==0.4.34

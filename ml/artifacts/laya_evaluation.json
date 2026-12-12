@@ -1,0 +1,128 @@
+{
+  "model_id": "convaiinnovations/laya-multilingual",
+  "revision": "1720e3e",
+  "device": "cpu",
+  "eval_count": 120,
+  "elapsed_sec": 38.461,
+  "ms_per_message": 320.51,
+  "category_metrics": {
+    "macro_f1": 0.7675,
+    "accuracy": 0.7833,
+    "nfr_020_target": 0.7,
+    "nfr_020_passed": true,
+    "labels": [
+      "Ödeme",
+      "Teknik Sorun",
+      "İptal Talebi",
+      "Diğer"
+    ],
+    "per_class": {
+      "Ödeme": {
+        "precision": 0.9286,
+        "recall": 0.4333,
+        "f1": 0.5909,
+        "support": 30
+      },
+      "Teknik Sorun": {
+        "precision": 0.7273,
+        "recall": 0.8,
+        "f1": 0.7619,
+        "support": 30
+      },
+      "İptal Talebi": {
+        "precision": 0.8571,
+        "recall": 1.0,
+        "f1": 0.9231,
+        "support": 30
+      },
+      "Diğer": {
+        "precision": 0.7105,
+        "recall": 0.9,
+        "f1": 0.7941,
+        "support": 30
+      }
+    },
+    "confusion_matrix": [
+      [
+        13,
+        6,
+        4,
+        7
+      ],
+      [
+        1,
+        24,
+        1,
+        4
+      ],
+      [
+        0,
+        0,
+        30,
+        0
+      ],
+      [
+        0,
+        3,
+        0,
+        27
+      ]
+    ]
+  },
+  "cancellation_intent_metrics": {
+    "macro_f1": 0.9026,
+    "accuracy": 0.9083,
+    "labels": [
+      "Evet",
+      "Hayır"
+    ],
+    "confusion_matrix": [
+      [
+        40,
+        9
+      ],
+      [
+        2,
+        69
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "message_id": "MSG-001",
+      "message_text": "Bu ay kredi kartımdan iki kez ücret çekilmiş, fazla ödemenin iadesini istiyorum.",
+      "true_category": "Ödeme",
+      "pred_category": "Ödeme",
+      "true_cancellation_intent": "Hayır",
+      "pred_cancellation_intent": "Hayır",
+      "rationale": "Mesaj 'Ödeme' kategorisinde sınıflandırıldı; iptal niyeti 'Hayır' olarak işaretlendi."
+    },
+    {
+      "message_id": "MSG-031",
+      "message_text": "Son güncellemeden sonra masaüstü uygulaması açılışta çöküyor.",
+      "true_category": "Teknik Sorun",
+      "pred_category": "Teknik Sorun",
+      "true_cancellation_intent": "Hayır",
+      "pred_cancellation_intent": "Hayır",
+      "rationale": "Mesaj 'Teknik Sorun' kategorisinde sınıflandırıldı; iptal niyeti 'Hayır' olarak işaretlendi."
+    },
+    {
+      "message_id": "MSG-061",
+      "message_text": "Aboneliğimi nasıl iptal edebilirim? Ay sonunda yenileme yapılmasını istemiyorum.",
+      "true_category": "İptal Talebi",
+      "pred_category": "İptal Talebi",
+      "true_cancellation_intent": "Evet",
+      "pred_cancellation_intent": "Evet",
+      "rationale": "Mesaj 'İptal Talebi' kategorisinde sınıflandırıldı; iptal niyeti 'Evet' olarak işaretlendi."
+    },
+    {
+      "message_id": "MSG-091",
+      "message_text": "Basic paketten Standard pakete geçersem mevcut kayıtlarım korunur mu?",
+      "true_category": "Diğer",
+      "pred_category": "Diğer",
+      "true_cancellation_intent": "Hayır",
+      "pred_cancellation_intent": "Hayır",
+      "rationale": "Mesaj 'Diğer' kategorisinde sınıflandırıldı; iptal niyeti 'Hayır' olarak işaretlendi."
+    }
+  ]
+}
