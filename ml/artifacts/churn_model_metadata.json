@@ -1,6 +1,6 @@
 {
   "random_seed": 42,
-  "trained_at_utc": "2026-12-12T11:58:40.953340+00:00",
+  "trained_at_utc": "2026-12-12T14:26:13.751272+00:00",
   "versions": {
     "scikit_learn": "1.9.1",
     "xgboost": "3.4.1",
@@ -34,8 +34,8 @@
       "val_roc_auc": 0.5,
       "val_pr_auc": 0.2634,
       "val_brier": 0.194,
-      "fit_time_sec": 0.0129,
-      "predict_1000_ms": 12.8
+      "fit_time_sec": 0.0122,
+      "predict_1000_ms": 6.6
     },
     {
       "model_name": "LogisticRegression",
@@ -43,8 +43,8 @@
       "val_roc_auc": 0.8966,
       "val_pr_auc": 0.7154,
       "val_brier": 0.1121,
-      "fit_time_sec": 0.0343,
-      "predict_1000_ms": 12.4
+      "fit_time_sec": 0.0187,
+      "predict_1000_ms": 6.09
     },
     {
       "model_name": "DecisionTreeClassifier",
@@ -52,8 +52,8 @@
       "val_roc_auc": 0.8671,
       "val_pr_auc": 0.6541,
       "val_brier": 0.1259,
-      "fit_time_sec": 0.0234,
-      "predict_1000_ms": 11.95
+      "fit_time_sec": 0.0124,
+      "predict_1000_ms": 6.49
     },
     {
       "model_name": "RandomForestClassifier",
@@ -61,8 +61,8 @@
       "val_roc_auc": 0.884,
       "val_pr_auc": 0.6827,
       "val_brier": 0.1175,
-      "fit_time_sec": 0.3121,
-      "predict_1000_ms": 51.48
+      "fit_time_sec": 0.2,
+      "predict_1000_ms": 33.41
     },
     {
       "model_name": "HistGradientBoostingClassifier",
@@ -70,8 +70,8 @@
       "val_roc_auc": 0.8605,
       "val_pr_auc": 0.6249,
       "val_brier": 0.1403,
-      "fit_time_sec": 0.2388,
-      "predict_1000_ms": 14.44
+      "fit_time_sec": 0.1804,
+      "predict_1000_ms": 12.61
     },
     {
       "model_name": "XGBoost",
@@ -79,8 +79,8 @@
       "val_roc_auc": 0.8538,
       "val_pr_auc": 0.6156,
       "val_brier": 0.1485,
-      "fit_time_sec": 0.1884,
-      "predict_1000_ms": 9.86
+      "fit_time_sec": 0.1616,
+      "predict_1000_ms": 10.62
     }
   ],
   "top2_candidates": [
@@ -90,16 +90,16 @@
   "hyperparameter_tuning": [
     {
       "model_name": "LogisticRegression",
-      "best_cv_roc_auc": 0.8883,
+      "best_cv_roc_auc": 0.8879,
       "best_params": {
-        "classifier__C": 0.1,
-        "classifier__class_weight": "balanced"
+        "classifier__C": 0.05,
+        "classifier__class_weight": null
       },
-      "val_roc_auc": 0.8961,
-      "val_pr_auc": 0.7164,
-      "val_brier": 0.1339,
-      "tune_time_sec": 3.368,
-      "predict_1000_ms": 11.35
+      "val_roc_auc": 0.8956,
+      "val_pr_auc": 0.7108,
+      "val_brier": 0.1132,
+      "tune_time_sec": 4.145,
+      "predict_1000_ms": 6.93
     },
     {
       "model_name": "RandomForestClassifier",
@@ -112,43 +112,45 @@
       "val_roc_auc": 0.8873,
       "val_pr_auc": 0.693,
       "val_brier": 0.1164,
-      "tune_time_sec": 3.738,
-      "predict_1000_ms": 56.15
+      "tune_time_sec": 2.853,
+      "predict_1000_ms": 34.04
     }
   ],
   "selected_model": {
     "model_name": "LogisticRegression",
-    "val_roc_auc": 0.8961,
-    "val_pr_auc": 0.7164,
-    "val_brier": 0.1339,
-    "predict_1000_ms": 11.35
+    "variant": "untuned",
+    "val_roc_auc": 0.8966,
+    "val_pr_auc": 0.7154,
+    "val_brier": 0.1121,
+    "predict_1000_ms": 6.09,
+    "selection_rationale": "En yüksek doğrulama ROC-AUC (0.8966) bandı (+/- 0.003) içindeki optimize edilmiş ve edilmemiş Top-2 adayları arasında en düşük Brier skoru (olasılık kalibrasyonu = 0.1121) ve yüksek ROC-AUC (0.8966) değerine sahip 'LogisticRegression' (untuned) seçildi."
   },
   "risk_thresholds": {
-    "low_max": 0.35,
-    "medium_max": 0.75,
-    "rule": "Düşük: p < 0.35, Orta: 0.35 <= p < 0.75, Yüksek: p >= 0.75",
+    "low_max": 0.16,
+    "medium_max": 0.54,
+    "rule": "Düşük: p < 0.16, Orta: 0.16 <= p < 0.54, Yüksek: p >= 0.54",
     "validation_tier_calibration": {
       "Düşük": {
-        "count": 298,
-        "share": 0.5,
-        "observed_churn_rate": 0.0268
+        "count": 297,
+        "share": 0.4983,
+        "observed_churn_rate": 0.0269
       },
       "Orta": {
-        "count": 177,
-        "share": 0.297,
-        "observed_churn_rate": 0.3164
+        "count": 180,
+        "share": 0.302,
+        "observed_churn_rate": 0.3278
       },
       "Yüksek": {
-        "count": 121,
-        "share": 0.203,
-        "observed_churn_rate": 0.7686
+        "count": 119,
+        "share": 0.1997,
+        "observed_churn_rate": 0.7563
       }
     }
   },
   "held_out_test_metrics": {
-    "roc_auc": 0.893,
-    "pr_auc": 0.7237,
-    "brier": 0.1387,
+    "roc_auc": 0.8957,
+    "pr_auc": 0.7392,
+    "brier": 0.1174,
     "nfr_016_target": 0.75,
     "nfr_016_passed": true
   }

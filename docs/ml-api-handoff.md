@@ -47,39 +47,43 @@ result = analyzer.analyze_batch(validated_records)
 
 - **Girdi Alanları:** `BMT315_Gorev_Plani.md` §2’deki 12 CSV sütunu.
 - **Sadakat Süresi Kuralı:** `subscription_started_at` yeniden abone olan müşterilerde mevcut kesintisiz ücretli abonelik döneminin başlangıcını gösterdiği için `ml/loyalty.py` bu tarihten itibaren süre hesaplar.
-- **Performans (NFR-002):** `subscribers_1000.csv` (1.000 abone, 212 destek mesajı) CPU üzerinde **`3,982 saniye`** içinde tamamlanır (sınır: `<= 60 saniye`).
+- **Performans (NFR-002):** `subscribers_1000.csv` (1.000 abone, 212 mesaj / 16 benzersiz) CPU üzerinde **`2,454 saniye`**, 212 tamamen benzersiz destek mesajlı çeşitli stres senaryosu ise **`37,032 saniye`** içinde tamamlanır (sınır: `<= 60 saniye`).
+- **Toplu Çıkarım Hizalama Garantisi:** Laya toplu tahmin beklenenden az çıktı döndürse bile tekil yedek çıkarıma düşülür; hiçbir abone düşürülmez, girdi-çıktı sayısı her zaman birebir eşleşir.
+- **Sadakat Giriş Doğrulaması:** Geçersiz kayıtlar (ör. `late_payments_last_90d > payments_due_last_90d`) `validate_subscriber_row` ile reddedilir ve sahte puan yerine `loyalty.status = "failed"` döner.
 
 ---
 
 ## 3. Çıktı JSON Yapısı ve Uç Durum Sözleşmeleri
 
-### 3.1 Normal Akış (`DEMO-001`)
+### 3.1 Normal Akış (`DEMO-003` — Yüksek Riskli ve İptal Sinyalli Abone)
 
 ```json
 {
-  "subscriber_id": "DEMO-001",
-  "full_name": "Deniz Örnek",
+  "subscriber_id": "DEMO-003",
+  "full_name": "Kerem Aksoy",
   "snapshot_date": "2026-12-07",
-  "subscription_plan": "Premium",
+  "subscription_plan": "Standard",
   "churn": {
     "status": "completed",
-    "churn_probability": 0.684,
-    "risk_level": "Orta",
+    "churn_probability": 0.6767,
+    "risk_level": "Yüksek",
     "risk_signals": [
-      "Giriş sıklığı önceki döneme göre belirgin düştü (14 -> 1)",
-      "14 gündür aktif oturum yok",
-      "Aylık kullanım süresi çok düşük (18 dk)",
-      "Son 90 günde 1/3 gecikmiş ödeme"
+      "Giriş sıklığı önceki döneme göre belirgin düştü (11 -> 2)",
+      "18 gündür aktif oturum yok",
+      "Aylık kullanım süresi çok düşük (30 dk)",
+      "Son 90 günde 2/3 gecikmiş ödeme"
     ],
-    "primary_risk_signal": "Giriş sıklığı önceki döneme göre belirgin düştü (14 -> 1)",
+    "primary_risk_signal": "Giriş sıklığı önceki döneme göre belirgin düştü (11 -> 2)",
     "error": null
   },
   "loyalty": {
-    "usage_continuity": { "score": 6.3, "level": "Düşük", "trend": "Düşüş" },
-    "subscription_tenure": { "days": 272, "months": 8.9, "level": "Yerleşik" },
-    "payment_regularity": { "has_data": true, "status": "Kısmen Gecikmeli", "score": 66.7 },
-    "combined_loyalty_score": 35.2,
-    "plan_priority": { "tier": "Premium", "rank": 3, "label": "Yüksek Öncelik" }
+    "status": "completed",
+    "error": null,
+    "usage_continuity": { "score": 12.8, "level": "Düşük", "trend": "Düşüş" },
+    "subscription_tenure": { "days": 189, "months": 6.2, "level": "Yerleşik" },
+    "payment_regularity": { "has_data": true, "status": "Düzensiz", "score": 33.3 },
+    "combined_loyalty_score": 23.2,
+    "plan_priority": { "tier": "Standard", "rank": 2, "label": "Orta Öncelik" }
   },
   "support_message_analysis": {
     "status": "Sınıflandırıldı",
@@ -93,6 +97,7 @@ result = analyzer.analyze_batch(validated_records)
     "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
     "estimated_cost_try": 0.0,
     "support_slots_required": 1,
+    "rationale": "Yüksek ayrılma riski ve son 90 gündeki ödeme gecikmesi nedeniyle esnek ödeme planı ve fatura desteği önerildi.",
     "constraint_applied": false
   }
 }
@@ -124,7 +129,7 @@ result = analyzer.analyze_batch(validated_records)
 }
 ```
 
-### 3.4 Risk Modeli Hatası Durumu (`FR-015`, `FR-053`, `NFR-015`)
+### 3.4 Geçersiz Veri Hatası Durumu (`churn` ve `loyalty` — `FR-015`, `FR-053`, `NFR-015`)
 
 ```json
 "churn": {
@@ -134,6 +139,15 @@ result = analyzer.analyze_batch(validated_records)
   "risk_signals": [],
   "primary_risk_signal": null,
   "error": "Geciken ödeme sayısı toplam ödeme sayısını aşamaz."
+},
+"loyalty": {
+  "status": "failed",
+  "error": "Geciken ödeme sayısı toplam ödeme sayısını aşamaz.",
+  "usage_continuity": null,
+  "subscription_tenure": null,
+  "payment_regularity": null,
+  "combined_loyalty_score": null,
+  "scenario_weights_used": null
 }
 ```
 
@@ -167,5 +181,5 @@ result = analyzer.analyze_batch(validated_records)
 ## 4. Demo Müdahale Sonuçları (`data/examples/demo_intervention_outcomes.json`)
 
 - **İK-005 Kuralı:** `churned_next_30d` (eğitim etiketi), `officer_decision` (`Onaylandı` / `Reddedildi`) ve `scenario_outcome` (`Geri döndü` / `Dönmedi` / `Sonuç bekliyor`) birbirinden bağımsız alanlardır.
-- Takip penceresinin başlangıç kuralı ve uzunluğu `scenario_settings` altında değiştirilebilir senaryo ayarları olarak saklanır.
+- Takip penceresinin başlangıç kuralı (`followup_window_start_rule`) ve süresi (`followup_window_days`) ekip kararı ile kesinleştirilmek üzere hem `ScenarioConstraints` içinde hem `demo_intervention_outcomes.json` `scenario_settings` bölümünde `null` / değiştirilebilir parametre (`configurable: true`) olarak bırakılmıştır.
 - Aynı teklif türünde (`Özel Tutundurma İndirimi (%20 - 1 Ay)`) hem ayrılıp takip içinde yeniden abone olarak `Geri döndü` (`DEMO-012`) hem `Dönmedi` (`DEMO-017`) sonucu gösterilmiştir.

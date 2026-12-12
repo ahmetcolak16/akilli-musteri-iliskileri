@@ -107,6 +107,10 @@ class ChurnPredictor:
             try:
                 batch_df = pd.DataFrame(valid_rows, columns=list(STRUCTURED_INPUT_COLUMNS))
                 probs = self.pipeline.predict_proba(batch_df)[:, 1]
+                if len(probs) != len(valid_indices):
+                    raise ValueError(
+                        f"Model çıktı sayısı ({len(probs)}) beklenen kayıt sayısı ({len(valid_indices)}) ile eşleşmiyor."
+                    )
                 for pos, prob in zip(valid_indices, probs):
                     prob_val = round(float(prob), 4)
                     signals = _derive_risk_signals(records[pos])
@@ -129,4 +133,19 @@ class ChurnPredictor:
                         "error": f"Risk tahmini tamamlanamadı: {exc}",
                     }
 
-        return [r for r in results if r is not None]
+        final_results: list[dict[str, Any]] = []
+        for res in results:
+            if res is None:
+                final_results.append(
+                    {
+                        "status": "failed",
+                        "churn_probability": None,
+                        "risk_level": None,
+                        "risk_signals": [],
+                        "primary_risk_signal": None,
+                        "error": "Risk tahmini sonucu üretilemedi.",
+                    }
+                )
+            else:
+                final_results.append(res)
+        return final_results

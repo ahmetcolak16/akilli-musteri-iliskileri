@@ -11,6 +11,8 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 from typing import Any
 
+from ml.schema import validate_subscriber_row
+
 DEFAULT_LOYALTY_WEIGHTS: dict[str, float] = {
     "usage_continuity": 0.40,
     "subscription_tenure": 0.25,
@@ -150,6 +152,17 @@ def compute_payment_regularity(
     late_payments_last_90d: int,
 ) -> dict[str, Any]:
     """Ödeme sayılarına bakarak ödeme düzenini hesaplar."""
+    if payments_due_last_90d < 0 or late_payments_last_90d < 0:
+        raise ValueError(
+            f"Geçersiz ödeme verisi: payments_due_last_90d ({payments_due_last_90d}) ve "
+            f"late_payments_last_90d ({late_payments_last_90d}) negatif olamaz."
+        )
+    if late_payments_last_90d > payments_due_last_90d:
+        raise ValueError(
+            f"Geçersiz ödeme verisi: late_payments_last_90d ({late_payments_last_90d}) "
+            f"payments_due_last_90d ({payments_due_last_90d}) değerinden büyük olamaz."
+        )
+
     if payments_due_last_90d == 0:
         return {
             "has_data": False,
@@ -193,6 +206,21 @@ def compute_loyalty_indicators(
     weights: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """Bir abone kaydı için 3 sadakat göstergesini, birleşik puanı ve paket önceliğini üretir."""
+    normalized = {k: ("" if v is None else str(v)) for k, v in record.items()}
+    row_errors = validate_subscriber_row(normalized, row_num=1, expect_label=False)
+    if row_errors:
+        plan_raw = str(record.get("subscription_plan") or "").strip()
+        return {
+            "status": "failed",
+            "error": "; ".join(err.message for err in row_errors),
+            "usage_continuity": None,
+            "subscription_tenure": None,
+            "payment_regularity": None,
+            "combined_loyalty_score": None,
+            "scenario_weights_used": None,
+            "plan_priority": PLAN_PRIORITY.get(plan_raw),
+        }
+
     active_weights = dict(DEFAULT_LOYALTY_WEIGHTS if weights is None else weights)
 
     snapshot_dt = _parse_date(record["snapshot_date"])
@@ -248,6 +276,8 @@ def compute_loyalty_indicators(
     )
 
     return {
+        "status": "completed",
+        "error": None,
         "usage_continuity": usage,
         "subscription_tenure": tenure,
         "payment_regularity": payment,

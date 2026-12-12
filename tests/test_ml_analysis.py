@@ -13,14 +13,15 @@ import pytest
 
 from ml.analyzer import SubscriberAnalyzer
 from ml.churn_service import ChurnPredictor
-from ml.interventions import NO_INTERVENTION_MESSAGE, ScenarioConstraints
+from ml.interventions import NO_INTERVENTION_MESSAGE, ScenarioConstraints, recommend_batch
 from ml.laya_classifier import (
     CLASSIFICATION_FAILED_STATUS,
+    CLASSIFIED_STATUS,
     NO_MESSAGE_STATUS,
     UNDETERMINED_VALUE,
     LayaSupportClassifier,
 )
-from ml.loyalty import compute_loyalty_indicators
+from ml.loyalty import compute_loyalty_indicators, compute_payment_regularity
 from ml.schema import LABEL_COLUMN
 from ml.train_churn import train_and_evaluate
 
@@ -97,6 +98,9 @@ def test_six_model_comparison_tuning_and_nfr016_passed() -> None:
 
     assert meta["held_out_test_metrics"]["roc_auc"] >= 0.75
     assert meta["held_out_test_metrics"]["nfr_016_passed"] is True
+    assert meta["selected_model"]["val_roc_auc"] >= 0.89
+    assert meta["selected_model"]["val_brier"] <= 0.12
+    assert meta["selected_model"]["selection_rationale"]
     assert len(meta["model_comparison_validation"]) == 6
     assert len(meta["top2_candidates"]) == 2
     assert len(meta["hyperparameter_tuning"]) == 2
@@ -199,6 +203,20 @@ def test_laya_evaluation_artifact_meets_nfr020() -> None:
     assert eval_data["eval_count"] >= 100
     assert eval_data["category_metrics"]["macro_f1"] >= 0.70
     assert eval_data["category_metrics"]["nfr_020_passed"] is True
+    assert eval_data["category_metrics"]["per_class"]["Ödeme"]["recall"] >= 0.70
+
+    holdout = eval_data["holdout_evaluation"]
+    assert holdout["eval_count"] >= 100
+    assert holdout["category_metrics"]["macro_f1"] >= 0.70
+    assert holdout["category_metrics"]["nfr_020_passed"] is True
+    assert holdout["category_metrics"]["per_class"]["Ödeme"]["recall"] >= 0.60
+
+    eval_csv = PROJECT_ROOT / "data" / "eval" / "support_messages_eval.csv"
+    holdout_csv = PROJECT_ROOT / "data" / "eval" / "support_messages_holdout_eval.csv"
+    with eval_csv.open("r", encoding="utf-8") as f1, holdout_csv.open("r", encoding="utf-8") as f2:
+        primary_texts = {r["message_text"].strip() for r in csv.DictReader(f1)}
+        holdout_texts = {r["message_text"].strip() for r in csv.DictReader(f2)}
+    assert primary_texts.isdisjoint(holdout_texts)
 
 
 def test_intervention_rules_budget_and_low_risk_none() -> None:
@@ -260,7 +278,13 @@ def test_demo_intervention_outcomes_separate_from_training_label() -> None:
     records = data["records"]
 
     assert "scenario_settings" in data
-    assert data["scenario_settings"]["followup_window_days"] > 0
+    assert data["scenario_settings"]["configurable"] is True
+    assert data["scenario_settings"]["followup_window_start_rule"] is None
+    assert data["scenario_settings"]["followup_window_days"] is None
+
+    constraints = ScenarioConstraints()
+    assert constraints.followup_window_start_rule is None
+    assert constraints.followup_window_days is None
 
     outcomes = {r["scenario_outcome"] for r in records}
     assert outcomes == {"Geri döndü", "Dönmedi", "Sonuç bekliyor"}
@@ -268,8 +292,170 @@ def test_demo_intervention_outcomes_separate_from_training_label() -> None:
     by_offer: dict[str, set[str]] = {}
     for r in records:
         assert LABEL_COLUMN not in r
+        assert "followup_7d_logins" not in r
+        assert "followup_window_logins" in r
         assert r["officer_decision"] in {"Onaylandı", "Reddedildi", "Beklemede"}
         by_offer.setdefault(r["offer_type"], set()).add(r["scenario_outcome"])
 
     assert any(len(vals) >= 2 for vals in by_offer.values())
     assert any(r.get("resubscribed_in_followup") is True and r["scenario_outcome"] == "Geri döndü" for r in records)
+
+
+def test_loyalty_rejects_invalid_payment_data() -> None:
+    with pytest.raises(ValueError):
+        compute_payment_regularity(3, 99)
+    with pytest.raises(ValueError):
+        compute_payment_regularity(-1, 0)
+
+    bad_rec = _sample_record(payments_due_last_90d=3, late_payments_last_90d=99)
+    loy = compute_loyalty_indicators(bad_rec)
+    assert loy["status"] == "failed"
+    assert loy["combined_loyalty_score"] is None
+    assert loy["payment_regularity"] is None
+
+    analyzer = SubscriberAnalyzer(
+        laya_classifier=LayaSupportClassifier(agent=_FakeLayaAgent()),
+        use_laya=True,
+    )
+    res = analyzer.analyze_subscriber(bad_rec)
+    assert res["churn"]["status"] == "failed"
+    assert res["loyalty"]["status"] == "failed"
+    assert res["intervention_recommendation"]["has_recommendation"] is False
+
+
+def test_intervention_rationales_cite_only_detected_signals() -> None:
+    rec_stable = _sample_record(
+        subscriber_id="SIG-1",
+        logins_last_30d=12,
+        logins_prev_30d=12,
+        usage_minutes_last_30d=250,
+        payments_due_last_90d=3,
+        late_payments_last_90d=0,
+    )
+    loy_stable = compute_loyalty_indicators(rec_stable)
+
+    # 1) Yüksek risk ama iptal niyeti/mesajı ve teknik/ödeme sorunu yok -> "iptal" kelimesi geçmemeli
+    recs, _ = recommend_batch(
+        [
+            {
+                "record": rec_stable,
+                "churn": {"status": "completed", "risk_level": "Yüksek", "churn_probability": 0.72, "risk_signals": ["Yüksek risk örneği"]},
+                "loyalty": loy_stable,
+                "laya": LayaSupportClassifier.no_message_result(),
+            },
+            # 2) Orta risk, kullanım düşüşü yok -> "kullanım düşüşü" geçmemeli
+            {
+                "record": rec_stable,
+                "churn": {"status": "completed", "risk_level": "Orta", "churn_probability": 0.35, "risk_signals": ["Orta risk örneği"]},
+                "loyalty": loy_stable,
+                "laya": LayaSupportClassifier.no_message_result(),
+            },
+            # 3) Ödeme mesajı var ama late_payments_last_90d == 0 -> "ödeme gecikmesi" geçmemeli
+            {
+                "record": rec_stable,
+                "churn": {"status": "completed", "risk_level": "Orta", "churn_probability": 0.35, "risk_signals": ["Ödeme mesajı"]},
+                "loyalty": loy_stable,
+                "laya": {
+                    "status": CLASSIFIED_STATUS,
+                    "category": "Ödeme",
+                    "cancellation_intent": "Hayır",
+                    "rationale": "Ödeme mesajı.",
+                    "laya_scores": None,
+                    "error": None,
+                },
+            },
+        ]
+    )
+
+    assert "iptal" not in recs[0]["rationale"].lower()
+    assert "kullanım düşüşü" not in recs[1]["rationale"].lower()
+    assert "iptal" not in recs[1]["rationale"].lower()
+    assert "ödeme gecikmesi" not in recs[2]["rationale"].lower()
+
+
+class _ShortBatchLayaAgent(_FakeLayaAgent):
+    """Toplu çağrıda eksik sonuç döndüren ve belirli bir mesajda tekil hata veren sahte ajan."""
+
+    def predict(self, state: dict[str, str], questions: dict[str, Any]) -> dict[str, Any]:
+        if "patlat" in state["body"].lower():
+            raise RuntimeError("Tekil mesaj işleme hatası")
+        return super().predict(state, questions)
+
+    def predict_batch(
+        self, states: list[dict[str, str]], questions: dict[str, Any], batch_size: int = 16
+    ) -> list[dict[str, Any]]:
+        # Kasıtlı olarak eksik sayıda sonuç döndürür (yalnızca ilk öğe).
+        return [super(_ShortBatchLayaAgent, self).predict(states[0], questions)]
+
+
+def test_laya_short_batch_fallback_preserves_alignment() -> None:
+    clf = LayaSupportClassifier(agent=_ShortBatchLayaAgent())
+    texts = [
+        "",
+        "Faturamda çift çekim görünüyor.",
+        "Bu mesajı patlat lütfen hata alıyorum.",
+        "Uygulama açılırken çöküyor.",
+        "Faturamda çift çekim görünüyor.",
+    ]
+    outs = clf.classify_batch(texts)
+
+    assert len(outs) == len(texts)
+    assert outs[0]["status"] == NO_MESSAGE_STATUS
+    assert outs[1]["status"] == CLASSIFIED_STATUS
+    assert outs[1]["category"] == "Ödeme"
+    assert outs[2]["status"] == CLASSIFICATION_FAILED_STATUS
+    assert outs[3]["status"] == CLASSIFIED_STATUS
+    assert outs[3]["category"] == "Teknik Sorun"
+    assert outs[4]["status"] == CLASSIFIED_STATUS
+    assert outs[4]["category"] == "Ödeme"
+
+
+def test_sample_outputs_consistency_and_diverse_benchmark() -> None:
+    bundle_path = PROJECT_ROOT / "ml" / "artifacts" / "sample_outputs.json"
+    bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+    examples = bundle["demo_small_examples"]
+
+    high_ex = examples["high_risk_with_cancel_message"]
+    assert high_ex["churn"]["risk_level"] == "Yüksek"
+    assert high_ex["support_message_analysis"]["cancellation_intent"] == "Evet"
+
+    assert examples["medium_risk_subscriber"]["churn"]["risk_level"] == "Orta"
+    assert examples["low_risk_no_intervention"]["churn"]["risk_level"] == "Düşük"
+    assert examples["low_risk_no_intervention"]["intervention_recommendation"]["has_recommendation"] is False
+
+    invalid_ex = examples["simulated_invalid_payment_failure"]
+    assert invalid_ex["churn"]["status"] == "failed"
+    assert invalid_ex["loyalty"]["status"] == "failed"
+    assert invalid_ex["loyalty"]["combined_loyalty_score"] is None
+
+    diverse_bench = bundle["batch_1000_diverse_benchmark"]
+    assert diverse_bench["unique_non_empty_messages"] >= 200
+    assert diverse_bench["nfr_002_passed"] is True
+
+
+def test_real_laya_classifier_integration() -> None:
+    clf = LayaSupportClassifier()
+    inputs = [
+        "Faturamda fazla ücret çekilmiş, iade istiyorum.",
+        "Son güncellemeden sonra uygulama açılırken sürekli çöküyor ve hata veriyor.",
+        "Üyeliğimi tamamen iptal etmek istiyorum, artık yenilenmesin.",
+        "Kullanım kılavuzunu PDF olarak nereden indirebilirim?",
+        "",
+    ]
+    outs = clf.classify_batch(inputs)
+    assert len(outs) == len(inputs)
+
+    for res in outs[:4]:
+        assert res["status"] == CLASSIFIED_STATUS
+        assert res["category"] in {"Ödeme", "Teknik Sorun", "İptal Talebi", "Diğer"}
+        assert res["cancellation_intent"] in {"Evet", "Hayır"}
+        assert res["laya_scores"] is not None
+
+    assert outs[0]["category"] == "Ödeme"
+    assert outs[1]["category"] == "Teknik Sorun"
+    assert outs[2]["category"] == "İptal Talebi"
+    assert outs[2]["cancellation_intent"] == "Evet"
+    assert outs[3]["category"] == "Diğer"
+    assert outs[3]["cancellation_intent"] == "Hayır"
+    assert outs[4]["status"] == NO_MESSAGE_STATUS
+    assert outs[4]["category"] is None

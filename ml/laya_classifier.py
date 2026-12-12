@@ -12,6 +12,7 @@ from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 LOCAL_HF_CACHE = PROJECT_ROOT / ".hf_cache"
+PARENT_HF_CACHE = PROJECT_ROOT.parent / ".hf_cache"
 
 LAYA_MODEL_ID = "convaiinnovations/laya-multilingual"
 LAYA_REVISION = "1720e3e"
@@ -22,6 +23,12 @@ MESSAGE_CATEGORIES: tuple[str, ...] = (
     "İptal Talebi",
     "Diğer",
 )
+
+CATEGORY_THRESHOLDS: dict[str, float] = {
+    "Ödeme": 0.45,
+    "Teknik Sorun": 0.80,
+    "İptal Talebi": 0.72,
+}
 
 NO_MESSAGE_STATUS = "Destek mesajı yok"
 CLASSIFICATION_FAILED_STATUS = "Destek mesajı sınıflandırılamadı"
@@ -70,15 +77,19 @@ class LayaSupportClassifier:
     def _ensure_agent(self) -> Any:
         if self._agent is not None:
             return self._agent
-        if LOCAL_HF_CACHE.exists():
-            os.environ.setdefault("HF_HOME", str(LOCAL_HF_CACHE))
-            os.environ.setdefault("HF_HUB_OFFLINE", "1")
+        if "HF_HOME" not in os.environ:
+            for cache_dir in (LOCAL_HF_CACHE, PARENT_HF_CACHE):
+                if cache_dir.exists():
+                    os.environ["HF_HOME"] = str(cache_dir)
+                    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+                    break
         import laya
 
         self._agent = laya.load(
             self.model_id,
             revision=self.revision,
             device=self.device,
+            fast=True,
         )
         return self._agent
 
@@ -92,9 +103,13 @@ class LayaSupportClassifier:
         else:
             primary_cats = ("Ödeme", "Teknik Sorun", "İptal Talebi")
             cat_probs = {cat: round(float(answers[cat]["noul"]), 4) for cat in primary_cats}
-            best_cat = max(primary_cats, key=lambda c: cat_probs[c])
-            if cat_probs[best_cat] >= 0.72:
-                category = best_cat
+            scaled_scores = {
+                cat: (cat_probs[cat] - CATEGORY_THRESHOLDS[cat]) / (1.0 - CATEGORY_THRESHOLDS[cat])
+                for cat in primary_cats
+                if cat_probs[cat] >= CATEGORY_THRESHOLDS[cat]
+            }
+            if scaled_scores:
+                category = max(scaled_scores, key=lambda c: scaled_scores[c])
             else:
                 category = "Diğer"
             cat_probs["Diğer"] = round(max(0.0, 1.0 - max(cat_probs.values())), 4)
@@ -171,29 +186,67 @@ class LayaSupportClassifier:
 
         if unique_texts:
             unique_states = [{"body": t} for t in unique_texts]
+            raw_outputs: list[Any] | None = None
+            batch_error: Exception | None = None
+
             try:
                 agent = self._ensure_agent()
-                if hasattr(agent, "predict_batch") and len(unique_states) > 1:
-                    raw_outputs = agent.predict_batch(
-                        unique_states,
-                        SUPPORT_QUESTIONS,
-                        batch_size=32,
-                    )
-                else:
-                    raw_outputs = [
-                        agent.predict(state, SUPPORT_QUESTIONS) for state in unique_states
-                    ]
-
-                for text_val, raw_out in zip(unique_texts, raw_outputs):
-                    try:
-                        formatted = self._format_success(raw_out)
-                    except Exception as item_exc:
-                        formatted = self.failure_result(str(item_exc))
-                    for pos in text_to_indices[text_val]:
-                        results[pos] = copy.deepcopy(formatted)
             except Exception as exc:
                 for text_val in unique_texts:
                     for pos in text_to_indices[text_val]:
                         results[pos] = self.failure_result(str(exc))
+                agent = None
 
-        return [r for r in results if r is not None]
+            if agent is not None:
+                if hasattr(agent, "predict_batch") and len(unique_states) > 1:
+                    try:
+                        try:
+                            candidate_outputs = agent.predict_batch(
+                                unique_states,
+                                SUPPORT_QUESTIONS,
+                                batch_size=32,
+                                max_len=128,
+                                sort_by_length=True,
+                            )
+                        except TypeError:
+                            candidate_outputs = agent.predict_batch(
+                                unique_states,
+                                SUPPORT_QUESTIONS,
+                                batch_size=32,
+                            )
+                        if (
+                            isinstance(candidate_outputs, list)
+                            and len(candidate_outputs) == len(unique_states)
+                        ):
+                            raw_outputs = candidate_outputs
+                    except Exception as exc:
+                        batch_error = exc
+
+                if raw_outputs is not None:
+                    for text_val, raw_out in zip(unique_texts, raw_outputs):
+                        try:
+                            formatted = self._format_success(raw_out)
+                        except Exception as item_exc:
+                            formatted = self.failure_result(str(item_exc))
+                        for pos in text_to_indices[text_val]:
+                            results[pos] = copy.deepcopy(formatted)
+                else:
+                    # Eksik veya başarısız toplu çıktıda her benzersiz metin için tekil yedek çıkarım çalıştır.
+                    for text_val, state in zip(unique_texts, unique_states):
+                        try:
+                            raw_out = agent.predict(state, SUPPORT_QUESTIONS)
+                            formatted = self._format_success(raw_out)
+                        except Exception as item_exc:
+                            err_text = str(item_exc) if str(item_exc) else str(batch_error or "Laya tekil çıkarım hatası")
+                            formatted = self.failure_result(err_text)
+                        for pos in text_to_indices[text_val]:
+                            results[pos] = copy.deepcopy(formatted)
+
+        final_results = [
+            r
+            if r is not None
+            else self.failure_result("Destek mesajı için sonuç hizalaması üretilemedi.")
+            for r in results
+        ]
+        assert len(final_results) == len(texts)
+        return final_results

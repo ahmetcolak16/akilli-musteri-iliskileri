@@ -13,8 +13,13 @@ NO_INTERVENTION_MESSAGE = "Bu abone için müdahale önerisi bulunmuyor."
 
 @dataclass(frozen=True)
 class ScenarioConstraints:
+    """Senaryo bazlı bütçe, kapasite, paket ücreti ve takip penceresi parametreleri (İK-002, İK-006)."""
+
     max_budget_try: float = 2500.0
     max_support_slots: int = 15
+    # Takip penceresi başlangıcı ve süresi ekip kararına göre değiştirilebilir senaryo ayarlarıdır.
+    followup_window_start_rule: str | None = None
+    followup_window_days: int | None = None
     plan_monthly_prices: dict[str, float] = field(
         default_factory=lambda: {
             "Basic": 199.0,
@@ -67,8 +72,8 @@ def _select_candidate_offer(
     constraints: ScenarioConstraints,
 ) -> tuple[dict[str, Any] | None, list[str], str]:
     """Kural tabanlı birincil teklif adayını ve gerekçesini seçer."""
-    if churn_result.get("status") != "completed":
-        return None, [], "Risk tahmini tamamlanamadığı için müdahale önerisi üretilmedi."
+    if churn_result.get("status") != "completed" or loyalty_result.get("status") != "completed":
+        return None, [], "Risk veya sadakat değerlendirmesi tamamlanamadığı için müdahale önerisi üretilmedi."
 
     risk_level = str(churn_result["risk_level"])
     plan = str(record.get("subscription_plan", "Basic")).strip()
@@ -82,10 +87,9 @@ def _select_candidate_offer(
     msg_cat = laya_result.get("category")
     cancel_intent = laya_result.get("cancellation_intent")
 
-    has_payment_issue = (
-        (payment["has_data"] and payment["late_payments_last_90d"] > 0)
-        or msg_cat == "Ödeme"
-    )
+    has_late_payment = bool(payment["has_data"] and payment["late_payments_last_90d"] > 0)
+    has_payment_msg = msg_cat == "Ödeme"
+    has_payment_issue = has_late_payment or has_payment_msg
     has_tech_issue = msg_cat == "Teknik Sorun"
     has_cancel_signal = (msg_cat == "İptal Talebi") or (cancel_intent == "Evet")
     has_usage_drop = usage["trend"] in ("Düşüş", "Hareketsiz")
@@ -101,45 +105,90 @@ def _select_candidate_offer(
     if risk_level == "Düşük" and not (has_cancel_signal or has_tech_issue or has_payment_issue):
         return None, [], NO_INTERVENTION_MESSAGE
 
+    risk_phrase_map = {
+        "Yüksek": "Yüksek ayrılma riski",
+        "Orta": "Orta düzey ayrılma riski",
+        "Düşük": "Düşük ayrılma riski",
+    }
+    risk_phrase = risk_phrase_map.get(risk_level, f"{risk_level} risk")
+
+    if has_late_payment and has_payment_msg:
+        payment_phrase = "son 90 gündeki ödeme gecikmesi ve ödeme/fatura içerikli destek mesajı"
+    elif has_late_payment:
+        payment_phrase = "son 90 gündeki ödeme gecikmesi"
+    else:
+        payment_phrase = "ödeme/fatura içerikli destek mesajı"
+
     if risk_level == "Yüksek":
         if has_cancel_signal and plan == "Premium":
             rationale = (
-                "Yüksek ayrılma riski ve iptal niyeti tespit edildi; Premium paket "
+                "Yüksek ayrılma riski, destek mesajındaki iptal niyeti/talebi ve Premium paket "
                 "önceliği nedeniyle birebir temsilci görüşmesi ve %15 indirim önerildi."
             )
             return catalog["vip_retention_bundle"], signals, rationale
-        if has_tech_issue or (has_usage_drop and usage["logins_last_30d"] <= 2 and not has_payment_issue):
+        if has_tech_issue:
             rationale = (
-                "Yüksek ayrılma riski ile birlikte teknik sorun veya belirgin kullanım düşüşü "
-                "gözlendiği için öncelikli teknik destek görüşmesi önerildi."
+                "Yüksek ayrılma riski ve destek mesajındaki teknik sorun bildirimi "
+                "nedeniyle öncelikli teknik destek görüşmesi önerildi."
+            )
+            return catalog["technical_support_call"], signals, rationale
+        if has_usage_drop and usage["logins_last_30d"] <= 2 and not has_payment_issue:
+            rationale = (
+                "Yüksek ayrılma riski ve son 30 gündeki belirgin kullanım düşüşü "
+                "nedeniyle öncelikli destek görüşmesi önerildi."
             )
             return catalog["technical_support_call"], signals, rationale
         if has_payment_issue:
             rationale = (
-                "Yüksek ayrılma riski ve ödeme gecikmesi/fatura talebi sinyalleri nedeniyle "
+                f"Yüksek ayrılma riski ve {payment_phrase} nedeniyle "
                 "esnek ödeme planı ve fatura desteği önerildi."
             )
             return catalog["flexible_payment_plan"], signals, rationale
-        rationale = (
-            "Yüksek ayrılma riski ve iptal eğilimi nedeniyle aboneliği korumaya yönelik "
-            "%20 tutundurma indirimi önerildi."
-        )
+        if has_cancel_signal:
+            rationale = (
+                "Yüksek ayrılma riski ve destek mesajındaki iptal sinyali nedeniyle "
+                "aboneliği korumaya yönelik %20 tutundurma indirimi önerildi."
+            )
+        elif has_usage_drop:
+            rationale = (
+                "Yüksek ayrılma riski ve kullanım düşüşü sinyali nedeniyle aboneliği "
+                "korumaya yönelik %20 tutundurma indirimi önerildi."
+            )
+        else:
+            rationale = (
+                "Yüksek ayrılma riski skoru nedeniyle aboneliği korumaya yönelik "
+                "%20 tutundurma indirimi önerildi."
+            )
         return catalog["retention_discount"], signals, rationale
 
     if has_tech_issue:
-        rationale = "Teknik sorun bildirimine yanıt olarak öncelikli teknik destek görüşmesi önerildi."
+        rationale = (
+            f"{risk_phrase} ve destek mesajındaki teknik sorun bildirimi nedeniyle "
+            "öncelikli teknik destek görüşmesi önerildi."
+        )
         return catalog["technical_support_call"], signals, rationale
     if has_payment_issue:
-        rationale = "Ödeme gecikmesi veya fatura sorusu nedeniyle esnek ödeme planı desteği önerildi."
+        rationale = (
+            f"{risk_phrase} ve {payment_phrase} nedeniyle esnek ödeme planı ve "
+            "fatura desteği önerildi."
+        )
         return catalog["flexible_payment_plan"], signals, rationale
     if has_cancel_signal:
-        rationale = "İptal niyeti sinyali nedeniyle %20 tutundurma indirimi önerildi."
+        rationale = (
+            f"{risk_phrase} ve destek mesajındaki iptal niyeti sinyali nedeniyle "
+            "%20 tutundurma indirimi önerildi."
+        )
         return catalog["retention_discount"], signals, rationale
-
-    rationale = (
-        "Orta düzey risk ve kullanım düşüşü sinyali nedeniyle kişiselleştirilmiş "
-        "kullanım rehberi ve hatırlatma önerildi."
-    )
+    if has_usage_drop:
+        rationale = (
+            f"{risk_phrase} ve kullanım düşüşü ({usage['trend']}) sinyali nedeniyle "
+            "kişiselleştirilmiş kullanım rehberi ve hatırlatma önerildi."
+        )
+    else:
+        rationale = (
+            f"{risk_phrase} nedeniyle abonelik bağlılığını desteklemek amacıyla "
+            "kişiselleştirilmiş kullanım rehberi ve hatırlatma önerildi."
+        )
     return catalog["guided_reengagement"], signals, rationale
 
 
@@ -156,7 +205,7 @@ def recommend_batch(
         key=lambda pair: (
             -(risk_rank_map.get(str(pair[1]["churn"].get("risk_level")), 0)),
             -(float(pair[1]["churn"].get("churn_probability") or 0.0)),
-            -(int(pair[1]["loyalty"]["plan_priority"]["rank"])),
+            -(int((pair[1]["loyalty"].get("plan_priority") or {}).get("rank") or 0)),
             -(float(pair[1]["loyalty"].get("combined_loyalty_score") or 0.0)),
         )
     )
@@ -228,5 +277,10 @@ def recommend_batch(
         "used_support_slots": cfg.max_support_slots - remaining_slots,
         "remaining_support_slots": remaining_slots,
         "downgraded_due_to_constraints": downgraded_count,
+        "followup_settings": {
+            "configurable": True,
+            "followup_window_start_rule": cfg.followup_window_start_rule,
+            "followup_window_days": cfg.followup_window_days,
+        },
     }
     return [r for r in recommendations if r is not None], budget_summary

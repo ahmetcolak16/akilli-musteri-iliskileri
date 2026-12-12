@@ -1,9 +1,10 @@
 {
   "description": "Demo Müdahale Sonuçları örnek senaryo verisi. Eğitim etiketi (churned_next_30d) ve yetkilinin onay/ret kararından (officer_decision) tamamen bağımsızdır (İK-005).",
   "scenario_settings": {
-    "followup_window_start_rule": "intervention_approval_date",
-    "followup_window_days": 30,
-    "note": "Takip başlangıcı ve süresi ekip kararına göre değiştirilebilir senaryo ayarlarıdır."
+    "configurable": true,
+    "followup_window_start_rule": null,
+    "followup_window_days": null,
+    "note": "Müdahale takip penceresinin kesin başlangıç kuralı ve gün cinsinden süresi ekip kararı ile netleştirilmek üzere değiştirilebilir senaryo parametreleri olarak bırakılmıştır."
   },
   "outcome_definitions": {
     "Geri döndü": "Riskli müşteri ayrılmaktan vazgeçti veya ayrıldıktan sonra takip süresi içinde yeniden abone oldu.",
@@ -20,7 +21,7 @@
       "officer_decision": "Onaylandı",
       "scenario_outcome": "Geri döndü",
       "resubscribed_in_followup": false,
-      "followup_7d_logins": 3,
+      "followup_window_logins": 3,
       "note": "Riskli abone görüşme sonrasında ayrılmaktan vazgeçip aktif kaldı (sentetik senaryo)."
     },
     {
@@ -32,7 +33,7 @@
       "officer_decision": "Onaylandı",
       "scenario_outcome": "Geri döndü",
       "resubscribed_in_followup": true,
-      "followup_7d_logins": 2,
+      "followup_window_logins": 2,
       "note": "Aynı indirim teklifinde dönem sonu ayrılıp takip süresi içinde yeniden abone oldu; geçmiş churn etiketi 1 olsa da müdahale sonucu 'Geri döndü' (sentetik senaryo)."
     },
     {
@@ -44,7 +45,7 @@
       "officer_decision": "Onaylandı",
       "scenario_outcome": "Dönmedi",
       "resubscribed_in_followup": false,
-      "followup_7d_logins": 0,
+      "followup_window_logins": 0,
       "note": "Aynı indirim teklifine rağmen abone ayrıldı ve takip süresi içinde yeniden abone olmadı (sentetik senaryo)."
     },
     {
@@ -56,7 +57,7 @@
       "officer_decision": "Onaylandı",
       "scenario_outcome": "Sonuç bekliyor",
       "resubscribed_in_followup": null,
-      "followup_7d_logins": 1,
+      "followup_window_logins": 1,
       "note": "Teknik destek bileti açık, takip penceresi devam ediyor (sentetik senaryo)."
     },
     {
@@ -68,7 +69,7 @@
       "officer_decision": "Onaylandı",
       "scenario_outcome": "Geri döndü",
       "resubscribed_in_followup": false,
-      "followup_7d_logins": 2,
+      "followup_window_logins": 2,
       "note": "Fatura iadesi ve taksit planı sonrası ayrılmaktan vazgeçti (sentetik senaryo)."
     },
     {
@@ -80,7 +81,7 @@
       "officer_decision": "Reddedildi",
       "scenario_outcome": "Dönmedi",
       "resubscribed_in_followup": false,
-      "followup_7d_logins": 0,
+      "followup_window_logins": 0,
       "note": "Yetkili öneriyi reddetti; abone ayrıldı ve takip süresi içinde geri dönmedi (sentetik senaryo)."
     }
   ]

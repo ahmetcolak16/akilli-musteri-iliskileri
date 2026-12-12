@@ -91,8 +91,8 @@ def _candidate_specs() -> list[dict[str, Any]]:
             "scale": True,
             "estimator": LogisticRegression(max_iter=1000, random_state=RANDOM_SEED),
             "param_grid": {
-                "classifier__C": [0.1, 0.5, 1.0, 3.0],
-                "classifier__class_weight": [None, "balanced"],
+                "classifier__C": [0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0],
+                "classifier__class_weight": [None],
             },
         },
         {
@@ -171,6 +171,7 @@ def train_and_evaluate() -> dict[str, Any]:
 
     specs = _candidate_specs()
     comparison_results: list[dict[str, Any]] = []
+    comparison_pipelines: dict[str, Any] = {}
 
     for spec in specs:
         pipe = make_churn_pipeline(spec["estimator"], scale_numeric=spec["scale"])
@@ -195,9 +196,10 @@ def train_and_evaluate() -> dict[str, Any]:
                 "predict_1000_ms": pred_1000_ms,
             }
         )
+        comparison_pipelines[spec["name"]] = pipe
 
     non_baseline = [r for r in comparison_results if not r["is_baseline"]]
-    non_baseline.sort(key=lambda r: (-r["val_roc_auc"], r["predict_1000_ms"]))
+    non_baseline.sort(key=lambda r: (-r["val_roc_auc"], r["val_brier"], r["predict_1000_ms"]))
     top2_names = [non_baseline[0]["model_name"], non_baseline[1]["model_name"]]
 
     cv = StratifiedGroupKFold(n_splits=5)
@@ -241,19 +243,54 @@ def train_and_evaluate() -> dict[str, Any]:
         )
         tuned_pipelines[spec["name"]] = best_pipe
 
-    tuning_results.sort(key=lambda r: (-r["val_roc_auc"], r["predict_1000_ms"]))
-    best_tuned = tuning_results[0]
-    if (
-        len(tuning_results) > 1
-        and (best_tuned["val_roc_auc"] - tuning_results[1]["val_roc_auc"]) <= 0.003
-        and tuning_results[1]["predict_1000_ms"] < best_tuned["predict_1000_ms"]
-    ):
-        selected = tuning_results[1]
-    else:
-        selected = best_tuned
+    untuned_by_name = {r["model_name"]: r for r in comparison_results}
+    candidate_pool: list[dict[str, Any]] = []
+    for name in top2_names:
+        u = untuned_by_name[name]
+        candidate_pool.append(
+            {
+                "model_name": name,
+                "variant": "untuned",
+                "val_roc_auc": u["val_roc_auc"],
+                "val_pr_auc": u["val_pr_auc"],
+                "val_brier": u["val_brier"],
+                "predict_1000_ms": u["predict_1000_ms"],
+                "pipeline": comparison_pipelines[name],
+            }
+        )
+    for t in tuning_results:
+        candidate_pool.append(
+            {
+                "model_name": t["model_name"],
+                "variant": "tuned",
+                "val_roc_auc": t["val_roc_auc"],
+                "val_pr_auc": t["val_pr_auc"],
+                "val_brier": t["val_brier"],
+                "predict_1000_ms": t["predict_1000_ms"],
+                "pipeline": tuned_pipelines[t["model_name"]],
+            }
+        )
 
+    max_val_roc = max(c["val_roc_auc"] for c in candidate_pool)
+    near_best = [c for c in candidate_pool if (max_val_roc - c["val_roc_auc"]) <= 0.003]
+    near_best.sort(
+        key=lambda c: (
+            c["val_brier"],
+            -c["val_roc_auc"],
+            0 if c["variant"] == "untuned" else 1,
+            c["predict_1000_ms"],
+        )
+    )
+    selected = near_best[0]
     selected_name = selected["model_name"]
-    selected_pipeline = tuned_pipelines[selected_name]
+    selected_variant = selected["variant"]
+    selected_pipeline = selected["pipeline"]
+    selection_rationale = (
+        f"En yüksek doğrulama ROC-AUC ({max_val_roc:.4f}) bandı (+/- 0.003) içindeki "
+        f"optimize edilmiş ve edilmemiş Top-2 adayları arasında en düşük Brier skoru "
+        f"(olasılık kalibrasyonu = {selected['val_brier']:.4f}) ve yüksek ROC-AUC "
+        f"({selected['val_roc_auc']:.4f}) değerine sahip '{selected_name}' ({selected_variant}) seçildi."
+    )
 
     val_probs_final = selected_pipeline.predict_proba(X_val)[:, 1]
     thresholds = _calibrate_risk_thresholds(val_probs_final, y_val)
@@ -314,10 +351,12 @@ def train_and_evaluate() -> dict[str, Any]:
         "hyperparameter_tuning": tuning_results,
         "selected_model": {
             "model_name": selected_name,
+            "variant": selected_variant,
             "val_roc_auc": selected["val_roc_auc"],
             "val_pr_auc": selected["val_pr_auc"],
             "val_brier": selected["val_brier"],
             "predict_1000_ms": selected["predict_1000_ms"],
+            "selection_rationale": selection_rationale,
         },
         "risk_thresholds": thresholds,
         "held_out_test_metrics": {

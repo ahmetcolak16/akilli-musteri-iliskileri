@@ -47,12 +47,14 @@ class SubscriberAnalyzer:
             except Exception as exc:
                 loyalty_results.append(
                     {
+                        "status": "failed",
                         "error": str(exc),
-                        "usage_continuity": {"trend": "Bilinmiyor", "logins_last_30d": 0},
-                        "subscription_tenure": {"level": "Bilinmiyor", "summary": "Hesaplanamadı"},
-                        "payment_regularity": {"has_data": False, "late_payments_last_90d": 0},
+                        "usage_continuity": None,
+                        "subscription_tenure": None,
+                        "payment_regularity": None,
                         "combined_loyalty_score": None,
-                        "plan_priority": {"tier": str(rec.get("subscription_plan", "")), "rank": 1, "label": "Standart Öncelik"},
+                        "scenario_weights_used": None,
+                        "plan_priority": None,
                     }
                 )
 
@@ -100,12 +102,19 @@ class SubscriberAnalyzer:
             "total_subscribers": len(records),
             "churn_completed": sum(1 for c in churn_results if c["status"] == "completed"),
             "churn_failed": sum(1 for c in churn_results if c["status"] == "failed"),
+            "loyalty_completed": sum(1 for l in loyalty_results if l.get("status") == "completed"),
+            "loyalty_failed": sum(1 for l in loyalty_results if l.get("status") != "completed"),
             "laya_classified": sum(1 for l in laya_results if l["status"] == "Sınıflandırıldı"),
             "laya_no_message": sum(1 for l in laya_results if l["status"] == "Destek mesajı yok"),
             "laya_failed": sum(1 for l in laya_results if l["status"] == "Destek mesajı sınıflandırılamadı"),
             "recommendations_created": sum(1 for i in interventions if i["has_recommendation"]),
             "risk_thresholds": self.churn_predictor.thresholds,
             "budget_and_capacity": budget_summary,
+            "followup_settings": {
+                "configurable": True,
+                "followup_window_start_rule": self.constraints.followup_window_start_rule,
+                "followup_window_days": self.constraints.followup_window_days,
+            },
             "elapsed_ms": elapsed_ms,
         }
 

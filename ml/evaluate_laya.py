@@ -21,21 +21,24 @@ from ml.laya_classifier import LAYA_MODEL_ID, LAYA_REVISION, MESSAGE_CATEGORIES,
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 EVAL_CSV = PROJECT_ROOT / "data" / "eval" / "support_messages_eval.csv"
+HOLDOUT_EVAL_CSV = PROJECT_ROOT / "data" / "eval" / "support_messages_holdout_eval.csv"
 ARTIFACTS_DIR = PROJECT_ROOT / "ml" / "artifacts"
 
 
-def evaluate_laya() -> dict[str, Any]:
-    with EVAL_CSV.open("r", encoding="utf-8") as f:
+def _evaluate_dataset(
+    csv_path: Path,
+    classifier: LayaSupportClassifier,
+) -> dict[str, Any]:
+    with csv_path.open("r", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
     if len(rows) < 100:
-        raise RuntimeError(f"NFR-020 için en az 100 mesaj gerekir, mevcut: {len(rows)}")
+        raise RuntimeError(f"NFR-020 için en az 100 mesaj gerekir ({csv_path.name}), mevcut: {len(rows)}")
 
     texts = [r["message_text"] for r in rows]
     y_true_cat = [r["true_category"] for r in rows]
     y_true_intent = [r["true_cancellation_intent"] for r in rows]
 
-    classifier = LayaSupportClassifier()
     t0 = time.perf_counter()
     preds = classifier.classify_batch(texts)
     elapsed_sec = round(time.perf_counter() - t0, 3)
@@ -91,10 +94,8 @@ def evaluate_laya() -> dict[str, Any]:
                 }
             )
 
-    summary = {
-        "model_id": LAYA_MODEL_ID,
-        "revision": LAYA_REVISION,
-        "device": "cpu",
+    return {
+        "dataset": str(csv_path.relative_to(PROJECT_ROOT)).replace("\\", "/"),
         "eval_count": len(rows),
         "elapsed_sec": elapsed_sec,
         "ms_per_message": round((elapsed_sec * 1000.0) / len(rows), 2),
@@ -114,6 +115,30 @@ def evaluate_laya() -> dict[str, Any]:
             "confusion_matrix": intent_cm,
         },
         "examples": examples,
+        "_texts": texts,
+    }
+
+
+def evaluate_laya() -> dict[str, Any]:
+    classifier = LayaSupportClassifier()
+    primary = _evaluate_dataset(EVAL_CSV, classifier)
+    holdout = _evaluate_dataset(HOLDOUT_EVAL_CSV, classifier)
+
+    overlap = set(primary.pop("_texts")) & set(holdout.pop("_texts"))
+    if overlap:
+        raise RuntimeError(f"Geliştirme ve ayrılmış doğrulama kümeleri çakışıyor: {len(overlap)}")
+
+    summary = {
+        "model_id": LAYA_MODEL_ID,
+        "revision": LAYA_REVISION,
+        "device": "cpu",
+        "eval_count": primary["eval_count"],
+        "elapsed_sec": primary["elapsed_sec"],
+        "ms_per_message": primary["ms_per_message"],
+        "category_metrics": primary["category_metrics"],
+        "cancellation_intent_metrics": primary["cancellation_intent_metrics"],
+        "examples": primary["examples"],
+        "holdout_evaluation": holdout,
     }
 
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
