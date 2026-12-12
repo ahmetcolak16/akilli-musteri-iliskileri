@@ -13,3 +13,4 @@ ml/artifacts/*.joblib
 # Ortam / gizli bilgiler
 .env
 .env.*
+!.env.example

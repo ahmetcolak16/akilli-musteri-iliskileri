@@ -1,0 +1,11 @@
+subscriber_id,full_name,snapshot_date,last_login_at,logins_last_30d,logins_prev_30d,usage_minutes_last_30d,subscription_started_at,payments_due_last_90d,late_payments_last_90d,latest_support_message,subscription_plan
+VAL-001,Deniz Örnek,2026-12-07,2026-11-23T14:10:00Z,1,14,18,2026-03-10,3,1,"Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum, lütfen onaylayın.",Premium
+VAL-002,Ece Yıldız,2026-12-07,2026-11-26T09:30:00Z,2,16,25,2025-11-15,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, sorun çözülmezse üyeliği kapatacağım.",Premium
+VAL-003,Kerem Aksoy,2026-12-07,2026-11-19T18:45:00Z,2,11,30,2026-06-01,3,2,"Faturamda iki kez çekim yapılmış, iade edilmezse aboneliğimi iptal edeceğim.",Standard
+VAL-004,Derya Kılıç,2026-12-07,,0,9,0,2026-05-20,3,2,,Basic
+VAL-005,Mert Karaca,2026-12-07,2026-12-02T11:20:00Z,5,13,85,2026-02-14,3,1,,Standard
+VAL-006,Arda Koç,2026-12-07,2026-12-01T20:00:00Z,6,0,110,2026-11-22,0,0,Yeni cihaz doğrulamasından sonra izleme listem yavaş açılıyor.,Basic
+VAL-007,Selin Doğan,2026-12-07,2026-12-04T16:15:00Z,7,10,140,2025-09-01,3,1,Kurumsal fatura PDF dosyasını nereden indirebilirim?,Premium
+VAL-008,Barış Erdem,2026-12-07,2026-12-07T10:05:00Z,22,19,540,2024-10-12,3,0,"Son güncellemedeki arayüz hızı çok iyi olmuş, teşekkürler.",Premium
+VAL-009,Canan Çelik,2026-12-07,2026-12-06T21:40:00Z,18,16,410,2025-04-18,3,0,,Standard
+VAL-010,Zeynep Tekin,2026-12-07,2026-12-06T12:00:00Z,15,14,320,2025-08-22,3,0,Standard pakete geçersem mevcut verilerim korunur mu?,Basic
