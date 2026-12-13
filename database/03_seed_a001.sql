@@ -1,9 +1,10 @@
 -- ============================================================================
 -- BMT-315 Akıllı Müşteri İlişkileri
--- Dosya: database/02_seed_a001.sql
+-- Dosya: database/03_seed_a001.sql
 -- Sorumlu: Talha Baloğlu (feat/db-schema)
 -- Açıklama: Görev Planı §2 ve §3 Adım 3 kapsamındaki A001 örnek abone kaydını
 --           ekler ve sorguyla geri okuyarak doğrular.
+--           Sınırlı yetkili `akilli_musteri_app` hesabıyla çalıştırılabilir.
 -- ============================================================================
 
 SET client_encoding = 'UTF8';

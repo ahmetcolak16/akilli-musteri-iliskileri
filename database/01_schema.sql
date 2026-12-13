@@ -68,12 +68,14 @@ CREATE TABLE IF NOT EXISTS subscribers (
 
     -- Son 30 günde giriş yoksa kullanım süresi de sıfır olmalıdır (Veri Sözlüğü §2).
     CONSTRAINT chk_subscribers_zero_logins_zero_usage
-        CHECK (logins_last_30d > 0 OR usage_minutes_last_30d = 0),
+        CHECK (logins_last_30d <> 0 OR usage_minutes_last_30d = 0),
 
-    -- Son giriş tarihi biliniyorsa 30 günlük giriş sayaçlarıyla tutarlı olmalıdır (Veri Sözlüğü §2).
+    -- Son giriş tarihi biliniyorsa (ve snapshot_date sonrasına düşmüyorsa)
+    -- 30 günlük giriş sayaçlarıyla tutarlı olmalıdır (Veri Sözlüğü §2).
     CONSTRAINT chk_subscribers_last_login_window_consistency
         CHECK (
             last_login_at IS NULL
+            OR (last_login_at AT TIME ZONE 'UTC')::date > snapshot_date
             OR (
                 (
                     logins_last_30d > 0

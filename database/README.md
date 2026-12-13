@@ -1,9 +1,9 @@
 # Akıllı Müşteri İlişkileri — PostgreSQL Veritabanı Şeması ve Doğrulama
 
 **Sorumlu:** Talha Baloğlu (`feat/db-schema`)  
-**İlgili Bölüm ve İsterler:** `BMT315_Gorev_Plani.md` §2–§3, `docs/data-dictionary.md`, FR-002..FR-007, FR-052, NFR-022, Dİ-001, Dİ-005
+**İlgili Bölüm ve İsterler:** `BMT315_Gorev_Plani.md` §2–§3, `docs/data-dictionary.md`, FR-002..FR-007, FR-052, NFR-011, NFR-022, Dİ-001, Dİ-002, Dİ-004, Dİ-005
 
-Bu klasör, sisteme yüklenen sentetik abone kayıtlarının saklandığı PostgreSQL `subscribers` tablosunun şemasını, `A001` örnek abone kaydını ve hem olumlu hem olumsuz doğrulama sorgularını içerir.
+Bu klasör, sisteme yüklenen sentetik abone kayıtlarının saklandığı PostgreSQL `subscribers` tablosunun şemasını, en az yetki ilkesiyle yapılandırılmış `akilli_musteri_app` uygulama hesabını, `A001` örnek abone kaydını, olumsuz kısıt doğrulamalarını ve 18 + 1.000 satırlık sentetik CSV uyumluluk betiğini içerir.
 
 ---
 
@@ -11,84 +11,67 @@ Bu klasör, sisteme yüklenen sentetik abone kayıtlarının saklandığı Postg
 
 Temiz bir PostgreSQL veritabanında dosyalar aşağıdaki sırayla çalıştırılır:
 
-| Sıra | Dosya | Amaç |
-|---:|---|---|
-| 1 | `database/01_schema.sql` | `subscribers` tablosunu, `(subscriber_id, snapshot_date)` benzersizlik kısıtını, tarih/sayaç/paket `CHECK` kısıtlarını ve dizinleri oluşturur. |
-| 2 | `database/02_seed_a001.sql` | Görev Planı §2–§3'teki `A001` (`Deniz Örnek`, `2026-12-07`) örnek kaydını ekler ve `SELECT` ile geri okur. |
-| 3 | `database/03_verify_schema_and_negative_cases.sql` | `A001` alanlarını doğrular; yinelenen kimlik-tarih, boş paket ve `geciken ödeme > toplam ödeme` dâhil olumsuz senaryoları çalıştırır ve her hatadan sonra önceki kayıtların korunduğunu kanıtlar. |
+| Sıra | Dosya | Çalıştıracak Hesap | Amaç |
+|---:|---|---|---|
+| 1 | `database/01_schema.sql` | Yönetici (`postgres`) | `subscribers` tablosunu, `(subscriber_id, snapshot_date)` benzersizlik kısıtını, tarih/sayaç/paket/pencere `CHECK` kısıtlarını ve dizinleri kurar. |
+| 2 | `database/02_app_role.sql` | Yönetici (`postgres`) | Sınırlı yetkili `akilli_musteri_app` uygulama rolünü kurar; yalnızca gerekli DML (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) ve sequence (`USAGE`, `SELECT`) izinlerini verir; `CREATE`/`DROP`/`TRUNCATE` engellerini doğrular. |
+| 3 | `database/03_seed_a001.sql` | Uygulama (`akilli_musteri_app`) | Görev Planı §2–§3'teki `A001` (`Deniz Örnek`, `2026-12-07`) örnek kaydını ekler ve `SELECT` ile geri okur. |
+| 4 | `database/04_verify_schema_and_negative_cases.sql` | Uygulama (`akilli_musteri_app`) | `A001` alanlarını doğrular; yinelenen kimlik-tarih, boş paket, `geciken ödeme > toplam ödeme`, gelecek başlangıç/son giriş tarihleri, sıfır girişte pozitif kullanım ve 4 pencere tutarsızlığı senaryosunu dener; önceki kayıtların korunduğunu doğrular. |
+| 5 | `database/05_verify_csv_compatibility.sql` | Uygulama (`akilli_musteri_app`) | `data/examples/demo_subscribers_small.csv` (18 satır) ve `data/examples/subscribers_1000.csv` (1.000 satır) dosyalarını `BEGIN ... ROLLBACK` içinde `\copy` ile şemaya karşı test eder; mevcut kayıtları bozmadan tekrar çalıştırılabilir. |
 
 ---
 
-## 2. Parolasız / Güvenli Yerel Bağlantı (NFR-022)
+## 2. Sınırlı Yetkili Uygulama Hesabı ve Parolasız / Güvenli Bağlantı (NFR-022)
 
-Veritabanı parolaları **kesinlikle kaynak koda veya Git deposuna yazılmaz**. Yerel Windows 11 ortamında üç güvenli yöntemden biri kullanılır:
-
-1. **`pgpass.conf` (Önerilen):** `%APPDATA%\postgresql\pgpass.conf` dosyasına `127.0.0.1:5432:*:postgres:PAROLANIZ` satırını ekleyin.
-2. **Geçici PowerShell oturum değişkeni:** Yalnızca açık terminal penceresi için `$env:PGPASSWORD = "..."` tanımlayın (dosyaya kaydetmeyin).
-3. **FastAPI arka ucu için `backend/.env`:** Git tarafından yok sayılan `backend/.env` dosyasında `DATABASE_URL=postgresql://postgres@127.0.0.1:5432/akilli_musteri` tanımlayın.
+- **Uygulama hesabı:** FastAPI arka ucu veritabanına **`postgres` yönetici (superuser) hesabı yerine** yalnızca veri okuma/yazma yetkisine sahip **`akilli_musteri_app`** rolüyle bağlanır. Bu rol `NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS` bayraklarıyla sınırlandırılmıştır; tablo oluşturamaz, silemez ve `TRUNCATE` çalıştıramaz.
+- **Parola güvenliği:** Veritabanı parolaları **kesinlikle kaynak koda veya Git deposuna yazılmaz**. Yerel Windows 11 ortamında parola belirlemek ve güvenli bağlanmak için:
+  1. `psql -U postgres` içinde etkileşimli olarak `\password akilli_musteri_app` komutuyla yerel parolanızı belirleyin (komut geçmişine düz metin parola düşmez).
+  2. `%APPDATA%\postgresql\pgpass.conf` dosyasına `127.0.0.1:5432:akilli_musteri:akilli_musteri_app:PAROLANIZ` satırını ekleyin **veya** Git tarafından yok sayılan `backend/.env` dosyasında yerel `DATABASE_URL` değerini tanımlayın.
 
 ---
 
 ## 3. Temiz Veritabanında Kurulum ve Doğrulama (Windows 11 PowerShell)
 
-PostgreSQL `bin` klasörü `PATH` içinde değilse `psql` yerine `& 'C:\Program Files\PostgreSQL\16\bin\psql.exe'` (veya kurulu sürüm yolunu) kullanın.
+PostgreSQL `bin` klasörü `PATH` içinde değilse `psql` yerine `& 'C:\Program Files\PostgreSQL\16\bin\psql.exe'` (veya kurulu sürüm yolunu) kullanın. Tüm komutlar **depo kök dizininden** (`akilli-musteri-iliskileri/`) çalıştırılır.
 
-### Adım 1 — Boş test veritabanını oluşturun
-
-```powershell
-psql -h 127.0.0.1 -p 5432 -U postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE akilli_musteri WITH ENCODING 'UTF8' TEMPLATE template0;"
-```
-
-### Adım 2 — Şemayı, `A001` kaydını ve doğrulama testlerini sırayla çalıştırın
-
-Depo kök dizininden (`akilli-musteri-iliskileri/`):
+### Adım 1 — Veritabanını, şemayı ve sınırlı uygulama rolünü oluşturun (Yönetici `postgres` ile)
 
 ```powershell
+psql -h 127.0.0.1 -p 5432 -U postgres -v ON_ERROR_STOP=1 `
+  -c "CREATE DATABASE akilli_musteri WITH ENCODING 'UTF8' TEMPLATE template0;"
+
 psql -h 127.0.0.1 -p 5432 -U postgres -d akilli_musteri -v ON_ERROR_STOP=1 `
   -f database\01_schema.sql `
-  -f database\02_seed_a001.sql `
-  -f database\03_verify_schema_and_negative_cases.sql
+  -f database\02_app_role.sql
 ```
 
-### Beklenen Çıktı Özeti
+### Adım 2 — `A001` kaydını, olumsuz kısıt testlerini ve CSV uyumluluk betiğini çalıştırın (`akilli_musteri_app` ile)
 
-- `02_seed_a001.sql` sonrasında `A001` sorgulandığında:
-  - `subscription_plan` = `Premium`
-  - `logins_last_30d` = `4`
-  - `late_payments_last_90d` = `1`
-  - `latest_support_message` = `NULL` (`support_message_is_null = t`)
-- `03_verify_schema_and_negative_cases.sql` sonrasında tüm `[GEÇTİ] TC-DB-01 .. TC-DB-07` bildirimleri üretilir ve `total_records_after_negative_tests = 1` olarak kalır.
+```powershell
+psql -h 127.0.0.1 -p 5432 -U akilli_musteri_app -d akilli_musteri -v ON_ERROR_STOP=1 `
+  -f database\03_seed_a001.sql `
+  -f database\04_verify_schema_and_negative_cases.sql `
+  -f database\05_verify_csv_compatibility.sql
+```
 
----
+*(CSV uyumluluk testini dilediğiniz zaman tek başına tekrar çalıştırmak için:)*
 
-## 4. Tekil Olumsuz Sorguları Etkileşimli Deneme (İsteğe Bağlı)
-
-`03_verify_schema_and_negative_cases.sql` dosyası hem `psql` hem `pgAdmin 4 Query Tool` içinde kesintisiz çalışması için olumsuz denemeleri `DO $$ ... $$` bloğu içinde doğrular. Ham PostgreSQL hata mesajlarını tek tek görmek isterseniz aşağıdaki sorguları doğrudan çalıştırabilirsiniz:
-
-```sql
--- 1) Yinelenen (subscriber_id, snapshot_date) -> ERROR: duplicate key value violates unique constraint "uq_subscribers_subscriber_snapshot"
-INSERT INTO subscribers (subscriber_id, full_name, snapshot_date, last_login_at, logins_last_30d, logins_prev_30d, usage_minutes_last_30d, subscription_started_at, payments_due_last_90d, late_payments_last_90d, latest_support_message, subscription_plan)
-VALUES ('A001', 'İkinci Ekleme', DATE '2026-12-07', NULL, 1, 1, 10, DATE '2026-03-10', 3, 0, NULL, 'Basic');
-
--- 2) Boş subscription_plan -> ERROR: new row for relation "subscribers" violates check constraint "chk_subscribers_subscription_plan"
-INSERT INTO subscribers (subscriber_id, full_name, snapshot_date, last_login_at, logins_last_30d, logins_prev_30d, usage_minutes_last_30d, subscription_started_at, payments_due_last_90d, late_payments_last_90d, latest_support_message, subscription_plan)
-VALUES ('A002', 'Boş Paket', DATE '2026-12-07', NULL, 0, 0, 0, DATE '2026-03-10', 3, 0, NULL, '');
-
--- 3) Geciken ödeme > toplam ödeme -> ERROR: new row for relation "subscribers" violates check constraint "chk_subscribers_late_payments_range"
-INSERT INTO subscribers (subscriber_id, full_name, snapshot_date, last_login_at, logins_last_30d, logins_prev_30d, usage_minutes_last_30d, subscription_started_at, payments_due_last_90d, late_payments_last_90d, latest_support_message, subscription_plan)
-VALUES ('A003', 'Hatalı Ödeme', DATE '2026-12-07', NULL, 0, 0, 0, DATE '2026-03-10', 3, 4, NULL, 'Standard');
-
--- Her hatadan sonra A001 kaydının korunduğunu kontrol edin:
-SELECT COUNT(*) AS kayit_sayisi FROM subscribers;
+```powershell
+psql -h 127.0.0.1 -p 5432 -U akilli_musteri_app -d akilli_musteri -v ON_ERROR_STOP=1 `
+  -f database\05_verify_csv_compatibility.sql
 ```
 
 ---
 
-## 5. FastAPI (`feat/csv-import`) Bütünleştirme ve Ortak Kabul Testi Notları
+## 4. FastAPI (`feat/csv-import`) Bütünleştirme ve Ortak Kabul Testi Notları
 
-### `PostgresSubscriberRepository` için SQL Sözleşmesi
+### `PostgresSubscriberRepository` için Bağlantı ve SQL Sözleşmesi
 
-- **Veritabanı adresi (`backend/.env`):** `DATABASE_URL=postgresql://postgres@127.0.0.1:5432/akilli_musteri`
+- **Veritabanı adresi (`backend/.env`):**
+  ```env
+  DATABASE_URL=postgresql://akilli_musteri_app@127.0.0.1:5432/akilli_musteri
+  ```
+  *(Yerel parola tanımlıysa ve `pgpass.conf` kullanılmıyorsa yalnızca Git'e girmeyen `backend/.env` içinde `postgresql://akilli_musteri_app:YEREL_PAROLA@127.0.0.1:5432/akilli_musteri` biçiminde yazılır.)*
 - **Tablo adı:** `subscribers`
 - **Parametreli ekleme ve yinelenen kayıt tespiti (`save_many`):**
   Tek bir veritabanı işlemi (transaction) içinde aşağıdaki parametreli sorgu kullanıldığında mevcut `(subscriber_id, snapshot_date)` kayıtları korunur; yalnızca yeni eklenen anahtarlar `RETURNING` ile döner, dönmeyen satırlar `conflicts` listesine ayrılır:
@@ -128,7 +111,7 @@ RETURNING subscriber_id, snapshot_date;
 
 ### Ortak Kabul Testi (`mixed_9_valid_1_invalid.csv` — 9 Geçerli + 1 Hatalı Satır) Kontrol Sorguları
 
-Temiz test öncesi ve API/React yüklemesi sonrası PostgreSQL kayıt sayısını doğrulamak için:
+Temiz test öncesi ve API/React yüklemesi sonrası PostgreSQL kayıt sayısını `akilli_musteri_app` hesabıyla doğrulamak için:
 
 ```sql
 -- Test öncesi MIX-* kayıtlarını temizlemek gerekirse:
