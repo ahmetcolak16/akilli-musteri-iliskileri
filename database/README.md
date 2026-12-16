@@ -1,40 +1,35 @@
-# Akıllı Müşteri İlişkileri — PostgreSQL Veritabanı Şeması ve Doğrulama
+# Akıllı Müşteri İlişkileri — PostgreSQL Veritabanı Şeması, Sürümlü Migrationlar ve Doğrulama
 
 **Sorumlu:** Talha Baloğlu (`feat/db-schema`)  
-**İlgili Bölüm ve İsterler:** `BMT315_Gorev_Plani.md` §2–§3, `docs/data-dictionary.md`, FR-002..FR-007, FR-052, NFR-011, NFR-022, Dİ-001, Dİ-002, Dİ-004, Dİ-005
+**İlgili Belgeler:** `BMT315_Gorev_Plani.md`, `docs/data-dictionary.md`, `docs/database-er-and-dictionary.md`, `docs/test-records/db_schema_test_records.md`
 
-Bu klasör, sisteme yüklenen sentetik abone kayıtlarının saklandığı PostgreSQL `subscribers` tablosunun şemasını, en az yetki ilkesiyle yapılandırılmış `akilli_musteri_app` uygulama hesabını, `A001` örnek abone kaydını, olumsuz kısıt doğrulamalarını ve 18 + 1.000 satırlık sentetik CSV uyumluluk betiğini içerir.
+Bu klasör; temel abone şemasını (`01_schema.sql`), en az yetki ilkesiyle yapılandırılmış `akilli_musteri_app` uygulama rolünü (`02_app_role.sql`), mevcut verileri kaybetmeden uygulanan sürümlendirilmiş SQL migration dosyalarını (`database/migrations/V001..V004`), doğrulama testlerini (`03`–`06`) ve izole test/yedekleme çalıştırıcısını (`run_isolated_tests.ps1`) içerir.
 
 ---
 
 ## 1. Dosya Yapısı ve Çalıştırma Sırası
 
-Temiz bir PostgreSQL veritabanında dosyalar aşağıdaki sırayla çalıştırılır:
-
 | Sıra | Dosya | Çalıştıracak Hesap | Amaç |
 |---:|---|---|---|
-| 1 | `database/01_schema.sql` | Yönetici (`postgres`) | `subscribers` tablosunu, `(subscriber_id, snapshot_date)` benzersizlik kısıtını, tarih/sayaç/paket/pencere `CHECK` kısıtlarını ve dizinleri kurar. |
-| 2 | `database/02_app_role.sql` | Yönetici (`postgres`) | Sınırlı yetkili `akilli_musteri_app` uygulama rolünü kurar; yalnızca gerekli DML (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) ve sequence (`USAGE`, `SELECT`) izinlerini verir; `CREATE`/`DROP`/`TRUNCATE` engellerini doğrular. |
-| 3 | `database/03_seed_a001.sql` | Uygulama (`akilli_musteri_app`) | Görev Planı §2–§3'teki `A001` (`Deniz Örnek`, `2026-12-07`) örnek kaydını ekler ve `SELECT` ile geri okur. |
-| 4 | `database/04_verify_schema_and_negative_cases.sql` | Uygulama (`akilli_musteri_app`) | `A001` alanlarını doğrular; yinelenen kimlik-tarih, boş paket, `geciken ödeme > toplam ödeme`, gelecek başlangıç/son giriş tarihleri, sıfır girişte pozitif kullanım ve 4 pencere tutarsızlığı senaryosunu dener; önceki kayıtların korunduğunu doğrular. |
-| 5 | `database/05_verify_csv_compatibility.sql` | Uygulama (`akilli_musteri_app`) | `data/examples/demo_subscribers_small.csv` (18 satır) ve `data/examples/subscribers_1000.csv` (1.000 satır) dosyalarını `BEGIN ... ROLLBACK` içinde `\copy` ile şemaya karşı test eder; mevcut kayıtları bozmadan tekrar çalıştırılabilir. |
+| 1 | `database/01_schema.sql` | Yönetici (`postgres`) | Temel `subscribers` tablosunu, `(subscriber_id, snapshot_date)` benzersizlik kısıtını ve tarih/sayaç/pencere `CHECK` kısıtlarını kurar. |
+| 2 | `database/02_app_role.sql` | Yönetici (`postgres`) | Sınırlı `akilli_musteri_app` rolünü kurar; `ALTER DEFAULT PRIVILEGES` sızıntısını kapatır (`SELECT` dışındaki otomatik yetkileri kaldırır); `SELECT/INSERT/UPDATE/DELETE` ve DDL engellerini doğrular (`TC-DB-15`). |
+| 3 | `database/migrations/V001__users_and_system_settings.sql` | Yönetici (`postgres`) | `schema_migrations`, `user_accounts` (`Sistem Yöneticisi`, `Müşteri İlişkileri Yetkilisi`) ve `system_settings` (`per_analysis` / `global_pool` bütçe modu, oturum zaman aşımı 5–120 dk) tablolarını ekler. |
+| 4 | `database/migrations/V002__analysis_runs_and_results.sql` | Yönetici (`postgres`) | `analysis_runs` ve `NULL` vs `0` kısıt korumalı `analysis_results` tablolarını ekler. |
+| 5 | `database/migrations/V003__interventions_decisions_and_outcomes.sql` | Yönetici (`postgres`) | `intervention_candidates` (`no_intervention` dâhil), `intervention_recommendations`, `intervention_decisions`, `intervention_outcomes` tablolarını ve `FOR UPDATE` satır kilitli bütçe/kapasite/karar geçmişi tetikleyicilerini ekler. |
+| 6 | `database/migrations/V004__experiment_runs_and_results.sql` | Yönetici (`postgres`) | TEYDEB Ar-Ge algoritma karşılaştırmaları için salt-eklenir (`append-only`) `experiment_runs` ve `experiment_results` tablolarını ekler. |
+| 7 | `database/03_seed_a001.sql` | Uygulama (`akilli_musteri_app`) | `A001` (`Deniz Örnek`, `2026-12-07`) örnek abone kaydını ekler ve sorgular (`TC-DB-01`). |
+| 8 | `database/04_verify_schema_and_negative_cases.sql` | Uygulama (`akilli_musteri_app`) | Olumsuz abone kısıt testlerini (`TC-DB-01..13`) ve `0, 29, 30, 59, 60` günlük geçerli sınır değerlerini (`TC-DB-16`) doğrular. |
+| 9 | `database/05_verify_csv_compatibility.sql` | Uygulama (`akilli_musteri_app`) | `DELETE FROM subscribers` kullanmadan izole ortamda 18 ve 1.000 satırlık sentetik CSV dosyalarının şema uyumunu doğrular (`TC-DB-14`). |
+| 10 | `database/06_verify_workflow_and_constraints.sql` | Uygulama (`akilli_musteri_app`) | Analiz, çok seçenekli müdahale, bütçe/kapasite aşımı, çift onay engeli, karar geri alma, `NULL` vs `0` hata bütünlüğü ve Ar-Ge deney izolasyonu testlerini çalıştırır (`TC-DB-17..26`). |
+| 11 | `database/run_isolated_tests.ps1` | PowerShell (`postgres` + `akilli_musteri_app`) | İzole `akilli_musteri_test` veritabanında tüm kurulum ve testleri (`TC-DB-01..26`) + `pg_dump` yedekleme ve `psql` geri yükleme testini (`TC-DB-27`) tek komutla çalıştırır. |
 
 ---
 
-## 2. Sınırlı Yetkili Uygulama Hesabı ve Parolasız / Güvenli Bağlantı (NFR-022)
+## 2. Kurulum ve Mevcut Veritabanını Veri Kaybı Olmadan Güncelleme
 
-- **Uygulama hesabı:** FastAPI arka ucu veritabanına **`postgres` yönetici (superuser) hesabı yerine** yalnızca veri okuma/yazma yetkisine sahip **`akilli_musteri_app`** rolüyle bağlanır. Bu rol `NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS` bayraklarıyla sınırlandırılmıştır; tablo oluşturamaz, silemez ve `TRUNCATE` çalıştıramaz.
-- **Parola güvenliği:** Veritabanı parolaları **kesinlikle kaynak koda veya Git deposuna yazılmaz**. Yerel Windows 11 ortamında parola belirlemek ve güvenli bağlanmak için:
-  1. `psql -U postgres` içinde etkileşimli olarak `\password akilli_musteri_app` komutuyla yerel parolanızı belirleyin (komut geçmişine düz metin parola düşmez).
-  2. `%APPDATA%\postgresql\pgpass.conf` dosyasına `127.0.0.1:5432:akilli_musteri:akilli_musteri_app:PAROLANIZ` satırını ekleyin **veya** Git tarafından yok sayılan `backend/.env` dosyasında yerel `DATABASE_URL` değerini tanımlayın.
+Tüm komutlar **depo kök dizininden** (`akilli-musteri-iliskileri/`) çalıştırılır. (`psql` `PATH` içinde değilse `& "C:\Program Files\PostgreSQL\16\bin\psql.exe"` kullanın.)
 
----
-
-## 3. Temiz Veritabanında Kurulum ve Doğrulama (Windows 11 PowerShell)
-
-PostgreSQL `bin` klasörü `PATH` içinde değilse `psql` yerine `& 'C:\Program Files\PostgreSQL\16\bin\psql.exe'` (veya kurulu sürüm yolunu) kullanın. Tüm komutlar **depo kök dizininden** (`akilli-musteri-iliskileri/`) çalıştırılır.
-
-### Adım 1 — Veritabanını, şemayı ve sınırlı uygulama rolünü oluşturun (Yönetici `postgres` ile)
+### A) Sıfırdan Temiz Kurulum
 
 ```powershell
 psql -h 127.0.0.1 -p 5432 -U postgres -v ON_ERROR_STOP=1 `
@@ -42,87 +37,105 @@ psql -h 127.0.0.1 -p 5432 -U postgres -v ON_ERROR_STOP=1 `
 
 psql -h 127.0.0.1 -p 5432 -U postgres -d akilli_musteri -v ON_ERROR_STOP=1 `
   -f database\01_schema.sql `
-  -f database\02_app_role.sql
+  -f database\02_app_role.sql `
+  -f database\migrations\V001__users_and_system_settings.sql `
+  -f database\migrations\V002__analysis_runs_and_results.sql `
+  -f database\migrations\V003__interventions_decisions_and_outcomes.sql `
+  -f database\migrations\V004__experiment_runs_and_results.sql
 ```
 
-### Adım 2 — `A001` kaydını, olumsuz kısıt testlerini ve CSV uyumluluk betiğini çalıştırın (`akilli_musteri_app` ile)
+### B) Mevcut `akilli_musteri` Veritabanına Veri Kaybetmeden Migration Uygulama
+
+`01_schema.sql` ile kurulmuş mevcut `subscribers` verilerine hiç dokunmadan yeni tabloları ve sıkılaştırılmış rol izinlerini eklemek için:
 
 ```powershell
+psql -h 127.0.0.1 -p 5432 -U postgres -d akilli_musteri -v ON_ERROR_STOP=1 `
+  -f database\02_app_role.sql `
+  -f database\migrations\V001__users_and_system_settings.sql `
+  -f database\migrations\V002__analysis_runs_and_results.sql `
+  -f database\migrations\V003__interventions_decisions_and_outcomes.sql `
+  -f database\migrations\V004__experiment_runs_and_results.sql
+
 psql -h 127.0.0.1 -p 5432 -U akilli_musteri_app -d akilli_musteri -v ON_ERROR_STOP=1 `
-  -f database\03_seed_a001.sql `
-  -f database\04_verify_schema_and_negative_cases.sql `
-  -f database\05_verify_csv_compatibility.sql
+  -c "SELECT version, description, applied_at FROM public.schema_migrations ORDER BY version;"
 ```
 
-*(CSV uyumluluk testini dilediğiniz zaman tek başına tekrar çalıştırmak için:)*
+### C) İzole Test Ortamında Tüm Testleri (`TC-DB-01`..`TC-DB-27`) Çalıştırma
+
+Canlı `akilli_musteri` veritabanındaki kayıtlara dokunmadan izole `akilli_musteri_test` ortamında tüm kısıt, CSV uyumu, iş akışı ve yedekleme/geri yükleme testlerini doğrulamak için:
 
 ```powershell
-psql -h 127.0.0.1 -p 5432 -U akilli_musteri_app -d akilli_musteri -v ON_ERROR_STOP=1 `
-  -f database\05_verify_csv_compatibility.sql
+powershell -ExecutionPolicy Bypass -File database\run_isolated_tests.ps1
 ```
 
 ---
 
-## 4. FastAPI (`feat/csv-import`) Bütünleştirme ve Ortak Kabul Testi Notları
+## 3. Veritabanı Yedekleme ve Geri Yükleme
 
-### `PostgresSubscriberRepository` için Bağlantı ve SQL Sözleşmesi
+```powershell
+# UTF-8 SQL yedeği alma:
+pg_dump -h 127.0.0.1 -p 5432 -U postgres --format=plain --no-owner --encoding=UTF8 `
+  -f akilli_musteri_backup.sql akilli_musteri
 
-- **Veritabanı adresi (`backend/.env`):**
+# Yedeği yeni/hedef veritabanına geri yükleme:
+psql -h 127.0.0.1 -p 5432 -U postgres -v ON_ERROR_STOP=1 `
+  -c "CREATE DATABASE akilli_musteri_restored WITH ENCODING 'UTF8' TEMPLATE template0;"
+psql -h 127.0.0.1 -p 5432 -U postgres -d akilli_musteri_restored -v ON_ERROR_STOP=1 `
+  -f akilli_musteri_backup.sql
+```
+
+---
+
+## 4. FastAPI (`feat/csv-import`) ve ML (`feat/ml-analysis`) Bütünleştirme Sözleşmesi
+
+- **Bağlantı (`backend/.env`, Git'e eklenmez — NFR-022):**
   ```env
   DATABASE_URL=postgresql://akilli_musteri_app@127.0.0.1:5432/akilli_musteri
   ```
-  *(Yerel parola tanımlıysa ve `pgpass.conf` kullanılmıyorsa yalnızca Git'e girmeyen `backend/.env` içinde `postgresql://akilli_musteri_app:YEREL_PAROLA@127.0.0.1:5432/akilli_musteri` biçiminde yazılır.)*
-- **Tablo adı:** `subscribers`
-- **Parametreli ekleme ve yinelenen kayıt tespiti (`save_many`):**
-  Tek bir veritabanı işlemi (transaction) içinde aşağıdaki parametreli sorgu kullanıldığında mevcut `(subscriber_id, snapshot_date)` kayıtları korunur; yalnızca yeni eklenen anahtarlar `RETURNING` ile döner, dönmeyen satırlar `conflicts` listesine ayrılır:
-
-```sql
-INSERT INTO subscribers (
-    subscriber_id,
-    full_name,
-    snapshot_date,
-    last_login_at,
-    logins_last_30d,
-    logins_prev_30d,
-    usage_minutes_last_30d,
-    subscription_started_at,
-    payments_due_last_90d,
-    late_payments_last_90d,
-    latest_support_message,
-    subscription_plan
-)
-VALUES (
-    %(subscriber_id)s,
-    %(full_name)s,
-    %(snapshot_date)s,
-    %(last_login_at)s,
-    %(logins_last_30d)s,
-    %(logins_prev_30d)s,
-    %(usage_minutes_last_30d)s,
-    %(subscription_started_at)s,
-    %(payments_due_last_90d)s,
-    %(late_payments_last_90d)s,
-    %(latest_support_message)s,
-    %(subscription_plan)s
-)
-ON CONFLICT (subscriber_id, snapshot_date) DO NOTHING
-RETURNING subscriber_id, snapshot_date;
-```
-
-### Ortak Kabul Testi (`mixed_9_valid_1_invalid.csv` — 9 Geçerli + 1 Hatalı Satır) Kontrol Sorguları
-
-Temiz test öncesi ve API/React yüklemesi sonrası PostgreSQL kayıt sayısını `akilli_musteri_app` hesabıyla doğrulamak için:
-
-```sql
--- Test öncesi MIX-* kayıtlarını temizlemek gerekirse:
-DELETE FROM subscribers WHERE subscriber_id LIKE 'MIX-%';
-
--- Yükleme öncesi ve sonrası toplam kayıt farkını kontrol et (beklenen artış: +9):
-SELECT COUNT(*) AS toplam_kayit FROM subscribers;
-
--- MIX-* kayıtlarını listele (MIX-001..MIX-005 ve MIX-007..MIX-010 görünmeli; hatalı 7. satırdaki MIX-006 bulunmamalı):
-SELECT subscriber_id, full_name, snapshot_date, payments_due_last_90d, late_payments_last_90d, subscription_plan
-FROM subscribers
-WHERE subscriber_id LIKE 'MIX-%'
-ORDER BY subscriber_id;
-```
+- **Atomik CSV Yükleme (hatalı yüklemede yarım kayıt kalmaması):**
+  - Şema/başlık hatası (`422 missing_required_columns`) tespit edildiğinde veritabanı işlemi hiç başlatılmaz (`0` kayıt).
+  - Satır doğrulamalı yüklemede (`9 geçerli + 1 hatalı satır`) yalnızca uygulama doğrulamasından geçen geçerli satırlar **tek bir veritabanı transaction bloğu** (`with conn.transaction():`) içinde `INSERT INTO subscribers ... ON CONFLICT (subscriber_id, snapshot_date) DO NOTHING RETURNING id, subscriber_id, snapshot_date` ile yazılır; beklenmeyen veritabanı hatasında tüm blok `ROLLBACK` edilerek yarım kayıt bırakılmaz.
+- **Analiz ve Öneri Kaydı Sırası (Tek Transaction İçinde):**
+  1. `INSERT INTO analysis_runs (...) VALUES (...) RETURNING id;`
+  2. Her abone için `INSERT INTO analysis_results (...)` — hata veren veya verisi olmayan bileşenlerde (`churn_status = 'failed'`, `payment_regularity_status = 'Veri yok'`, `support_analysis_status IN ('Destek mesajı yok', 'Destek mesajı sınıflandırılamadı')`) ilgili puan sütunlarına **`0` değil `None` (`NULL`)** gönderilir.
+  3. Her abone için uygun alternatifler (`offer_code = 'no_intervention'` dâhil) `INSERT INTO intervention_candidates (...) RETURNING id, offer_code` ile kaydedilir.
+  4. Optimizasyonun seçtiği alternatif `INSERT INTO intervention_recommendations (...)` ile eklendiğinde veritabanı tetikleyicisi eski güncel öneriyi otomatik `is_current = FALSE` yapar ve bütçe/destek kapasitesi rezervasyonunu `FOR UPDATE` kilidiyle günceller.
+- **Güncel Müdahale Önerilerini Sorgulama:**
+  ```sql
+  SELECT
+      r.id AS recommendation_id,
+      r.analysis_run_id,
+      s.subscriber_id,
+      s.full_name,
+      s.subscription_plan,
+      ar.churn_probability,
+      ar.risk_level,
+      ar.combined_loyalty_score,
+      ar.support_message_category,
+      ar.cancellation_intent,
+      c.offer_code,
+      c.offer_type,
+      r.allocated_budget_try,
+      r.allocated_support_slots,
+      r.expected_net_benefit_try,
+      r.selection_rationale,
+      r.constraint_affected,
+      r.resource_status,
+      COALESCE(d.decision_label, 'Beklemede') AS decision_status,
+      o.outcome_status
+  FROM public.intervention_recommendations r
+  JOIN public.subscribers s ON s.id = r.subscriber_record_id
+  JOIN public.analysis_results ar
+    ON ar.analysis_run_id = r.analysis_run_id
+   AND ar.subscriber_record_id = r.subscriber_record_id
+  JOIN public.intervention_candidates c ON c.id = r.selected_candidate_id
+  LEFT JOIN public.intervention_decisions d
+    ON d.recommendation_id = r.id AND d.is_revoked = FALSE
+  LEFT JOIN public.intervention_outcomes o
+    ON o.recommendation_id = r.id
+  WHERE r.is_current = TRUE
+  ORDER BY r.expected_net_benefit_try DESC, s.subscriber_id;
+  ```
+- **Kalıcı Onay / Ret ve Karar Geri Alma:**
+  - Onay/ret: `INSERT INTO public.intervention_decisions (recommendation_id, decided_by_user_id, decision, decision_reason) VALUES (%(rec_id)s, %(user_id)s, %(decision)s, %(reason)s) RETURNING id, decided_at;`
+  - Geri alma (satır silinmeden): `UPDATE public.intervention_decisions SET is_revoked = TRUE, revoked_at = CURRENT_TIMESTAMP, revoked_by_user_id = %(user_id)s, revocation_reason = %(reason)s WHERE id = %(decision_id)s;`

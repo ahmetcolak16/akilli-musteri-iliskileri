@@ -3,7 +3,7 @@
 -- Dosya: database/04_verify_schema_and_negative_cases.sql
 -- Sorumlu: Talha Baloğlu (feat/db-schema)
 -- Açıklama: Görev Planı §2-§3 ve Veri Sözlüğü §2 kapsamındaki tüm kısıtların
---           doğrulama testleri (TC-DB-01 .. TC-DB-13):
+--           ve sınır değerlerinin doğrulama testleri (TC-DB-01 .. TC-DB-13 ve TC-DB-16):
 --   - TC-DB-01: A001 kaydının beklenen alanlarla okunması
 --   - TC-DB-02: Aynı (subscriber_id, snapshot_date) çiftini ikinci kez ekleme
 --   - TC-DB-03: subscription_plan alanını boş gönderme
@@ -14,6 +14,7 @@
 --   - TC-DB-08: Son 30 günlük giriş sayısı 0 iken kullanım süresinin pozitif olması
 --   - TC-DB-09..12: Son giriş tarihi ile 30 günlük giriş sayaçlarının tutarsız olduğu 4 durum
 --   - TC-DB-13: Tüm olumsuz denemeler sonrasında mevcut kayıtların korunduğunun doğrulanması
+--   - TC-DB-16: Son giriş tarihi pencerelerinde 0, 29, 30, 59 ve 60 günlük geçerli sınır değerleri
 --   Hem psql (-v ON_ERROR_STOP=1 dâhil) hem pgAdmin Query Tool içinde,
 --   sınırlı yetkili `akilli_musteri_app` hesabıyla çalıştırılabilir.
 -- ============================================================================
@@ -260,7 +261,6 @@ BEGIN
 
     -- ------------------------------------------------------------------------
     -- TC-DB-09: logins_last_30d > 0 iken last_login_at tarihinin son 30 gün (0..29 gün) dışında olması
-    --           (snapshot_date=2026-12-07, last_login_at=2026-10-28 -> 40 gün önce)
     -- ------------------------------------------------------------------------
     BEGIN
         INSERT INTO subscribers (
@@ -288,8 +288,7 @@ BEGIN
     END;
 
     -- ------------------------------------------------------------------------
-    -- TC-DB-10: logins_last_30d = 0 ve logins_prev_30d > 0 iken last_login_at tarihinin
-    --           son 30 gün içinde olması (2026-11-27 -> 10 gün önce; beklenen 30..59 gün)
+    -- TC-DB-10: logins_last_30d = 0 ve logins_prev_30d > 0 iken last_login_at < 30 gün
     -- ------------------------------------------------------------------------
     BEGIN
         INSERT INTO subscribers (
@@ -317,8 +316,7 @@ BEGIN
     END;
 
     -- ------------------------------------------------------------------------
-    -- TC-DB-11: logins_last_30d = 0 ve logins_prev_30d > 0 iken last_login_at tarihinin
-    --           59 günden daha eski olması (2026-09-23 -> 75 gün önce; beklenen 30..59 gün)
+    -- TC-DB-11: logins_last_30d = 0 ve logins_prev_30d > 0 iken last_login_at > 59 gün
     -- ------------------------------------------------------------------------
     BEGIN
         INSERT INTO subscribers (
@@ -346,8 +344,7 @@ BEGIN
     END;
 
     -- ------------------------------------------------------------------------
-    -- TC-DB-12: Her iki 30 günlük dönemde de giriş sayısı 0 iken last_login_at tarihinin
-    --           son 60 gün içinde olması (2026-11-17 -> 20 gün önce; beklenen >= 60 gün)
+    -- TC-DB-12: Her iki 30 günlük dönemde de giriş sayısı 0 iken last_login_at < 60 gün
     -- ------------------------------------------------------------------------
     BEGIN
         INSERT INTO subscribers (
@@ -375,7 +372,7 @@ BEGIN
     END;
 
     -- ------------------------------------------------------------------------
-    -- TC-DB-13: Önceki kayıtların korunduğunu doğrula (§3 Adım 4: Her hatada önceki kayıtlar korunmalı)
+    -- TC-DB-13: Önceki kayıtların korunduğunu doğrula
     -- ------------------------------------------------------------------------
     SELECT COUNT(*) INTO v_after_count FROM subscribers;
     IF v_after_count <> v_initial_count THEN
@@ -394,9 +391,57 @@ BEGIN
     RAISE NOTICE '[GEÇTİ] TC-DB-13: Tüm olumsuz denemeler sonrasında mevcut kayıtlar korundu (toplam kayıt=%).', v_after_count;
 END $$;
 
+-- ============================================================================
+-- TC-DB-16: Son giriş tarihi pencerelerinde 0, 29, 30, 59 ve 60 günlük
+--           geçerli sınır değerlerinin kabul edildiğini doğrula (BEGIN ... ROLLBACK)
+-- ============================================================================
+BEGIN;
+
+DO $$
+DECLARE
+    v_bnd_count BIGINT;
+    v_days_arr  INTEGER[];
+BEGIN
+    -- snapshot_date = 2026-12-07 için tam sınır tarihleri:
+    -- 0 gün  : 2026-12-07T23:59:59Z (logins_last_30d = 1, logins_prev_30d = 0)
+    -- 29 gün : 2026-11-08T00:00:00Z (logins_last_30d = 1, logins_prev_30d = 4)
+    -- 30 gün : 2026-11-07T23:59:59Z (logins_last_30d = 0, logins_prev_30d = 1)
+    -- 59 gün : 2026-10-09T00:00:00Z (logins_last_30d = 0, logins_prev_30d = 1)
+    -- 60 gün : 2026-10-08T23:59:59Z (logins_last_30d = 0, logins_prev_30d = 0)
+    INSERT INTO subscribers (
+        subscriber_id, full_name, snapshot_date, last_login_at,
+        logins_last_30d, logins_prev_30d, usage_minutes_last_30d,
+        subscription_started_at, payments_due_last_90d, late_payments_last_90d,
+        latest_support_message, subscription_plan
+    )
+    VALUES
+        ('BND-00D', 'Sınır 0 Gün',  DATE '2026-12-07', TIMESTAMPTZ '2026-12-07T23:59:59Z', 1, 0, 15, DATE '2026-01-10', 3, 0, NULL, 'Basic'),
+        ('BND-29D', 'Sınır 29 Gün', DATE '2026-12-07', TIMESTAMPTZ '2026-11-08T00:00:00Z', 1, 4, 20, DATE '2026-01-10', 3, 0, NULL, 'Standard'),
+        ('BND-30D', 'Sınır 30 Gün', DATE '2026-12-07', TIMESTAMPTZ '2026-11-07T23:59:59Z', 0, 1,  0, DATE '2026-01-10', 3, 0, NULL, 'Standard'),
+        ('BND-59D', 'Sınır 59 Gün', DATE '2026-12-07', TIMESTAMPTZ '2026-10-09T00:00:00Z', 0, 1,  0, DATE '2026-01-10', 3, 0, NULL, 'Premium'),
+        ('BND-60D', 'Sınır 60 Gün', DATE '2026-12-07', TIMESTAMPTZ '2026-10-08T23:59:59Z', 0, 0,  0, DATE '2026-01-10', 3, 0, NULL, 'Basic');
+
+    SELECT
+        COUNT(*),
+        ARRAY_AGG((snapshot_date - (last_login_at AT TIME ZONE 'UTC')::date) ORDER BY subscriber_id)
+    INTO v_bnd_count, v_days_arr
+    FROM subscribers
+    WHERE subscriber_id IN ('BND-00D', 'BND-29D', 'BND-30D', 'BND-59D', 'BND-60D')
+      AND snapshot_date = DATE '2026-12-07';
+
+    IF v_bnd_count <> 5 OR v_days_arr <> ARRAY[0, 29, 30, 59, 60] THEN
+        RAISE EXCEPTION 'SINIR DEĞER HATASI: Beklenen 5 kayıt ve [0,29,30,59,60] gün farkı; gözlenen adet=%, günler=%',
+            v_bnd_count, v_days_arr;
+    END IF;
+
+    RAISE NOTICE '[GEÇTİ] TC-DB-16: Giriş tarihi pencerelerinde 0, 29, 30, 59 ve 60 günlük 5 geçerli sınır değeri (gün farkları=%) başarıyla kabul edildi.', v_days_arr;
+END $$;
+
+ROLLBACK;
+
 -- Son durum özeti:
 SELECT
-    COUNT(*) AS total_records_after_negative_tests
+    COUNT(*) AS total_records_after_negative_and_boundary_tests
 FROM subscribers;
 
 SELECT

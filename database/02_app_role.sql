@@ -5,7 +5,8 @@
 -- Açıklama: FastAPI arka ucunun postgres yönetici (superuser) hesabı yerine
 --           en az yetki ilkesiyle (least privilege) bağlanması için
 --           sınırlı yetkili `akilli_musteri_app` uygulama rolünü kurar ve
---           yetki sınırlarını otomatik doğrular (NFR-022).
+--           yetki sınırlarını (SELECT, INSERT, UPDATE, DELETE + DDL engelleri +
+--           varsayılan yetki sızıntısı engeli) otomatik doğrular (NFR-022).
 -- Not: Bu betik yönetici hesapla (ör. -U postgres) çalıştırılır.
 --      Parola kaynak koda yazılmaz; yerel parola için `\password akilli_musteri_app`
 --      veya pgpass.conf / backend/.env kullanılır.
@@ -51,12 +52,22 @@ GRANT USAGE ON SCHEMA public TO akilli_musteri_app;
 REVOKE ALL ON TABLE public.subscribers FROM akilli_musteri_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.subscribers TO akilli_musteri_app;
 
--- Identity / sequence kullanımı için yalnızca USAGE ve SELECT ver.
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO akilli_musteri_app;
+-- subscribers_id_seq kullanımı için yalnızca USAGE ve SELECT ver.
+GRANT USAGE, SELECT ON SEQUENCE public.subscribers_id_seq TO akilli_musteri_app;
 
--- Sonraki fazlarda eklenecek uygulama tabloları ve sequence'ler için varsayılan en az yetkiler:
+-- GÜVENLİK KURALI (En Az Yetki):
+-- Gelecekte oluşturulacak tablolara otomatik INSERT/UPDATE/DELETE yetkisi VERİLMEZ!
+-- Özellikle karar geçmişi (intervention_decisions) ve Ar-Ge deney kayıtlarının
+-- (experiment_runs, experiment_results) silinebilmesini önlemek için her yeni tablonun
+-- yetkisi kendi sürümlendirilmiş migration dosyasında açıkça tanımlanır.
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
-    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO akilli_musteri_app;
+    REVOKE ALL ON TABLES FROM akilli_musteri_app;
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+    GRANT SELECT ON TABLES TO akilli_musteri_app;
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+    REVOKE ALL ON SEQUENCES FROM akilli_musteri_app;
 
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
     GRANT USAGE, SELECT ON SEQUENCES TO akilli_musteri_app;
@@ -86,13 +97,23 @@ BEGIN
     RAISE NOTICE '[GEÇTİ] TC-DB-15a: akilli_musteri_app rol bayrakları doğrulandı (superuser=false, createdb=false, createrole=false, login=true).';
 END $$;
 
+-- Varsayılan yetki sızıntısı kontrolü için yönetici olarak geçici bir denetim tablosu oluştur
+-- (ROLLBACK ile işlem sonunda tamamen geri alınır).
+CREATE TABLE public._default_priv_audit_probe (
+    id INT PRIMARY KEY,
+    note TEXT NOT NULL
+);
+INSERT INTO public._default_priv_audit_probe (id, note) VALUES (1, 'Salt okunur varsayılan yetki testi');
+
 SET LOCAL ROLE akilli_musteri_app;
 
 DO $$
 DECLARE
-    v_cnt BIGINT;
+    v_cnt          BIGINT;
+    v_updated_name TEXT;
+    v_updated_cnt  INTEGER;
 BEGIN
-    -- 1) İzin verilen DML işlemleri (INSERT / SELECT / DELETE) çalışmalı:
+    -- 1) subscribers üzerinde izin verilen DML işlemleri (INSERT / SELECT / UPDATE / DELETE) çalışmalı:
     INSERT INTO public.subscribers (
         subscriber_id, full_name, snapshot_date, last_login_at,
         logins_last_30d, logins_prev_30d, usage_minutes_last_30d,
@@ -114,36 +135,79 @@ BEGIN
         RAISE EXCEPTION 'DML HATASI: akilli_musteri_app geçerli kaydı ekleyemedi veya okuyamadı!';
     END IF;
 
+    -- UPDATE yetkisinin gerçekten çalıştığını doğrula:
+    UPDATE public.subscribers
+    SET full_name = 'Yetki Testi Güncellendi',
+        logins_last_30d = 6,
+        usage_minutes_last_30d = 120
+    WHERE subscriber_id = 'ROLE-TEST-01' AND snapshot_date = DATE '2026-12-07';
+
+    SELECT full_name, logins_last_30d
+    INTO v_updated_name, v_updated_cnt
+    FROM public.subscribers
+    WHERE subscriber_id = 'ROLE-TEST-01' AND snapshot_date = DATE '2026-12-07';
+
+    IF v_updated_name <> 'Yetki Testi Güncellendi' OR v_updated_cnt <> 6 THEN
+        RAISE EXCEPTION 'UPDATE HATASI: akilli_musteri_app kaydı güncelleyemedi! Gözlenen: %, %', v_updated_name, v_updated_cnt;
+    END IF;
+
     DELETE FROM public.subscribers
     WHERE subscriber_id = 'ROLE-TEST-01' AND snapshot_date = DATE '2026-12-07';
 
-    RAISE NOTICE '[GEÇTİ] TC-DB-15b: akilli_musteri_app ile SELECT / INSERT / DELETE işlemleri doğrulandı.';
+    RAISE NOTICE '[GEÇTİ] TC-DB-15b: akilli_musteri_app ile SELECT / INSERT / UPDATE / DELETE işlemleri doğrulandı.';
 
-    -- 2) Yetkisiz DDL: CREATE TABLE engellenmeli
+    -- 2) Yeni oluşturulan tablolarda varsayılan olarak DELETE, UPDATE ve INSERT yetkisi OLMAMALI:
+    PERFORM note FROM public._default_priv_audit_probe WHERE id = 1;
+
+    BEGIN
+        INSERT INTO public._default_priv_audit_probe (id, note) VALUES (2, 'Yetkisiz ekleme');
+        RAISE EXCEPTION 'BEKLENMEYEN BAŞARI: Yeni tabloya varsayılan INSERT yetkisi sızdı!';
+    EXCEPTION
+        WHEN insufficient_privilege THEN
+            NULL;
+    END;
+
+    BEGIN
+        UPDATE public._default_priv_audit_probe SET note = 'Yetkisiz güncelleme' WHERE id = 1;
+        RAISE EXCEPTION 'BEKLENMEYEN BAŞARI: Yeni tabloya varsayılan UPDATE yetkisi sızdı!';
+    EXCEPTION
+        WHEN insufficient_privilege THEN
+            NULL;
+    END;
+
+    BEGIN
+        DELETE FROM public._default_priv_audit_probe WHERE id = 1;
+        RAISE EXCEPTION 'BEKLENMEYEN BAŞARI: Yeni tabloya varsayılan DELETE yetkisi sızdı!';
+    EXCEPTION
+        WHEN insufficient_privilege THEN
+            RAISE NOTICE '[GEÇTİ] TC-DB-15c (ALTER DEFAULT PRIVILEGES koruması): Yeni tablolara otomatik INSERT/UPDATE/DELETE yetkisi verilmediği doğrulandı.';
+    END;
+
+    -- 3) Yetkisiz DDL: CREATE TABLE engellenmeli
     BEGIN
         EXECUTE 'CREATE TABLE public.unauthorized_test_table (id INT)';
         RAISE EXCEPTION 'BEKLENMEYEN BAŞARI: akilli_musteri_app tablo oluşturabildi!';
     EXCEPTION
         WHEN insufficient_privilege THEN
-            RAISE NOTICE '[GEÇTİ] TC-DB-15c (CREATE TABLE engeli): insufficient_privilege ile reddedildi.';
+            RAISE NOTICE '[GEÇTİ] TC-DB-15d (CREATE TABLE engeli): insufficient_privilege ile reddedildi.';
     END;
 
-    -- 3) Yetkisiz DDL: DROP TABLE engellenmeli
+    -- 4) Yetkisiz DDL: DROP TABLE engellenmeli
     BEGIN
         EXECUTE 'DROP TABLE public.subscribers';
         RAISE EXCEPTION 'BEKLENMEYEN BAŞARI: akilli_musteri_app subscribers tablosunu silebildi!';
     EXCEPTION
         WHEN insufficient_privilege THEN
-            RAISE NOTICE '[GEÇTİ] TC-DB-15d (DROP TABLE engeli): insufficient_privilege ile reddedildi.';
+            RAISE NOTICE '[GEÇTİ] TC-DB-15e (DROP TABLE engeli): insufficient_privilege ile reddedildi.';
     END;
 
-    -- 4) Yetkisiz TRUNCATE engellenmeli
+    -- 5) Yetkisiz TRUNCATE engellenmeli
     BEGIN
         EXECUTE 'TRUNCATE TABLE public.subscribers';
         RAISE EXCEPTION 'BEKLENMEYEN BAŞARI: akilli_musteri_app TRUNCATE çalıştırabildi!';
     EXCEPTION
         WHEN insufficient_privilege THEN
-            RAISE NOTICE '[GEÇTİ] TC-DB-15e (TRUNCATE engeli): insufficient_privilege ile reddedildi.';
+            RAISE NOTICE '[GEÇTİ] TC-DB-15f (TRUNCATE engeli): insufficient_privilege ile reddedildi.';
     END;
 END $$;
 
