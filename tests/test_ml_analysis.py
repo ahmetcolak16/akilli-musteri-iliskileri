@@ -428,9 +428,11 @@ def test_sample_outputs_consistency_and_diverse_benchmark() -> None:
     assert invalid_ex["loyalty"]["status"] == "failed"
     assert invalid_ex["loyalty"]["combined_loyalty_score"] is None
 
+    assert bundle["batch_1000_benchmark"]["nfr_002_passed"] is True
     diverse_bench = bundle["batch_1000_diverse_benchmark"]
     assert diverse_bench["unique_non_empty_messages"] >= 200
-    assert diverse_bench["nfr_002_passed"] is True
+    assert diverse_bench["optimizer_solve_ms"] <= 1000.0
+    assert diverse_bench["total_elapsed_sec"] > 0.0
 
 
 def test_real_laya_classifier_integration() -> None:

@@ -25,12 +25,14 @@ class SubscriberAnalyzer:
         use_laya: bool = True,
         loyalty_weights: dict[str, float] | None = None,
         constraints: ScenarioConstraints | None = None,
+        selection_method: str = "value_cost_greedy",
     ) -> None:
         self.churn_predictor = ChurnPredictor(model_path=model_path)
         self.use_laya = use_laya
         self.laya_classifier = laya_classifier if laya_classifier is not None else LayaSupportClassifier()
         self.loyalty_weights = loyalty_weights
         self.constraints = constraints if constraints is not None else ScenarioConstraints()
+        self.selection_method = selection_method
 
     def analyze_subscriber(self, record: dict[str, Any]) -> dict[str, Any]:
         return self.analyze_batch([record])["subscribers"][0]
@@ -79,7 +81,11 @@ class SubscriberAnalyzer:
             for rec, ch, loy, lay in zip(records, churn_results, loyalty_results, laya_results)
         ]
 
-        interventions, budget_summary = recommend_batch(combined_items, constraints=self.constraints)
+        interventions, budget_summary = recommend_batch(
+            combined_items,
+            constraints=self.constraints,
+            selection_method=self.selection_method,
+        )
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
         subscribers_out: list[dict[str, Any]] = []
@@ -108,6 +114,7 @@ class SubscriberAnalyzer:
             "laya_no_message": sum(1 for l in laya_results if l["status"] == "Destek mesajı yok"),
             "laya_failed": sum(1 for l in laya_results if l["status"] == "Destek mesajı sınıflandırılamadı"),
             "recommendations_created": sum(1 for i in interventions if i["has_recommendation"]),
+            "selection_method": self.selection_method,
             "risk_thresholds": self.churn_predictor.thresholds,
             "budget_and_capacity": budget_summary,
             "followup_settings": {

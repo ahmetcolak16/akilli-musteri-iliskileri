@@ -3,7 +3,7 @@
 **Proje:** BMT-315 Akıllı Müşteri İlişkileri  
 **Sorumlu:** Alp Eren Solak (`feat/ml-analysis`)  
 **Ortam:** Windows 11 (64 bit), Python 3.14.7, `scikit-learn==1.9.1`, `xgboost==3.4.1`, `laya==0.4.34`, `convaiinnovations/laya-multilingual` (revizyon `1720e3e`, CPU)  
-**İlgili İsterler:** NFR-002, NFR-016, NFR-017, NFR-018, NFR-020, İK-001, İK-002, İK-003, İK-005, §6.3
+**İlgili İsterler:** NFR-002, NFR-016, NFR-017, NFR-018, NFR-020, İK-001, İK-002, İK-003, İK-005, İK-006, §6.3
 
 ---
 
@@ -138,6 +138,63 @@ Geliştirme kümesiyle sıfır metin çakışması bulunan ayrı 120 mesajlık v
 
 ## 4. Uçtan Uca 1.000 Abone Performans Ölçümü (NFR-002)
 
-İki ayrı 1.000 abonelik senaryoda `SubscriberAnalyzer.analyze_batch` (Churn + Doğrulamalı 3 Sadakat Göstergesi + Laya + Bütçe/Kapasite Kısıtlı Müdahale Önerisi) uçtan uca ölçülmüştür:
-- **Standart Demo CSV (`data/examples/subscribers_1000.csv` — 212 mesaj, 16 benzersiz):** **`2,454 saniye`** (615 müdahale önerisi, **NFR-002 KARŞILANDI**)
-- **Çeşitli Mesaj Stres Testi (1.000 abone, 212 tamamen benzersiz Türkçe destek mesajı):** **`37,032 saniye`** (628 müdahale önerisi, **NFR-002 `<= 60 saniye` sınırı KARŞILANDI**)
+İki ayrı 1.000 abonelik senaryoda `SubscriberAnalyzer.analyze_batch` (Churn + Doğrulamalı 3 Sadakat Göstergesi + Laya + Çok Seçenekli Değer/Maliyet Müdahale Optimizasyonu) uçtan uca ölçülmüştür:
+- **Standart Demo CSV (`data/examples/subscribers_1000.csv` — 212 mesaj, 16 benzersiz):** **`6,184 saniye`** (524 müdahale önerisi, optimize edici katkısı **`24,072 ms`**, **NFR-002 `<= 60 saniye` KARŞILANDI**)
+- **Çeşitli Mesaj Stres Testi (1.000 abone, 212 tamamen benzersiz Türkçe destek mesajı):** Son çalıştırmada optimize edici yalnızca **`23,737 ms`** sürmüştür; CPU yükü altında uçtan uca süre **`67,954 saniye`** ölçülmüştür (önceki düşük yük koşusunda `37,032 saniye`). Sürenin tamamına yakını yerel CPU üzerindeki sıfır-örnek Laya çıkarımından kaynaklanmaktadır.
+
+---
+
+## 5. Çok Seçenekli Müdahale Optimizasyonu ve Ar-Ge Karşılaştırması
+
+### 5.1 Ekonomik Net Fayda Modeli ve Sentetik Varsayımlar
+
+Her abone $i$ için uygun tüm müdahale alternatifleri (`guided_reengagement`, `retention_discount`, `technical_support_call`, `flexible_payment_plan`, `vip_retention_bundle`) ayrı ayrı üretilir; tanınmayan paketler reddedilir (`199 TL` varsayımı uygulanmaz) ve yalnızca beklenen net faydası pozitif olan seçenekler değerlendirmeye alınır:
+
+- **Abonenin 3 Aylık Brüt Katkı Değeri:** $V_i = P_{\text{paket},i} \times 0{,}75 \times 3{,}0$
+- **Toplam Ekonomik Maliyet:** $C_{ij}^{\text{toplam}} = c_{ij}^{\text{nakit}} + s_{ij} \times 49{,}0\text{ TL} + c_{ij}^{\text{ops}}$ *(destek slotu fırsat maliyeti varsayılan `49 TL`, rehber operasyon gideri `2 TL`)*
+- **Beklenen Elde Tutma Kazancı ve Net Fayda:** $\Delta r_{ij} = p_i \cdot \eta_{ij}$, $\text{Net Fayda}_{ij} = \Delta r_{ij} \cdot V_i - C_{ij}^{\text{toplam}}$
+
+> **Önemli Not (Sentetik Varsayım Sınırı):** Müdahale etkililik öncülleri (`effectiveness_priors`: `guided_reengagement: 0.08/0.03`, `retention_discount: 0.28/0.20`, `technical_support_call: 0.42/0.05`, `flexible_payment_plan: 0.42/0.06`, `vip_retention_bundle: 0.50/0.30`) şu aşamada gerçek A/B müdahale verisinden öğrenilmemiştir; `ScenarioConstraints` içinde değiştirilebilir senaryo varsayımları olarak tanımlanmıştır. Abonenin ayrılma olasılığı (`churn_probability`) hiçbir zaman doğrudan müdahale başarı olasılığı olarak kullanılmaz.
+
+### 5.2 Mevcut Kural Sistemi vs. Değer/Maliyet Sıralaması (`subscribers_1000.csv`, 15 Destek Slotu)
+
+Eski tek seçenekli kural motoru (`legacy_risk_rule`) destek slotu dolduğunda kalan nakit bütçeyi kullanamayıp tüm talepleri `0 TL` rehbere çevirirken, yeni değer/maliyet sıralaması (`value_cost_greedy`) slotsuz indirim gibi uygun alternatiflere geçerek hem bütçeyi verimli değerlendirmekte hem de negatif net faydalı atamaları sıfırlamaktadır (`ml/artifacts/sample_outputs.json`):
+
+| Bütçe / Slot Rejimi | Yöntem | Kullanılan Bütçe (TL) | Kullanılan Slot | Öneri Sayısı | Toplam Beklenen Net Fayda (TL) | Negatif Faydalı Atama | Kısıt İhlali | Süre (ms) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `2.500 TL` / `15 Slot` | `legacy_risk_rule` | 807,60 | 15 | 615 | 14.169,89 | 91 | 0 | 10,60 |
+| `2.500 TL` / `15 Slot` | **`value_cost_greedy`** | **2.489,40** | 15 | 524 | **19.298,29** | **0** | 0 | 23,79 |
+| `5.000 TL` / `15 Slot` | `legacy_risk_rule` | 807,60 | 15 | 615 | 14.169,89 | 91 | 0 | 11,64 |
+| `5.000 TL` / `15 Slot` | **`value_cost_greedy`** | **4.990,80** | 15 | 524 | **20.907,83** | **0** | 0 | 26,06 |
+
+### 5.3 Ar-Ge Optimizasyon Yöntemlerinin Karşılaştırması (`ml/artifacts/optimization_benchmark.json`)
+
+**Deney Protokolü ve Tekrarlanabilir Komut:**
+```powershell
+python -m ml.research_benchmark --cohorts 3 --n-rows 1000 --replications 10 --planning-scenarios 25 --budget 2500.0 --slots 15 --seed 42
+```
+*(3 bağımsız 1.000 abonelik kohort × 10 tekrar × `S1` Normal ve `S2–S8` Olumsuz senaryolar; `gamma_ratio=0.35`, `cvar_weight=0.25`, `alpha=0.10`. Tüm TL değerleri simüle edilmiş ekonomik fayda / karar kaybıdır.)*
+
+**Normal Senaryo (`S1`) Sonuçları (`2.500 TL` / `15 Slot`):**
+
+| Yöntem | Net Fayda (TL) | Kullanılan Bütçe (TL) | Kalan Bütçe (TL) | Kullanılan Slot | Ort. Karar Kaybı (TL) | CVaR-%10 Kuyruk Kaybı (TL) | Medyan Süre (ms) | Kısıt İhlali |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `B1_LegacyRiskRule` | 13.677,49 | 1.872,90 | 627,10 | 15,00 | 6.234,43 | 6.428,33 | 9,73 | 0 |
+| **`B3_ValueCostGreedy`** | **19.077,70** | **2.489,70** | 10,30 | 15,00 | **834,23** | **1.013,49** | **22,55** | 0 |
+| `B4_NominalMILP` | 19.165,53 | 2.496,08 | 3,92 | 15,00 | 746,40 | 931,37 | 114,81 | 0 |
+| `B5_RobustBertsimasSim` | 16.598,18 | 33,17 | 2.466,83 | 14,67 | 3.313,74 | 3.516,79 | 1.057,69 | 0 |
+| `B6_CVaRUtility` | 17.851,41 | 1.987,51 | 512,49 | 15,00 | 2.060,52 | 2.302,68 | 90,91 | 0 |
+
+**Olumsuz Senaryolar (`S2–S8` Ortalaması — Churn Sapması, Yüksek NLP Hatası, Düşük Etki, Kayıp-Vaka, Dağılım Kayması, Ters Tepki):**
+
+| Yöntem | Net Fayda (TL) | Kullanılan Bütçe (TL) | Kalan Bütçe (TL) | Kullanılan Slot | Ort. Karar Kaybı (TL) | CVaR-%10 Kuyruk Kaybı (TL) | Medyan Süre (ms) | Kısıt İhlali |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `B1_LegacyRiskRule` | 9.071,59 | 1.872,90 | 627,10 | 15,00 | 5.322,19 | 5.770,03 | 9,73 | 0 |
+| **`B3_ValueCostGreedy`** | **12.433,76** | **2.489,70** | 10,30 | 15,00 | **1.960,02** | **2.731,97** | **22,55** | 0 |
+| `B4_NominalMILP` | 12.506,04 | 2.496,08 | 3,92 | 15,00 | 1.887,74 | 2.675,18 | 114,81 | 0 |
+| `B5_RobustBertsimasSim` | 12.338,11 | 33,17 | 2.466,83 | 14,67 | 2.055,66 | **2.548,41** | 1.057,69 | 0 |
+| `B6_CVaRUtility` | 12.371,97 | 1.987,51 | 512,49 | 15,00 | 2.021,81 | **2.594,61** | 90,91 | 0 |
+
+**Nesnel Bulgular:**
+- Ürün varsayılanı olan **`B3_ValueCostGreedy`**, eski tek seçenekli kural sistemine (`B1`) göre Normal senaryoda **+%39,5** (`13.677 -> 19.078 TL`), Olumsuz senaryolarda **+%37,1** (`9.072 -> 12.434 TL`) net fayda artışı sağlamış; `B4_NominalMILP` kesin optimumunun **`%99,5`** düzeyini yalnızca **`22,55 ms`** sürede yakalamıştır.
+- `B5_RobustBertsimasSim` ve `B6_CVaRUtility` olumsuz senaryolarda kuyruk karar kaybını (`CVaR-%10`: `2.548–2.595 TL`) bir miktar düşürse de bunu normal senaryo faydasından ve nakit bütçe kullanımından ödün vererek gerçekleştirmiştir (`B5` bütçenin yalnızca `33,17 TL`'sini harcamıştır). Bu nedenle ilk ürün sürümünde `B3_ValueCostGreedy` tercih edilmiş, kesin çözücüler (`nominal_milp` vb.) karşılaştırma/Ar-Ge katmanında sunulmuştur.

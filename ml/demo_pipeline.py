@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from ml.analyzer import SubscriberAnalyzer
+from ml.interventions import ScenarioConstraints, recommend_batch
 from ml.laya_classifier import LayaSupportClassifier
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -97,6 +98,14 @@ def run_demo() -> dict[str, Any]:
     assert invalid_payment_example["loyalty"]["combined_loyalty_score"] is None
     assert invalid_payment_example["intervention_recommendation"]["has_recommendation"] is False
 
+    invalid_plan_row = dict(small_rows[0])
+    invalid_plan_row["subscriber_id"] = "DEMO-BAD-PLAN"
+    invalid_plan_row["subscription_plan"] = "Enterprise"
+    invalid_plan_example = analyzer.analyze_subscriber(invalid_plan_row)
+    assert invalid_plan_example["churn"]["status"] == "failed"
+    assert invalid_plan_example["loyalty"]["status"] == "failed"
+    assert invalid_plan_example["intervention_recommendation"]["has_recommendation"] is False
+
     small_subs = small_output["subscribers"]
     high_risk_cancel = _pick_example(
         small_subs,
@@ -139,6 +148,39 @@ def run_demo() -> dict[str, Any]:
     diverse_1000_output = analyzer.analyze_batch(diverse_rows_1000)
     diverse_1000_sec = round(time.perf_counter() - t1, 3)
 
+    # Aynı 1.000 abone üzerinde eski kural motoru vs yeni değer/maliyet optimizasyonu kıyaslaması
+    items_1000 = [
+        {
+            "record": rec,
+            "churn": sub["churn"],
+            "loyalty": sub["loyalty"],
+            "laya": sub["support_message_analysis"],
+        }
+        for rec, sub in zip(rows_1000, batch_1000_output["subscribers"])
+    ]
+    budget_regime_comparison: dict[str, Any] = {}
+    for budget_val in (2500.0, 5000.0):
+        regime_key = f"budget_{int(budget_val)}_slots_15"
+        regime_entry: dict[str, Any] = {}
+        for method_key in ("legacy_risk_rule", "value_cost_greedy"):
+            recs_m, sum_m = recommend_batch(
+                items_1000,
+                constraints=ScenarioConstraints(max_budget_try=budget_val, max_support_slots=15),
+                selection_method=method_key,
+            )
+            regime_entry[method_key] = {
+                "used_budget_try": sum_m["used_budget_try"],
+                "remaining_budget_try": sum_m["remaining_budget_try"],
+                "used_support_slots": sum_m["used_support_slots"],
+                "recommendations_created": sum(1 for r in recs_m if r["has_recommendation"]),
+                "total_expected_net_benefit_try": sum_m["total_expected_net_benefit_try"],
+                "downgraded_due_to_constraints": sum_m["downgraded_due_to_constraints"],
+                "constraint_violations": sum_m["constraint_violations"],
+                "negative_utility_assignments": sum_m["negative_utility_assignments"],
+                "solve_ms": sum_m["solve_ms"],
+            }
+        budget_regime_comparison[regime_key] = regime_entry
+
     sample_bundle = {
         "demo_small_summary": small_output["summary"],
         "demo_small_examples": {
@@ -149,6 +191,7 @@ def run_demo() -> dict[str, Any]:
             "low_risk_no_intervention": low_risk_no_int_ex,
             "simulated_laya_failure": laya_failure_example,
             "simulated_invalid_payment_failure": invalid_payment_example,
+            "simulated_invalid_plan_failure": invalid_plan_example,
         },
         "batch_1000_benchmark": {
             "total_subscribers": batch_1000_output["summary"]["total_subscribers"],
@@ -156,6 +199,10 @@ def run_demo() -> dict[str, Any]:
             "unique_non_empty_messages": _unique_non_empty_messages(rows_1000),
             "laya_no_message": batch_1000_output["summary"]["laya_no_message"],
             "recommendations_created": batch_1000_output["summary"]["recommendations_created"],
+            "total_expected_net_benefit_try": batch_1000_output["summary"]["budget_and_capacity"]["total_expected_net_benefit_try"],
+            "used_budget_try": batch_1000_output["summary"]["budget_and_capacity"]["used_budget_try"],
+            "used_support_slots": batch_1000_output["summary"]["budget_and_capacity"]["used_support_slots"],
+            "optimizer_solve_ms": batch_1000_output["summary"]["budget_and_capacity"]["solve_ms"],
             "total_elapsed_sec": total_1000_sec,
             "nfr_002_target_sec": 60.0,
             "nfr_002_passed": total_1000_sec <= 60.0,
@@ -166,10 +213,15 @@ def run_demo() -> dict[str, Any]:
             "unique_non_empty_messages": diverse_unique_count,
             "laya_no_message": diverse_1000_output["summary"]["laya_no_message"],
             "recommendations_created": diverse_1000_output["summary"]["recommendations_created"],
+            "total_expected_net_benefit_try": diverse_1000_output["summary"]["budget_and_capacity"]["total_expected_net_benefit_try"],
+            "used_budget_try": diverse_1000_output["summary"]["budget_and_capacity"]["used_budget_try"],
+            "used_support_slots": diverse_1000_output["summary"]["budget_and_capacity"]["used_support_slots"],
+            "optimizer_solve_ms": diverse_1000_output["summary"]["budget_and_capacity"]["solve_ms"],
             "total_elapsed_sec": diverse_1000_sec,
             "nfr_002_target_sec": 60.0,
             "nfr_002_passed": diverse_1000_sec <= 60.0,
         },
+        "legacy_vs_value_cost_1000_comparison": budget_regime_comparison,
     }
 
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -184,6 +236,7 @@ def main() -> None:
     res = run_demo()
     print(json.dumps(res["batch_1000_benchmark"], ensure_ascii=False, indent=2))
     print(json.dumps(res["batch_1000_diverse_benchmark"], ensure_ascii=False, indent=2))
+    print(json.dumps(res["legacy_vs_value_cost_1000_comparison"], ensure_ascii=False, indent=2))
     print(json.dumps(res["demo_small_summary"], ensure_ascii=False, indent=2))
 
 

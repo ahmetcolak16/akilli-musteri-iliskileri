@@ -19,9 +19,10 @@ python -m ml.generate_data --seed 42
 python -m ml.train_baseline
 python -m ml.train_churn
 
-# 3. Laya değerlendirmesi ve uçtan uca demo + 1.000 kayıt ölçümü
+# 3. Laya değerlendirmesi, uçtan uca demo ve Ar-Ge optimizasyon kıyaslaması
 python -m ml.evaluate_laya
 python -m ml.demo_pipeline
+python -m ml.research_benchmark --seed 42
 
 # 4. Tüm otomatik testleri çalıştır
 pytest -v
@@ -39,15 +40,19 @@ Abdulsamet Pamuk’un `backend/` servisinde doğrulanan CSV satırları (12 süt
 from ml.analyzer import SubscriberAnalyzer
 
 # Uygulama başlangıcında bir kez yüklenir (model ve Laya bellekte tutulur)
-analyzer = SubscriberAnalyzer(use_laya=True)
+# Varsayılan seçim yöntemi: "value_cost_greedy"
+# Diğer seçenekler: "legacy_risk_rule", "risk_priority_multi_offer", "nominal_milp"
+analyzer = SubscriberAnalyzer(use_laya=True, selection_method="value_cost_greedy")
 
 # CSV içe aktarma sonrası arka plan analiz görevinde:
 result = analyzer.analyze_batch(validated_records)
 ```
 
 - **Girdi Alanları:** `BMT315_Gorev_Plani.md` §2’deki 12 CSV sütunu.
+- **Geçersiz Paket Kontrolü:** Tanınmayan `subscription_plan` değerleri sessizce `199 TL` olarak fiyatlandırılmaz; geçersiz veri olarak reddedilir ve müdahale önerisi üretilmez.
+- **Senaryo Ekonomisi ve Sentetik Etkililik Ayarları (`ScenarioConstraints`):** `gross_contribution_margin=0.75`, `retention_horizon_months=3.0`, `support_slot_opportunity_cost_try=49.0`, `guided_reengagement_ops_cost_try=2.0` ve değiştirilebilir `effectiveness_priors` sözlüğü parametre olarak geçirilebilir.
 - **Sadakat Süresi Kuralı:** `subscription_started_at` yeniden abone olan müşterilerde mevcut kesintisiz ücretli abonelik döneminin başlangıcını gösterdiği için `ml/loyalty.py` bu tarihten itibaren süre hesaplar.
-- **Performans (NFR-002):** `subscribers_1000.csv` (1.000 abone, 212 mesaj / 16 benzersiz) CPU üzerinde **`2,454 saniye`**, 212 tamamen benzersiz destek mesajlı çeşitli stres senaryosu ise **`37,032 saniye`** içinde tamamlanır (sınır: `<= 60 saniye`).
+- **Performans (NFR-002):** `subscribers_1000.csv` (1.000 abone, 212 mesaj / 16 benzersiz) CPU üzerinde **`6,184 saniye`** içinde tamamlanır (sınır: `<= 60 saniye`); değer/maliyet optimizasyonu adımı bu toplamın yalnızca **`~24 ms`** kısmını oluşturur.
 - **Toplu Çıkarım Hizalama Garantisi:** Laya toplu tahmin beklenenden az çıktı döndürse bile tekil yedek çıkarıma düşülür; hiçbir abone düşürülmez, girdi-çıktı sayısı her zaman birebir eşleşir.
 - **Sadakat Giriş Doğrulaması:** Geçersiz kayıtlar (ör. `late_payments_last_90d > payments_due_last_90d`) `validate_subscriber_row` ile reddedilir ve sahte puan yerine `loyalty.status = "failed"` döner.
 
@@ -97,8 +102,54 @@ result = analyzer.analyze_batch(validated_records)
     "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
     "estimated_cost_try": 0.0,
     "support_slots_required": 1,
+    "support_opportunity_cost_try": 49.0,
+    "total_economic_cost_try": 49.0,
+    "expected_net_benefit_try": 174.18,
+    "subscriber_economic_value_try": 785.25,
+    "based_on_signals": [
+      "Giriş sıklığı önceki döneme göre belirgin düştü (11 -> 2)",
+      "18 gündür aktif oturum yok",
+      "Aylık kullanım süresi çok düşük (30 dk)",
+      "Son 90 günde 2/3 gecikmiş ödeme",
+      "Destek mesajı sınıfı: İptal Talebi",
+      "Destek mesajında iptal niyeti tespit edildi",
+      "Sadakat süresi: 6 aydır abone (189 gün, Yerleşik)."
+    ],
     "rationale": "Yüksek ayrılma riski ve son 90 gündeki ödeme gecikmesi nedeniyle esnek ödeme planı ve fatura desteği önerildi.",
-    "constraint_applied": false
+    "selection_method": "value_cost_greedy",
+    "constraint_applied": false,
+    "constraint_impact": null,
+    "evaluated_alternatives": [
+      {
+        "offer_code": "guided_reengagement",
+        "offer_title": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 0,
+        "expected_net_benefit_try": 40.51,
+        "selected": false,
+        "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+      },
+      {
+        "offer_code": "flexible_payment_plan",
+        "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 1,
+        "expected_net_benefit_try": 174.18,
+        "selected": true,
+        "elimination_reason": null
+      }
+    ],
+    "eliminated_alternatives": [
+      {
+        "offer_code": "guided_reengagement",
+        "offer_title": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+        "expected_net_benefit_try": 40.51,
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 0,
+        "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+      }
+    ],
+    "message": "Esnek Ödeme Planı ve Fatura Desteği"
   }
 }
 ```
@@ -172,7 +223,39 @@ result = analyzer.analyze_batch(validated_records)
   "offer_title": null,
   "estimated_cost_try": 0.0,
   "support_slots_required": 0,
+  "support_opportunity_cost_try": 0.0,
+  "total_economic_cost_try": 0.0,
+  "expected_net_benefit_try": 0.0,
+  "subscriber_economic_value_try": 1347.75,
+  "based_on_signals": [],
+  "rationale": "Bu abone için müdahale önerisi bulunmuyor.",
+  "selection_method": "value_cost_greedy",
+  "constraint_applied": false,
+  "constraint_impact": null,
+  "evaluated_alternatives": [],
+  "eliminated_alternatives": [],
   "message": "Bu abone için müdahale önerisi bulunmuyor."
+}
+```
+
+### 3.7 Toplu Özet Alanları (`demo_small_summary.budget_and_capacity`)
+
+```json
+"budget_and_capacity": {
+  "selection_method": "value_cost_greedy",
+  "max_budget_try": 2500.0,
+  "used_budget_try": 0.0,
+  "remaining_budget_try": 2500.0,
+  "max_support_slots": 15,
+  "used_support_slots": 8,
+  "remaining_support_slots": 7,
+  "downgraded_due_to_constraints": 0,
+  "total_expected_net_benefit_try": 1091.31,
+  "skipped_negative_net_benefit_count": 2,
+  "no_eligible_offer_count": 6,
+  "constraint_violations": 0,
+  "negative_utility_assignments": 0,
+  "solve_ms": 1.161
 }
 ```
 
