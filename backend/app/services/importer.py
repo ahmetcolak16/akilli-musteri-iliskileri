@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from app.repositories.base import SubscriberRepository
-from app.services.csv_import import FileError, RowError, parse_and_validate
+from app.services.csv_import import FileError, RowError, SubscriberRecord, parse_and_validate
 
 
 @dataclass(frozen=True)
@@ -19,6 +19,8 @@ class ImportOutcome:
     imported_count: int = 0
     rejected_count: int = 0
     errors: list[RowError] = field(default_factory=list)
+    saved_records: list[SubscriberRecord] = field(default_factory=list)
+    """Bu yüklemede depoya yazılan kayıtlar; analiz yalnızca bunlar için başlar."""
 
 
 def run_import(data: bytes, repository: SubscriberRepository) -> ImportOutcome:
@@ -28,11 +30,11 @@ def run_import(data: bytes, repository: SubscriberRepository) -> ImportOutcome:
 
     errors = list(validation.errors)
     rejected_count = validation.rejected_count
-    imported_count = 0
+    saved_records: list[SubscriberRecord] = []
 
     if validation.valid_records:
         result = repository.save_many(validation.valid_records)
-        imported_count = len(result.saved)
+        saved_records = list(result.saved)
         rejected_count += len(result.conflicts)
         errors.extend(
             RowError(
@@ -46,7 +48,8 @@ def run_import(data: bytes, repository: SubscriberRepository) -> ImportOutcome:
 
     errors.sort(key=lambda e: e.row)
     return ImportOutcome(
-        imported_count=imported_count,
+        imported_count=len(saved_records),
         rejected_count=rejected_count,
         errors=errors,
+        saved_records=saved_records,
     )

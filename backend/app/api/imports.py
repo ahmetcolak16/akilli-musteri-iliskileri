@@ -5,6 +5,7 @@ Görev Planı §4 yanıt sözleşmesi (Ahmet'in `frontend/src/api/importsClient.
 | Durum                                   | HTTP | Gövde                                         |
 |-----------------------------------------|------|-----------------------------------------------|
 | Dosya işlendi                           | 200  | imported_count, rejected_count, errors        |
+| ... ve en az bir kayıt yazıldı          | 200  | + analysis_id (analiz arka planda başladı)    |
 | Zorunlu sütun eksik                     | 422  | code=missing_required_columns, missing_columns|
 | Aynı sütun başlığı birden fazla kez var | 422  | code=duplicate_columns, duplicate_columns     |
 | Adı boş sütun başlığı var               | 422  | code=empty_column_headers, empty_column_positions |
@@ -20,12 +21,15 @@ Görev Planı §4 yanıt sözleşmesi (Ahmet'in `frontend/src/api/importsClient.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from app.dependencies import get_subscriber_repository
+from app.dependencies import get_analysis_job_store, get_analyzer, get_subscriber_repository
+from app.repositories.analysis_jobs import InMemoryAnalysisJobStore
 from app.repositories.base import RepositoryError, SubscriberRepository
+from app.services.analysis_jobs import run_analysis_job
+from app.services.analyzer import Analyzer
 from app.services.csv_import import (
     DUPLICATE_COLUMNS,
     EMPTY_COLUMN_HEADERS,
@@ -52,6 +56,13 @@ class ImportSummary(BaseModel):
     imported_count: int = Field(description="Depoya başarıyla yazılan satır sayısı.")
     rejected_count: int = Field(description="Reddedilen veri satırı sayısı.")
     errors: list[RowErrorOut]
+    analysis_id: str | None = Field(
+        default=None,
+        description=(
+            "Yalnızca en az bir kayıt yazıldığında döner; analiz arka planda başlamıştır. "
+            "Durum: GET /api/analyses/{analysis_id}. Kayıt yazılmadıysa alan yer almaz."
+        ),
+    )
 
 
 class ImportFileError(BaseModel):
@@ -87,6 +98,7 @@ def _file_error_response(error: FileError) -> JSONResponse:
 @router.post(
     "/imports",
     response_model=ImportSummary,
+    response_model_exclude_none=True,
     summary="Sentetik abone CSV dosyasını içe aktar",
     responses={
         413: {"model": ImportFileError, "description": "Dosya 10 MB sınırını aşıyor."},
@@ -95,8 +107,11 @@ def _file_error_response(error: FileError) -> JSONResponse:
     },
 )
 async def import_subscribers(
+    background_tasks: BackgroundTasks,
     file: UploadFile | None = File(default=None, description="UTF-8, virgülle ayrılmış .csv dosyası"),
     repository: SubscriberRepository = Depends(get_subscriber_repository),
+    job_store: InMemoryAnalysisJobStore = Depends(get_analysis_job_store),
+    analyzer: Analyzer = Depends(get_analyzer),
 ) -> ImportSummary | JSONResponse:
     if file is None:
         return _file_error_response(
@@ -125,8 +140,19 @@ async def import_subscribers(
     if outcome.file_error is not None:
         return _file_error_response(outcome.file_error)
 
+    # Geçerli kayıt yazılmadıysa analiz başlamaz (Görev Planı §4).
+    analysis_id = None
+    if outcome.saved_records:
+        job = job_store.create(len(outcome.saved_records))
+        analysis_id = job.analysis_id
+        # Yanıt gönderildikten sonra çalışır; yükleme analizi beklemez.
+        background_tasks.add_task(
+            run_analysis_job, analysis_id, outcome.saved_records, analyzer, job_store
+        )
+
     return ImportSummary(
         imported_count=outcome.imported_count,
         rejected_count=outcome.rejected_count,
         errors=[RowErrorOut(row=e.row, message=e.message) for e in outcome.errors],
+        analysis_id=analysis_id,
     )

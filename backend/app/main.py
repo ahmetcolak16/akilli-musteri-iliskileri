@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.analyses import router as analyses_router
 from app.api.health import router as health_router
 from app.api.imports import router as imports_router
 from app.config import Settings, get_settings
@@ -28,6 +29,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application.include_router(health_router)
     application.include_router(imports_router)
+    application.include_router(analyses_router)
     return application
 
 

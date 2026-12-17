@@ -26,6 +26,7 @@ from app.services.csv_import import (
     parse_and_validate,
 )
 from ml.schema import INTEGER_COLUMNS, REQUIRED_COLUMNS
+from tests.helpers import import_summary
 from tests.test_csv_import_service import HEADER, build_csv, valid_line
 from tests.test_imports_api import upload
 
@@ -227,7 +228,7 @@ def test_empty_cell_row_over_http(
 ) -> None:
     response = upload(client, build_csv(valid_line(), EMPTY_ROW))
     assert response.status_code == 200
-    assert response.json() == {
+    assert import_summary(response) == {
         "imported_count": 1,
         "rejected_count": 1,
         "errors": [{"row": 3, "message": "Satır boş; hiçbir hücrede veri bulunmuyor."}],
@@ -268,7 +269,7 @@ def test_nul_inside_quoted_multiline_message() -> None:
 def test_nul_over_http_is_row_error(client: TestClient, repo: InMemorySubscriberRepository) -> None:
     response = upload(client, build_csv(valid_line("OK"), valid_line("BAD", full_name="Deniz\x00Örnek")))
     assert response.status_code == 200
-    assert response.json() == {
+    assert import_summary(response) == {
         "imported_count": 1,
         "rejected_count": 1,
         "errors": [{"row": 3, "message": nul_message("full_name")}],
@@ -301,7 +302,7 @@ def test_blank_header_rejects_file(header: str, extra: str, positions: list[int]
 def test_blank_header_api_response(client: TestClient, repo: InMemorySubscriberRepository) -> None:
     response = upload(client, build_csv(valid_line() + ",,", header=HEADER + ",,"))
     assert response.status_code == 422
-    assert response.json() == {
+    assert import_summary(response) == {
         "code": "empty_column_headers",
         "message": "CSV başlık satırında adı boş sütun var (13., 14. sütun). "
         "Her sütunun bir adı olmalıdır; boş sütunları silip tekrar deneyin.",

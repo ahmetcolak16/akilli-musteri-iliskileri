@@ -9,6 +9,7 @@ from app.dependencies import get_subscriber_repository
 from app.main import app
 from app.repositories.memory import InMemorySubscriberRepository
 from ml.schema import MAX_CSV_BYTES, REQUIRED_COLUMNS
+from tests.helpers import import_summary
 from tests.test_csv_import_service import build_csv, valid_line
 from tests.test_repository_and_importer import FailingRepository
 
@@ -22,7 +23,7 @@ def upload(client: TestClient, data: bytes, filename: str = "aboneler.csv"):
 def test_valid_demo_file_returns_summary(client: TestClient, repo: InMemorySubscriberRepository) -> None:
     response = upload(client, DEMO_CSV.read_bytes())
     assert response.status_code == 200
-    assert response.json() == {"imported_count": 18, "rejected_count": 0, "errors": []}
+    assert import_summary(response) == {"imported_count": 18, "rejected_count": 0, "errors": []}
     assert repo.count() == 18
 
 
@@ -33,7 +34,7 @@ def test_missing_required_column_returns_422_with_column_names(
     line = ",".join(valid_line().split(",")[1:])
     response = upload(client, build_csv(line, header=header))
     assert response.status_code == 422
-    assert response.json() == {
+    assert import_summary(response) == {
         "code": "missing_required_columns",
         "message": "CSV dosyasında zorunlu sütun eksik.",
         "missing_columns": ["subscriber_id"],
@@ -46,7 +47,7 @@ def test_9_valid_1_invalid_returns_row_7(client: TestClient, repo: InMemorySubsc
     lines[5] = valid_line("M006", payments_due_last_90d="1", late_payments_last_90d="2")
     response = upload(client, build_csv(*lines))
     assert response.status_code == 200
-    assert response.json() == {
+    assert import_summary(response) == {
         "imported_count": 9,
         "rejected_count": 1,
         "errors": [{"row": 7, "message": "Geciken ödeme sayısı toplam ödeme sayısını aşamaz."}],
@@ -57,7 +58,7 @@ def test_9_valid_1_invalid_returns_row_7(client: TestClient, repo: InMemorySubsc
 def test_file_over_limit_returns_413(client: TestClient, repo: InMemorySubscriberRepository) -> None:
     response = upload(client, b"x" * (MAX_CSV_BYTES + 1))
     assert response.status_code == 413
-    assert response.json() == {
+    assert import_summary(response) == {
         "code": "file_too_large",
         "message": "CSV dosyası en fazla 10 MB olabilir.",
     }
