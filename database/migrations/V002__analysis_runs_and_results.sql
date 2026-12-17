@@ -71,6 +71,20 @@ CREATE TABLE IF NOT EXISTS public.analysis_runs (
             AND btrim(selection_algorithm_version) <> ''
         ),
 
+    -- Alp ve Abdulsamet ile ortaklaştırılmış kanonik müdahale seçim algoritması adları
+    CONSTRAINT chk_analysis_runs_selection_algorithm
+        CHECK (
+            selection_algorithm_name IN (
+                'no_intervention',
+                'legacy_risk_rule',
+                'risk_priority_multi_offer',
+                'value_cost_greedy',
+                'nominal_milp',
+                'robust_bertsimas_sim',
+                'cvar_utility'
+            )
+        ),
+
     -- Negatif bütçe ve kapasite girilemez
     CONSTRAINT chk_analysis_runs_budget_nonneg
         CHECK (
@@ -99,6 +113,23 @@ CREATE INDEX IF NOT EXISTS idx_analysis_runs_dataset_started
 
 CREATE INDEX IF NOT EXISTS idx_analysis_runs_status
     ON public.analysis_runs (status);
+
+-- Mevcut veritabanında tablo önceden oluşturulmuşsa algoritma kısıtını kayıpsız güncelle
+ALTER TABLE public.analysis_runs
+    DROP CONSTRAINT IF EXISTS chk_analysis_runs_selection_algorithm;
+ALTER TABLE public.analysis_runs
+    ADD CONSTRAINT chk_analysis_runs_selection_algorithm
+    CHECK (
+        selection_algorithm_name IN (
+            'no_intervention',
+            'legacy_risk_rule',
+            'risk_priority_multi_offer',
+            'value_cost_greedy',
+            'nominal_milp',
+            'robust_bertsimas_sim',
+            'cvar_utility'
+        )
+    );
 
 CREATE TABLE IF NOT EXISTS public.analysis_results (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

@@ -9,7 +9,7 @@
 
 ## 1. Güncel Varlık-İlişki (ER) Diyagramı
 
-Mevcut `subscribers` tablosu korunarak sürümlendirilmiş migration dosyalarıyla (`V001`–`V004`) genişletilen PostgreSQL veri modeli toplam **12 tablodan** (11 iş tablosu + `schema_migrations`) oluşur:
+Mevcut `subscribers` tablosu korunarak sürümlendirilmiş migration dosyalarıyla (`V001`–`V004`) genişletilen PostgreSQL veri modeli toplam **12 tablo** (11 iş tablosu + `schema_migrations`) ve **2 istatistik görünümünden** (`v_active_intervention_outcomes`, `v_active_intervention_outcome_stats`) oluşur:
 
 ```mermaid
 erDiagram
@@ -18,9 +18,10 @@ erDiagram
     analysis_results ||--o{ intervention_candidates : "alternatifler (run_id, subscriber_record_id)"
     intervention_candidates ||--o| intervention_recommendations : "seçilir (id, run_id, subscriber_record_id)"
     analysis_runs ||--o{ intervention_recommendations : "kapsar (analysis_run_id)"
-    subscribers ||--o{ intervention_recommendations : "önerilir (subscriber_record_id)"
+    subscribers ||--o{ intervention_recommendations : "önerilir (id, subscriber_id)"
     intervention_recommendations ||--o{ intervention_decisions : "karar geçmişi (recommendation_id)"
-    intervention_recommendations ||--o| intervention_outcomes : "takip sonucu (recommendation_id)"
+    intervention_recommendations ||--o{ intervention_outcomes : "takip geçmişi (recommendation_id)"
+    intervention_decisions ||--o| intervention_outcomes : "onaylı uygulama (approval_decision_id)"
     user_accounts ||--o{ analysis_runs : "başlatır (initiated_by_user_id)"
     user_accounts ||--o{ intervention_decisions : "karar verir / geri alır"
     user_accounts ||--o{ system_settings : "günceller (updated_by_user_id)"
@@ -28,7 +29,7 @@ erDiagram
 
     subscribers {
         bigint id PK
-        text subscriber_id UK "snapshot_date ile UNIQUE"
+        text subscriber_id UK "snapshot_date ve id ile UNIQUE"
         text full_name
         date snapshot_date UK
         timestamptz last_login_at
@@ -84,7 +85,7 @@ erDiagram
         text churn_model_name
         text churn_model_version
         text laya_model_version
-        text selection_algorithm_name
+        text selection_algorithm_name "value_cost_greedy vb."
         text selection_algorithm_version
         numeric initial_budget_try
         int initial_support_slots
@@ -139,6 +140,7 @@ erDiagram
         bigint id PK
         bigint analysis_run_id FK, UK
         bigint subscriber_record_id FK, UK
+        text subscriber_id FK, UK "UNIQUE (analysis_run_id, subscriber_id)"
         bigint selected_candidate_id FK
         text selection_rationale
         text selection_algorithm
@@ -147,6 +149,7 @@ erDiagram
         numeric allocated_budget_try
         int allocated_support_slots
         text resource_status "none | reserved | consumed | released"
+        boolean has_active_decision
         boolean is_current
         timestamptz superseded_at
         timestamptz created_at
@@ -168,7 +171,8 @@ erDiagram
 
     intervention_outcomes {
         bigint id PK
-        bigint recommendation_id FK, UK
+        bigint recommendation_id FK
+        bigint approval_decision_id FK, UK
         text outcome_status "Geri döndü | Dönmedi | Sonuç bekliyor"
         timestamptz followup_started_at
         timestamptz followup_ends_at
@@ -176,6 +180,9 @@ erDiagram
         boolean resubscribed_in_followup
         int followup_window_logins
         boolean is_simulated_scenario
+        boolean is_active_for_statistics
+        timestamptz invalidated_at
+        text invalidation_reason
     }
 
     experiment_runs {
@@ -204,10 +211,15 @@ erDiagram
         jsonb run_parameters
         numeric budget_limit_try
         int support_slot_limit
+        numeric used_budget_try
+        numeric used_support_slots
+        int intervened_subscribers
+        int negative_utility_assignments
         numeric expected_total_net_benefit_try
         numeric mean_decision_regret_try
         numeric tail_decision_regret_cvar_try
         numeric runtime_ms
+        numeric p95_runtime_ms
         int constraint_violation_count
         text solver_status
     }
@@ -219,179 +231,75 @@ erDiagram
 
 ### 2.1 Kritik İlişkisel Güvenceler
 
-1. **Aynı veri setinin farklı algoritmalarla tekrar analizi:** `analysis_results` tablosunda benzersizlik `(analysis_run_id, subscriber_record_id)` çiftindedir. Aynı abone kaydı farklı `analysis_runs` çalışmalarında tekrar değerlendirilebilir ve önceki analiz sonuçları silinmez.
-2. **Başka aboneye veya başka analize ait alternatifin seçilememesi:** `intervention_candidates` tablosunda `UNIQUE (id, analysis_run_id, subscriber_record_id)` anahtarı tanımlanmış; `intervention_recommendations` tablosunda ise `FOREIGN KEY (selected_candidate_id, analysis_run_id, subscriber_record_id)` bileşik yabancı anahtarı kurulmuştur. Böylece A abonesine ait alternatifin B abonesi için seçilmesi veya eski analize ait bir alternatifin yeni analizde seçilmesi doğrudan PostgreSQL motoru tarafından `foreign_key_violation` ile engellenir.
-3. **Analiz başına abone başına en fazla tek müdahale önerisi:** `intervention_recommendations` üzerindeki `UNIQUE (analysis_run_id, subscriber_record_id)` kısıtı her analizde bir aboneye en fazla bir müdahale seçilmesini garanti eder.
-4. **Tek aktif öneri ve güncellik koruması:** `uq_recommendations_current_per_record` kısmi benzersiz dizini (`WHERE is_current = TRUE`) ve `trg_recommendations_before_insert` tetikleyicisi, abone yeniden analiz edildiğinde eski öneriyi silmeden otomatik olarak `is_current = FALSE` yapar, `superseded_at` zamanını yazar ve onaylanmamış rezerve kaynakları serbest bırakır. Güncelliğini yitirmiş (`is_current = FALSE`) önerilerin onaylanması veya reddedilmesi veritabanı seviyesinde engellenir.
-5. **Çift onay engeli ve karar geçmişinin korunması:** `uq_decisions_one_active_per_recommendation` kısmi benzersiz dizini (`WHERE is_revoked = FALSE`) aynı öneriye iki aktif karar verilmesini önler. Karar geri alındığında satır silinmez; `is_revoked = TRUE`, `revoked_at`, `revoked_by_user_id` ve `revocation_reason` alanlarıyla geçmiş korunur.
+1. **Aynı analiz içinde her benzersiz aboneye (`subscriber_id`) en fazla tek müdahale:**
+   - `subscribers` tablosunda aynı `subscriber_id` değerine sahip farklı `snapshot_date` kayıtları farklı `id` (`subscriber_record_id`) değerleri alır.
+   - `intervention_recommendations` tablosunda hem `UNIQUE (analysis_run_id, subscriber_record_id)` hem de **`UNIQUE (analysis_run_id, subscriber_id)`** (`uq_recommendations_one_per_run_logical_subscriber`) kısıtları tanımlanmıştır; ayrıca `FOREIGN KEY (subscriber_record_id, subscriber_id) REFERENCES subscribers (id, subscriber_id)` bileşik yabancı anahtarıyla kimlik tutarlılığı korunur.
+   - Böylece aynı analiz içinde bir abonenin farklı tarihli iki kaydına iki ayrı müdahale atanması doğrudan veritabanı seviyesinde `unique_violation` ile engellenir (`ml/optimizer.py` içindeki `_entity_groups` kuralıyla birebir uyumlu).
+2. **Farklı analizlerde geçmişin korunması ve güncellik kontrolü:**
+   - `uq_recommendations_current_per_logical_subscriber` kısmi benzersiz dizini (`ON intervention_recommendations (subscriber_id) WHERE is_current = TRUE`) her abone için tüm tarihler genelinde aynı anda en fazla 1 güncel öneri bulunmasını garanti eder.
+   - Yeni bir analizde aynı `subscriber_id` için öneri üretildiğinde `trg_recommendations_before_insert` önceki analizin önerisini silmeden `is_current = FALSE`, `superseded_at = CURRENT_TIMESTAMP` yapar ve onaylanmamış rezerve kaynaklarını iade eder. Güncelliğini yitirmiş (`is_current = FALSE`) öneriler onaylanamaz/reddedilemez.
+3. **Başka aboneye veya başka analize ait alternatifin seçilememesi:**
+   - `FOREIGN KEY (selected_candidate_id, analysis_run_id, subscriber_record_id) REFERENCES intervention_candidates (id, analysis_run_id, subscriber_record_id)` bileşik yabancı anahtarı, yanlış abone veya yanlış analiz adayının seçilmesini engeller.
+4. **Eşzamanlı çift onay engeli ve karar geri alma rol yetkisi:**
+   - `FOR UPDATE` satır kilidi altında güncellenen `has_active_decision` bayrağı ve `uq_decisions_one_active_per_recommendation` kısmi benzersiz dizini (`WHERE is_revoked = FALSE`), iki eşzamanlı bağlantının aynı öneriyi onaylamasını ve çift kaynak tüketmesini önler.
+   - Hem karar verme (`INSERT`) hem de **kararı geri alma (`UPDATE ... SET is_revoked = TRUE`)** işlemlerinde kullanıcının `status = 'active'` **ve** `role = 'Müşteri İlişkileri Yetkilisi'` olması veritabanı tetikleyicisiyle zorunlu tutulur (`Sistem Yöneticisi` veya pasif hesaplar karar veremez ve karar geri alamaz).
+5. **Yalnızca aktif onaylı müdahalelere takip sonucu atanması ve geri almada istatistik bütünlüğü:**
+   - Reddedilen (`rejected`), henüz onaylanmamış (`Beklemede`) veya onayı geri alınmış (`is_revoked = TRUE`) müdahaleler müşteriye uygulanmadığından `intervention_outcomes` tablosuna `Geri döndü`, `Dönmedi` veya `Sonuç bekliyor` kaydı eklenmesi `trg_outcomes_enforce_active_approval` tetikleyicisiyle engellenir.
+   - Onaylanmış ve takip sonucu girilmiş bir karar sonradan geri alındığında (`is_revoked = TRUE`), mevcut `intervention_outcomes` satırı **silinmez**; otomatik olarak `is_active_for_statistics = FALSE`, `invalidated_at` ve `invalidation_reason` alanları doldurularak geçmişte korunur.
+   - `v_active_intervention_outcomes` ve `v_active_intervention_outcome_stats` görünümleri yalnızca `is_active_for_statistics = TRUE` ve bağlı onayı aktif (`decision = 'approved' AND is_revoked = FALSE`) olan kayıtları sayarak istatistiklerin her zaman doğru hesaplanmasını sağlar.
 
-### 2.2 `akilli_musteri_app` Uygulama Hesabı Yetki Matrisi (En Az Yetki İlkesi)
+### 2.2 Ortaklaştırılmış Kanonik Algoritma İsimleri (ML – Backend – Veritabanı)
 
-`02_app_role.sql` içinde `ALTER DEFAULT PRIVILEGES` yalnızca `SELECT` olarak daraltılmıştır; yeni oluşturulan tablolara otomatik `INSERT`, `UPDATE` veya `DELETE` yetkisi sızmaz. Her tablonun yetkisi kendi migration dosyasında açıkça tanımlanmıştır:
+`analysis_runs.selection_algorithm_name`, `intervention_recommendations.selection_algorithm` ve `experiment_results.algorithm_name` sütunlarında Alp’in `ml/optimizer.py` ve `ml/research_benchmark.py` modülleriyle birebir ortaklaştırılan kanonik isimler kullanılır:
 
-| Tablo | Migration | `akilli_musteri_app` İzinleri | `DELETE` İzni | Gerekçe |
-|---|---|---|---|---|
-| `subscribers` | `01_schema.sql` | `SELECT, INSERT, UPDATE, DELETE` | Var (`ON DELETE RESTRICT` korumalı) | Analiz ilişkisi bulunmayan yükleme düzeltmelerine izin verir; ilişkili abone silinemez |
-| `schema_migrations` | `V001` | `SELECT` | **Yok** | Şema sürüm geçmişi uygulama tarafından değiştirilemez |
-| `user_accounts` | `V001` | `SELECT, INSERT, UPDATE` | **Yok** | Kullanıcılar silinmez; `status = 'inactive'` ile pasife alınır |
-| `system_settings` | `V001` | `SELECT, INSERT, UPDATE` | **Yok** | Tek satırlı (`id = 1`) sistem yapılandırması silinemez |
-| `analysis_runs` | `V002` | `SELECT, INSERT, UPDATE` | **Yok** | Geçmiş analiz çalışmalarının koşulları ve bütçe izi silinemez |
-| `analysis_results` | `V002` | `SELECT, INSERT` | **Yok** (`UPDATE` de yok) | Üretilen analiz çıktıları değiştirilemez (salt-eklenir) |
-| `intervention_candidates` | `V003` | `SELECT, INSERT` | **Yok** (`UPDATE` de yok) | Değerlendirilen müdahale alternatifleri değiştirilemez |
-| `intervention_recommendations` | `V003` | `SELECT, INSERT, UPDATE` | **Yok** | Yalnızca `is_current`, `superseded_at`, `resource_status` tetikleyiciyle güncellenir; kimlik/tutar alanları kilitlidir |
-| `intervention_decisions` | `V003` | `SELECT, INSERT, UPDATE` | **Yok** | Karar geçmişi silinemez; `UPDATE` yalnızca `is_revoked = TRUE` geçişine izin verir |
-| `intervention_outcomes` | `V003` | `SELECT, INSERT, UPDATE` | **Yok** | Takip durumu (`Sonuç bekliyor` -> `Geri döndü` / `Dönmedi`) güncellenir, kayıt silinmez |
-| `experiment_runs` | `V004` | `SELECT, INSERT, UPDATE` | **Yok** | Ar-Ge deney üst verisi (`completed_at`) tamamlanır, silinmez |
-| `experiment_results` | `V004` | `SELECT, INSERT` | **Yok** (`UPDATE` de yok) | Ar-Ge algoritma karşılaştırma metrikleri salt-eklenir (`append-only`) korunur |
+| Kanonik Veritabanı / API Adı | `optimization_benchmark.json` Anahtarı | Rolü |
+|---|---|---|
+| `no_intervention` | — | Müdahale yapılmaması taban referansı |
+| `legacy_risk_rule` | `B1_LegacyRiskRule` | Eski tek seçenekli risk öncelikli kural motoru |
+| `risk_priority_multi_offer` | `B2_RiskPriorityMultiOffer` | Çok seçenekli risk öncelikli sıralama |
+| `value_cost_greedy` | `B3_ValueCostGreedy` | **Ürün varsayılanı:** çift kaynaklı değer/maliyet sıralaması |
+| `nominal_milp` | `B4_NominalMILP` | HiGHS kesin nominal tamsayılı doğrusal optimizasyon |
+| `robust_bertsimas_sim` | `B5_RobustBertsimasSim` | Kesin Bertsimas–Sim (Teorem 3) dayanıklı optimizasyon |
+| `cvar_utility` | `B6_CVaRUtility` | Rockafellar–Uryasev Ortalama–CVaR stokastik MILP optimizasyonu |
+
+### 2.3 `akilli_musteri_app` Uygulama Hesabı Yetki Matrisi
+
+| Nesne | Tür / Migration | `akilli_musteri_app` İzinleri | `DELETE` İzni |
+|---|---|---|---|
+| `subscribers` | Tablo (`01_schema.sql`) | `SELECT, INSERT, UPDATE, DELETE` | Var (`ON DELETE RESTRICT` korumalı) |
+| `schema_migrations` | Tablo (`V001`) | `SELECT` | **Yok** |
+| `user_accounts` | Tablo (`V001`) | `SELECT, INSERT, UPDATE` | **Yok** (`status='inactive'` kullanılır) |
+| `system_settings` | Tablo (`V001`) | `SELECT, INSERT, UPDATE` | **Yok** |
+| `analysis_runs` | Tablo (`V002`) | `SELECT, INSERT, UPDATE` | **Yok** |
+| `analysis_results` | Tablo (`V002`) | `SELECT, INSERT` | **Yok** (`UPDATE` de yok) |
+| `intervention_candidates` | Tablo (`V003`) | `SELECT, INSERT` | **Yok** (`UPDATE` de yok) |
+| `intervention_recommendations` | Tablo (`V003`) | `SELECT, INSERT, UPDATE` | **Yok** |
+| `intervention_decisions` | Tablo (`V003`) | `SELECT, INSERT, UPDATE` | **Yok** |
+| `intervention_outcomes` | Tablo (`V003`) | `SELECT, INSERT, UPDATE` | **Yok** |
+| `v_active_intervention_outcomes` | Görünüm (`V003`) | `SELECT` | — |
+| `v_active_intervention_outcome_stats` | Görünüm (`V003`) | `SELECT` | — |
+| `experiment_runs` | Tablo (`V004`) | `SELECT, INSERT, UPDATE` | **Yok** |
+| `experiment_results` | Tablo (`V004`) | `SELECT, INSERT` | **Yok** (`UPDATE` de yok — salt-eklenir) |
 
 ---
 
 ## 3. Bütçe, Destek Kapasitesi ve Eşzamanlılık (Transaction & Kilitleme) Tasarımı
 
-1. **Ayrılan (`reserved`) ve Kullanılan (`consumed`) Kaynak Ayrımı:**
-   - Hem `analysis_runs` hem de `system_settings` tablolarında öneri aşamasında ayrılan kaynaklar (`reserved_budget_try`, `reserved_support_slots`) ile Müşteri İlişkileri Yetkilisi onayladığında fiilen kullanılan kaynaklar (`consumed_budget_try`, `consumed_support_slots`) ayrı sütunlarda tutulur.
-   - Kalan kaynaklar `GENERATED ALWAYS AS (initial - reserved - consumed) STORED` olarak otomatik hesaplanır ve `reserved + consumed <= initial` `CHECK` kısıtıyla korunur.
-2. **Kaynak Yaşam Döngüsü (`resource_status`):**
-   - `none`: Maliyet ve kapasitesi `0` olan `no_intervention` önerisi.
-   - `reserved`: Öneri oluşturulduğunda kaynak ayrıldı, yetkili kararı bekleniyor.
-   - `consumed`: Yetkili öneriyi onayladı (`reserved` düşüldü, `consumed` artırıldı; çift kaynak tüketimi olmaz).
-   - `released`: Öneri reddedildi, yeni bir analizle güncelliğini yitirdi (`superseded`) veya onay kararı geri alındı (`is_revoked = TRUE`); kaynak kalan havuza iade edildi.
-3. **Analiz Bazlı (`per_analysis`) ve Ortak Havuz (`global_pool`) Modları + Satır Kilitleme (`FOR UPDATE`):**
-   - `system_settings.budget_mode = 'per_analysis'` (varsayılan) iken her analiz kendi `initial_budget_try` ve `initial_support_slots` sınırları içinde korunur.
-   - `system_settings.budget_mode = 'global_pool'` seçildiğinde tüm analizler ve eşzamanlı yetkili onayları ortak sistem bütçesini (`global_budget_limit_try`, `global_support_slot_limit`) paylaşır.
-   - Eşzamanlı işlemlerde yarış durumunu (race condition) ve kilitlenmeyi (deadlock) önlemek için tüm tetikleyiciler satır kilitlerini her zaman **aynı deterministik sırayla** alır:  
-     `intervention_recommendations (FOR UPDATE)` -> `analysis_runs (FOR UPDATE)` -> `system_settings WHERE id = 1 (FOR UPDATE)`.
+1. **Ayrılan (`reserved`) ve Kullanılan (`consumed`) Kaynak Ayrımı:** Öneri aşamasında ayrılan kaynaklar ile yetkili onayında fiilen tüketilen kaynaklar hem `analysis_runs` hem `system_settings` üzerinde ayrı sütunlarda tutulur; `remaining_*` sütunları `GENERATED ALWAYS AS (initial - reserved - consumed) STORED` olarak hesaplanır.
+2. **İki Bağlantılı Eşzamanlı Kilit Sırası (`FOR UPDATE`):** Yarış durumunu ve deadlock riskini önlemek için tüm tetikleyiciler kilitleri her zaman `intervention_recommendations (FOR UPDATE)` -> `analysis_runs (FOR UPDATE)` -> `system_settings WHERE id = 1 (FOR UPDATE)` sırasıyla alır (`database/07_verify_concurrency.ps1` ile doğrulanmıştır).
 
 ---
 
-## 4. Veritabanı Veri Sözlüğü
+## 4. Veritabanı Veri Sözlüğü (Özet Tablo Alanları)
 
-> Not: `subscribers` tablosunun 12 CSV sütunu ve zaman penceresi kuralları için ayrıca `docs/data-dictionary.md` belgesine bakınız.
+> Not: `subscribers` tablosunun 12 CSV sütunu ve zaman penceresi kuralları için `docs/data-dictionary.md` belgesine bakınız.
 
-### 4.1 `user_accounts` (`V001`)
-
-| Sütun | Tip | Zorunlu | Kısıt / İş Kuralı |
-|---|---|---|---|
-| `id` | `BIGINT IDENTITY` | Evet (PK) | Otomatik artan kullanıcı kimliği |
-| `username` | `TEXT` | Evet (`UNIQUE`) | Boş olamaz (`admin`, `yetkili` vb.) |
-| `display_name` | `TEXT` | Evet | Arayüzde görünen ad soyad |
-| `role` | `TEXT` | Evet | `'Sistem Yöneticisi'` veya `'Müşteri İlişkileri Yetkilisi'` |
-| `password_hash` | `TEXT` | Evet | En az 20 karakterli tuzlu parola özeti; düz metin parola tutulmaz (NFR-022) |
-| `status` | `TEXT` | Evet | `'active'` veya `'inactive'` |
-| `is_protected` | `BOOLEAN` | Evet | `TRUE` olan birincil yönetici hesabı `'inactive'` yapılamaz |
-| `created_at`, `updated_at` | `TIMESTAMPTZ` | Evet | Oluşturulma ve son güncelleme zamanları |
-
-### 4.2 `system_settings` (`V001`)
-
-| Sütun | Tip | Zorunlu | Kısıt / İş Kuralı |
-|---|---|---|---|
-| `id` | `INTEGER` | Evet (PK) | `CHECK (id = 1)` ile tek satırlı (singleton) ayar kaydı |
-| `session_timeout_minutes` | `INTEGER` | Evet | `BETWEEN 5 AND 120` dakika (varsayılan `30`) |
-| `notifications_enabled` | `BOOLEAN` | Evet | Bildirim anahtarı (varsayılan `TRUE`) |
-| `budget_mode` | `TEXT` | Evet | `'per_analysis'` veya `'global_pool'` |
-| `global_budget_limit_try` | `NUMERIC(12,2)` | Evet | `>= 0` (varsayılan `2500.00`) |
-| `global_support_slot_limit` | `INTEGER` | Evet | `>= 0` (varsayılan `15`) |
-| `global_reserved_budget_try` | `NUMERIC(12,2)` | Evet | `>= 0`; onay bekleyen önerilerin ortak bütçe rezervasyonu |
-| `global_reserved_support_slots` | `INTEGER` | Evet | `>= 0`; onay bekleyen önerilerin ortak slot rezervasyonu |
-| `global_consumed_budget_try` | `NUMERIC(12,2)` | Evet | `>= 0`; onaylanmış müdahalelerin kullandığı ortak bütçe |
-| `global_consumed_support_slots` | `INTEGER` | Evet | `>= 0`; onaylanmış müdahalelerin kullandığı ortak slot |
-| `global_remaining_budget_try` | `NUMERIC(12,2)` | Otomatik | `GENERATED ALWAYS AS (limit - reserved - consumed) STORED` |
-| `global_remaining_support_slots` | `INTEGER` | Otomatik | `GENERATED ALWAYS AS (limit - reserved - consumed) STORED` |
-| `default_followup_window_days` | `INTEGER` | Hayır | Varsa `> 0` (varsayılan takip penceresi gün sayısı) |
-| `followup_window_start_rule` | `TEXT` | Hayır | Takip başlangıç kuralı açıklaması |
-| `updated_by_user_id` | `BIGINT` | Hayır (FK) | `user_accounts(id)` referansı |
-
-### 4.3 `analysis_runs` (`V002`)
-
-| Sütun | Tip | Zorunlu | Kısıt / İş Kuralı |
-|---|---|---|---|
-| `id` | `BIGINT IDENTITY` | Evet (PK) | Analiz kimliği |
-| `run_code` | `TEXT` | Hayır (`UNIQUE`) | Okunabilir analiz kodu (ör. `RUN-2026-001`) |
-| `dataset_snapshot_id` | `TEXT` | Evet | Veri kümesi / anlık görüntü kimliği |
-| `status` | `TEXT` | Evet | `'pending'`, `'running'`, `'completed'`, `'completed_with_errors'`, `'failed'` |
-| `started_at`, `completed_at` | `TIMESTAMPTZ` | `started_at` Evet | `completed_at >= started_at` |
-| `elapsed_ms` | `INTEGER` | Hayır | `>= 0`; toplam işlem süresi (ms) |
-| `analyzed_subscriber_count` | `INTEGER` | Evet | `>= 0`; analiz edilen abone sayısı |
-| `churn_model_name`, `churn_model_version` | `TEXT` | Evet | Kullanılan ayrılma tahmin modeli ve sürümü |
-| `laya_model_version` | `TEXT` | Hayır | Laya sınıflandırıcı sürümü |
-| `selection_algorithm_name`, `selection_algorithm_version` | `TEXT` | Evet | Müdahale seçim algoritması ve sürümü (ör. `value_cost_ranking`, `1.1.0`) |
-| `initial_budget_try` | `NUMERIC(12,2)` | Evet | `>= 0`; başlangıç bütçesi (TL) |
-| `initial_support_slots` | `INTEGER` | Evet | `>= 0`; kullanılabilir destek kapasitesi |
-| `reserved_budget_try`, `reserved_support_slots` | `NUMERIC` / `INT` | Evet | `>= 0`; öneriler için ayrılan bütçe ve kapasite |
-| `consumed_budget_try`, `consumed_support_slots` | `NUMERIC` / `INT` | Evet | `>= 0`; yetkili onayıyla fiilen kullanılan bütçe ve kapasite |
-| `remaining_budget_try`, `remaining_support_slots` | `NUMERIC` / `INT` | Otomatik | `GENERATED ALWAYS AS (initial - reserved - consumed) STORED`; `reserved + consumed <= initial` |
-| `initiated_by_user_id` | `BIGINT` | Hayır (FK) | Analizi başlatan kullanıcı (`user_accounts.id`) |
-| `error_message` | `TEXT` | Hayır | Hata durumunda özet hata iletisi |
-
-### 4.4 `analysis_results` (`V002`) — `NULL` vs `0` Korumalı
-
-| Sütun | Tip | Zorunlu | Kısıt / İş Kuralı |
-|---|---|---|---|
-| `id` | `BIGINT IDENTITY` | Evet (PK) | Sonuç kimliği |
-| `analysis_run_id` | `BIGINT` | Evet (FK) | `analysis_runs(id)` (`ON DELETE RESTRICT`) |
-| `subscriber_record_id` | `BIGINT` | Evet (FK) | `subscribers(id)` (`ON DELETE RESTRICT`); `(analysis_run_id, subscriber_record_id)` `UNIQUE` |
-| `churn_status` | `TEXT` | Evet | `'completed'` veya `'failed'` |
-| `churn_probability` | `NUMERIC(6,5)` | Koşullu | `'completed'` iken `0..1` zorunlu; `'failed'` iken **`NULL` zorunlu** (asla sahte `0` yazılmaz) |
-| `risk_level` | `TEXT` | Koşullu | `'Düşük'`, `'Orta'`, `'Yüksek'`; `'failed'` iken `NULL` |
-| `primary_risk_signal`, `risk_signals`, `churn_error` | `TEXT` / `JSONB` | Koşullu | `'failed'` iken `churn_error` dolu olmak zorundadır |
-| `loyalty_status` | `TEXT` | Evet | `'completed'` veya `'failed'` |
-| `usage_continuity_score`, `usage_continuity_level`, `usage_trend` | `NUMERIC(5,2)` / `TEXT` | Koşullu | `0..100`; `'Düşük'|'Orta'|'Yüksek'`; `'Hareketsiz'|'Düşüş'|'İstikrarlı'|'Artış'` (`'failed'` iken `NULL`) |
-| `subscription_tenure_days`, `subscription_tenure_level` | `INTEGER` / `TEXT` | Koşullu | `>= 0` gün; `'Yeni'|'Gelişen'|'Yerleşik'|'Uzun Süreli'` (`'failed'` iken `NULL`) |
-| `payment_regularity_status` | `TEXT` | Koşullu | `'Düzenli'`, `'Kısmen Düzenli'`, `'Düzensiz'`, `'Veri yok'` |
-| `payment_regularity_score` | `NUMERIC(5,2)` | Koşullu | `0..100`; **`'Veri yok'` veya `'failed'` iken `NULL` zorunlu** (tüm ödemeleri geciken gerçek `0.00` aboneden ayrılır) |
-| `combined_loyalty_score`, `loyalty_error` | `NUMERIC(5,2)` / `TEXT` | Koşullu | `0..100`; `'failed'` iken puan `NULL`, `loyalty_error` dolu |
-| `support_analysis_status` | `TEXT` | Evet | `'Sınıflandırıldı'`, `'Destek mesajı yok'`, `'Destek mesajı sınıflandırılamadı'` |
-| `support_message_category` | `TEXT` | Koşullu | `'Ödeme'`, `'Teknik Sorun'`, `'İptal Talebi'`, `'Diğer'` (hata durumunda `'Belirlenemedi'`, mesaj yoksa `NULL`) |
-| `cancellation_intent` | `TEXT` | Koşullu | `'Evet'`, `'Hayır'` (hata durumunda `'Belirlenemedi'`, mesaj yoksa `NULL`) |
-| `laya_confidence_score` | `NUMERIC(6,5)` | Koşullu | Yalnızca `'Sınıflandırıldı'` iken `0..1`; **mesaj yoksa veya Laya hata verdiyse `NULL` zorunlu** |
-| `laya_scores`, `support_analysis_error` | `JSONB` / `TEXT` | Koşullu | `'Destek mesajı sınıflandırılamadı'` iken `support_analysis_error` dolu olmalıdır |
-
-### 4.5 `intervention_candidates` (`V003`)
-
-| Sütun | Tip | Zorunlu | Kısıt / İş Kuralı |
-|---|---|---|---|
-| `id` | `BIGINT IDENTITY` | Evet (PK) | Alternatif kimliği |
-| `analysis_run_id`, `subscriber_record_id` | `BIGINT` | Evet (FK) | `analysis_results(analysis_run_id, subscriber_record_id)` bileşik FK |
-| `offer_code` | `TEXT` | Evet | Müdahale kodu (`'no_intervention'` müdahalesizlik seçeneği dâhil); `(run, subscriber, offer_code)` `UNIQUE` |
-| `offer_type` | `TEXT` | Evet | Müdahale türü / açıklaması |
-| `is_no_intervention` | `BOOLEAN` | Otomatik | `GENERATED ALWAYS AS (offer_code = 'no_intervention') STORED` |
-| `estimated_cost_try` | `NUMERIC(12,2)` | Evet | `>= 0` (`no_intervention` için `= 0`) |
-| `support_slots_required` | `INTEGER` | Evet | `>= 0` (`no_intervention` için `= 0`) |
-| `estimated_retention_lift` | `NUMERIC(6,5)` | Hayır | `0..1` arası tahmini elde tutma etkisi |
-| `expected_economic_benefit_try` | `NUMERIC(12,2)` | Evet | `>= 0` beklenen brüt ekonomik fayda (`no_intervention` için `= 0`) |
-| `expected_net_benefit_try` | `NUMERIC(12,2)` | Evet | Beklenen net ekonomik fayda (`no_intervention` için `= 0`) |
-| `value_cost_score` | `NUMERIC(12,4)` | Hayır | Değer/maliyet sıralama puanı |
-| `eligibility_status` | `TEXT` | Evet | `'eligible'`, `'ineligible'`, `'filtered_by_constraint'` |
-| `non_selection_reason` | `TEXT` | Hayır | Seçilmeme veya elenme gerekçesi |
-
-### 4.6 `intervention_recommendations` (`V003`)
-
-| Sütun | Tip | Zorunlu | Kısıt / İş Kuralı |
-|---|---|---|---|
-| `id` | `BIGINT IDENTITY` | Evet (PK) | Öneri kimliği |
-| `analysis_run_id`, `subscriber_record_id` | `BIGINT` | Evet | `UNIQUE (analysis_run_id, subscriber_record_id)` — analiz başına abone başına en fazla 1 öneri |
-| `selected_candidate_id` | `BIGINT` | Evet (FK) | `(selected_candidate_id, analysis_run_id, subscriber_record_id)` bileşik FK ile sahiplik güvencesi |
-| `selection_rationale` | `TEXT` | Evet | Seçim gerekçesi |
-| `selection_algorithm` | `TEXT` | Evet | Seçimi yapan algoritma adı |
-| `constraint_affected` | `BOOLEAN` | Evet | Bütçe veya kapasite kısıtının seçimi etkileyip etkilemediği |
-| `expected_net_benefit_try` | `NUMERIC(12,2)` | Evet | Beklenen net fayda (TL) |
-| `allocated_budget_try`, `allocated_support_slots` | `NUMERIC` / `INT` | Otomatik | Seçilen alternatifin maliyet ve slot değerlerinden tetikleyiciyle atanır (`>= 0`) |
-| `resource_status` | `TEXT` | Evet | `'none'`, `'reserved'`, `'consumed'`, `'released'` |
-| `is_current`, `superseded_at` | `BOOLEAN` / `TIMESTAMPTZ` | Evet / Koşullu | Güncellik durumu; abone tekrar analiz edildiğinde `is_current = FALSE` ve `superseded_at` dolar |
-
-### 4.7 `intervention_decisions` ve `intervention_outcomes` (`V003`)
-
-- **`intervention_decisions`:** `id`, `recommendation_id` (FK), `decided_by_user_id` (FK — yalnızca aktif `'Müşteri İlişkileri Yetkilisi'`), `decision` (`'approved'` | `'rejected'`), `decision_label` (`'Onaylandı'` | `'Reddedildi'`), `decision_reason`, `decided_at`, `is_revoked`, `revoked_at`, `revoked_by_user_id`, `revocation_reason`.
-- **`intervention_outcomes`:** `id`, `recommendation_id` (`UNIQUE` FK), `outcome_status` (`'Geri döndü'` | `'Dönmedi'` | `'Sonuç bekliyor'`), `followup_started_at`, `followup_ends_at`, `resolved_at`, `resubscribed_in_followup`, `followup_window_logins`, `is_simulated_scenario`, `notes`, `updated_at`.
-
-### 4.8 `experiment_runs` ve `experiment_results` (`V004`)
-
-- **`experiment_runs`:** `id`, `experiment_code` (`UNIQUE`), `title`, `dataset_name`, `dataset_size` (`> 0`), `random_seed`, `budget_limit_try` (`>= 0`), `support_slot_limit` (`>= 0`), `experiment_parameters` (`JSONB`), `started_at`, `completed_at`, `created_by`.
-- **`experiment_results`:** `id`, `experiment_run_id` (FK), `algorithm_name` (`'no_intervention'`, `'current_rule_engine'`, `'risk_priority_rules'`, `'value_cost_ranking'`, `'nominal_milp'`, `'robust_optimization'`, `'cvar_optimization'`), `algorithm_version`, `scenario_name`, `replication_index`, `dataset_size`, `random_seed`, `run_parameters` (`JSONB`), `budget_limit_try`, `support_slot_limit`, `expected_total_net_benefit_try`, `mean_decision_regret_try`, `tail_decision_regret_cvar_try`, `runtime_ms`, `constraint_violation_count`, `solver_status` (`'optimal'`, `'feasible'`, `'heuristic_completed'`, `'timeout'`, `'infeasible'`, `'failed'`), `recorded_at`.
-
----
-
-## 5. Ekip İçi Bütünleştirme Notları (Alp & Abdulsamet ile Netleştirme Noktaları)
-
-1. **Bütçe modu seçimi (`system_settings.budget_mode`):** Şema hem analiz bazlı bütçeyi (`'per_analysis'`, varsayılan) hem de sistem genelinde ortak bütçe havuzunu (`'global_pool'`, `SELECT ... FOR UPDATE` satır kilitli) yerel olarak desteklemektedir. FastAPI sistem ayarları uç noktasından ek şema değişikliğine gerek kalmadan değiştirilebilir.
-2. **Alp'in çok seçenekli müdahale çıktısı (`intervention_candidates`):** `offer_code` alanı metin tabanlı (`TEXT`) bırakıldığı için Alp'in `ml/interventions.py` içinde üreteceği tüm teklif kodlarını ve `'no_intervention'` seçeneğini doğrudan kabul eder.
+- **`user_accounts` (`V001`):** `id` (PK), `username` (`UNIQUE`), `display_name`, `role` (`'Sistem Yöneticisi'` | `'Müşteri İlişkileri Yetkilisi'`), `password_hash` (tuzlu özet, >= 20 kr.), `status` (`'active'` | `'inactive'`), `is_protected`, `created_at`, `updated_at`.
+- **`system_settings` (`V001`):** `id = 1` (PK), `session_timeout_minutes` (`5..120`), `notifications_enabled`, `budget_mode` (`'per_analysis'` | `'global_pool'`), `global_budget_limit_try`, `global_support_slot_limit`, `global_reserved_budget_try`, `global_reserved_support_slots`, `global_consumed_budget_try`, `global_consumed_support_slots`, `global_remaining_budget_try` (GENERATED), `global_remaining_support_slots` (GENERATED), `default_followup_window_days`, `followup_window_start_rule`, `updated_by_user_id` (FK), `updated_at`.
+- **`analysis_runs` (`V002`):** `id` (PK), `run_code` (`UNIQUE`), `dataset_snapshot_id`, `status`, `started_at`, `completed_at`, `elapsed_ms`, `analyzed_subscriber_count`, `churn_model_name`, `churn_model_version`, `laya_model_version`, `selection_algorithm_name` (kanonik algoritma `CHECK`), `selection_algorithm_version`, `initial_budget_try`, `initial_support_slots`, `reserved_budget_try`, `reserved_support_slots`, `consumed_budget_try`, `consumed_support_slots`, `remaining_budget_try` (GENERATED), `remaining_support_slots` (GENERATED), `initiated_by_user_id` (FK), `error_message`.
+- **`analysis_results` (`V002`):** `id` (PK), `analysis_run_id` (FK), `subscriber_record_id` (FK), `churn_status`, `churn_probability` (`'failed'` iken `NULL` zorunlu), `risk_level`, `primary_risk_signal`, `risk_signals` (`JSONB`), `churn_error`, `loyalty_status`, `usage_continuity_score`, `usage_continuity_level`, `usage_trend`, `subscription_tenure_days`, `subscription_tenure_level`, `payment_regularity_status`, `payment_regularity_score` (`'Veri yok'` veya `'failed'` iken `NULL` zorunlu), `combined_loyalty_score`, `loyalty_error`, `support_analysis_status`, `support_message_category`, `cancellation_intent`, `laya_confidence_score` (mesaj yoksa veya sınıflandırılamadıysa `NULL` zorunlu), `laya_scores` (`JSONB`), `support_analysis_error`, `created_at`.
+- **`intervention_candidates` (`V003`):** `id` (PK), `analysis_run_id` (FK), `subscriber_record_id` (FK), `offer_code` (`'no_intervention'` dâhil), `offer_type`, `is_no_intervention` (GENERATED), `estimated_cost_try` (`>= 0`), `support_slots_required` (`>= 0`), `estimated_retention_lift`, `expected_economic_benefit_try`, `expected_net_benefit_try`, `value_cost_score`, `eligibility_status`, `non_selection_reason`, `created_at`.
+- **`intervention_recommendations` (`V003`):** `id` (PK), `analysis_run_id` (FK), `subscriber_record_id` (FK), `subscriber_id` (mantıksal abone kimliği; `UNIQUE (analysis_run_id, subscriber_id)` ve `WHERE is_current = TRUE` kısmi `UNIQUE`), `selected_candidate_id` (bileşik sahiplik FK), `selection_rationale`, `selection_algorithm` (kanonik algoritma `CHECK`), `constraint_affected`, `expected_net_benefit_try`, `allocated_budget_try`, `allocated_support_slots`, `resource_status` (`'none'` | `'reserved'` | `'consumed'` | `'released'`), `has_active_decision`, `is_current`, `superseded_at`, `created_at`.
+- **`intervention_decisions` (`V003`):** `id` (PK), `recommendation_id` (FK), `decided_by_user_id` (FK — etkin `Müşteri İlişkileri Yetkilisi`), `decision` (`'approved'` | `'rejected'`), `decision_label` (GENERATED), `decision_reason`, `decided_at`, `is_revoked`, `revoked_at`, `revoked_by_user_id` (FK — etkin `Müşteri İlişkileri Yetkilisi`), `revocation_reason`.
+- **`intervention_outcomes` (`V003`):** `id` (PK), `recommendation_id` (FK), `approval_decision_id` (`UNIQUE` FK — aktif onay kararına bağlı), `outcome_status` (`'Geri döndü'` | `'Dönmedi'` | `'Sonuç bekliyor'`), `followup_started_at`, `followup_ends_at`, `resolved_at`, `resubscribed_in_followup`, `followup_window_logins`, `is_simulated_scenario`, `is_active_for_statistics` (onay geri alındığında `FALSE`), `invalidated_at`, `invalidation_reason`, `notes`, `updated_at`.
+- **`experiment_runs` & `experiment_results` (`V004`):** `experiment_runs` (`id`, `experiment_code`, `title`, `dataset_name`, `dataset_size`, `random_seed`, `budget_limit_try`, `support_slot_limit`, `experiment_parameters` `JSONB`, `started_at`, `completed_at`, `created_by`); `experiment_results` (`id`, `experiment_run_id`, `algorithm_name`, `algorithm_version`, `scenario_name`, `replication_index`, `dataset_size`, `random_seed`, `run_parameters` `JSONB`, `budget_limit_try`, `support_slot_limit`, `used_budget_try`, `used_support_slots` `NUMERIC(10,2)`, `intervened_subscribers`, `negative_utility_assignments`, `expected_total_net_benefit_try`, `mean_decision_regret_try`, `tail_decision_regret_cvar_try`, `runtime_ms`, `p95_runtime_ms`, `constraint_violation_count`, `solver_status`, `recorded_at`).

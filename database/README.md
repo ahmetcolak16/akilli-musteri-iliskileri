@@ -3,7 +3,7 @@
 **Sorumlu:** Talha Baloğlu (`feat/db-schema`)  
 **İlgili Belgeler:** `BMT315_Gorev_Plani.md`, `docs/data-dictionary.md`, `docs/database-er-and-dictionary.md`, `docs/test-records/db_schema_test_records.md`
 
-Bu klasör; temel abone şemasını (`01_schema.sql`), en az yetki ilkesiyle yapılandırılmış `akilli_musteri_app` uygulama rolünü (`02_app_role.sql`), mevcut verileri kaybetmeden uygulanan sürümlendirilmiş SQL migration dosyalarını (`database/migrations/V001..V004`), doğrulama testlerini (`03`–`06`) ve izole test/yedekleme çalıştırıcısını (`run_isolated_tests.ps1`) içerir.
+Bu klasör; temel abone şemasını (`01_schema.sql`), en az yetki ilkesiyle yapılandırılmış `akilli_musteri_app` uygulama rolünü (`02_app_role.sql`), mevcut verileri kaybetmeden uygulanan sürümlendirilmiş SQL migration dosyalarını (`database/migrations/V001..V004`), doğrulama testlerini (`03`–`07`) ve güvenli izole test/yedekleme çalıştırıcısını (`run_isolated_tests.ps1`) içerir.
 
 ---
 
@@ -12,22 +12,23 @@ Bu klasör; temel abone şemasını (`01_schema.sql`), en az yetki ilkesiyle yap
 | Sıra | Dosya | Çalıştıracak Hesap | Amaç |
 |---:|---|---|---|
 | 1 | `database/01_schema.sql` | Yönetici (`postgres`) | Temel `subscribers` tablosunu, `(subscriber_id, snapshot_date)` benzersizlik kısıtını ve tarih/sayaç/pencere `CHECK` kısıtlarını kurar. |
-| 2 | `database/02_app_role.sql` | Yönetici (`postgres`) | Sınırlı `akilli_musteri_app` rolünü kurar; `ALTER DEFAULT PRIVILEGES` sızıntısını kapatır (`SELECT` dışındaki otomatik yetkileri kaldırır); `SELECT/INSERT/UPDATE/DELETE` ve DDL engellerini doğrular (`TC-DB-15`). |
+| 2 | `database/02_app_role.sql` | Yönetici (`postgres`) | Sınırlı `akilli_musteri_app` rolünü kurar; `ALTER DEFAULT PRIVILEGES` sızıntısını kapatır; `SELECT/INSERT/UPDATE/DELETE` ve DDL engellerini doğrular (`TC-DB-15`). |
 | 3 | `database/migrations/V001__users_and_system_settings.sql` | Yönetici (`postgres`) | `schema_migrations`, `user_accounts` (`Sistem Yöneticisi`, `Müşteri İlişkileri Yetkilisi`) ve `system_settings` (`per_analysis` / `global_pool` bütçe modu, oturum zaman aşımı 5–120 dk) tablolarını ekler. |
-| 4 | `database/migrations/V002__analysis_runs_and_results.sql` | Yönetici (`postgres`) | `analysis_runs` ve `NULL` vs `0` kısıt korumalı `analysis_results` tablolarını ekler. |
-| 5 | `database/migrations/V003__interventions_decisions_and_outcomes.sql` | Yönetici (`postgres`) | `intervention_candidates` (`no_intervention` dâhil), `intervention_recommendations`, `intervention_decisions`, `intervention_outcomes` tablolarını ve `FOR UPDATE` satır kilitli bütçe/kapasite/karar geçmişi tetikleyicilerini ekler. |
-| 6 | `database/migrations/V004__experiment_runs_and_results.sql` | Yönetici (`postgres`) | TEYDEB Ar-Ge algoritma karşılaştırmaları için salt-eklenir (`append-only`) `experiment_runs` ve `experiment_results` tablolarını ekler. |
+| 4 | `database/migrations/V002__analysis_runs_and_results.sql` | Yönetici (`postgres`) | Kanonik algoritma kısıtlı `analysis_runs` ve `NULL` vs `0` kısıt korumalı `analysis_results` tablolarını ekler. |
+| 5 | `database/migrations/V003__interventions_decisions_and_outcomes.sql` | Yönetici (`postgres`) | `intervention_candidates`, mantıksal `subscriber_id` tekilliğine sahip `intervention_recommendations`, rol korumalı karar/geri alma kurallarına sahip `intervention_decisions`, yalnızca onaylı müdahaleleri kabul eden `intervention_outcomes` ve aktif istatistik görünümlerini (`v_active_intervention_outcome_stats`) ekler. |
+| 6 | `database/migrations/V004__experiment_runs_and_results.sql` | Yönetici (`postgres`) | Alp’in kanonik algoritma isimleriyle (`legacy_risk_rule`, `risk_priority_multi_offer`, `value_cost_greedy`, `nominal_milp`, `robust_bertsimas_sim`, `cvar_utility`) uyumlu, salt-eklenir `experiment_runs` ve `experiment_results` tablolarını ekler. |
 | 7 | `database/03_seed_a001.sql` | Uygulama (`akilli_musteri_app`) | `A001` (`Deniz Örnek`, `2026-12-07`) örnek abone kaydını ekler ve sorgular (`TC-DB-01`). |
 | 8 | `database/04_verify_schema_and_negative_cases.sql` | Uygulama (`akilli_musteri_app`) | Olumsuz abone kısıt testlerini (`TC-DB-01..13`) ve `0, 29, 30, 59, 60` günlük geçerli sınır değerlerini (`TC-DB-16`) doğrular. |
 | 9 | `database/05_verify_csv_compatibility.sql` | Uygulama (`akilli_musteri_app`) | `DELETE FROM subscribers` kullanmadan izole ortamda 18 ve 1.000 satırlık sentetik CSV dosyalarının şema uyumunu doğrular (`TC-DB-14`). |
-| 10 | `database/06_verify_workflow_and_constraints.sql` | Uygulama (`akilli_musteri_app`) | Analiz, çok seçenekli müdahale, bütçe/kapasite aşımı, çift onay engeli, karar geri alma, `NULL` vs `0` hata bütünlüğü ve Ar-Ge deney izolasyonu testlerini çalıştırır (`TC-DB-17..26`). |
-| 11 | `database/run_isolated_tests.ps1` | PowerShell (`postgres` + `akilli_musteri_app`) | İzole `akilli_musteri_test` veritabanında tüm kurulum ve testleri (`TC-DB-01..26`) + `pg_dump` yedekleme ve `psql` geri yükleme testini (`TC-DB-27`) tek komutla çalıştırır. |
+| 10 | `database/06_verify_workflow_and_constraints.sql` | Uygulama (`akilli_musteri_app`) | Tekil `subscriber_id` çoklu tarih kontrolü (`TC-DB-17`), bütçe/kapasite sınırları, `NULL` vs `0` hata bütünlüğü, Alp’in `optimization_benchmark.json` gerçek deney uyumluluğu (`TC-DB-29`), onaylı takip sonucu ve istatistik görünümü (`TC-DB-30`) ile karar geri alma rol yetkisi (`TC-DB-31`) testlerini çalıştırır. |
+| 11 | `database/07_verify_concurrency.ps1` | PowerShell (`2 x akilli_musteri_app`) | İki ayrı eşzamanlı PostgreSQL bağlantısıyla (`pg_backend_pid()`) `100 TL` bütçede `2 x 80 TL` rezervasyon, `1` destek slotunda `2 x 1` slot rezervasyon ve aynı öneriye eşzamanlı çift onay korumalarını doğrular (`TC-DB-32a..32c`). |
+| 12 | `database/run_isolated_tests.ps1` | PowerShell (`postgres` + `akilli_musteri_app`) | Önceden var olan hiçbir veritabanına dokunmadan benzersiz isimli (`akilli_musteri_isotest_<UTC>_<token>`) izole veritabanları oluşturur; `TC-DB-01..32` testlerinin tamamını çalıştırır ve yalnızca kendi oluşturduğu geçici veritabanlarını temizler (`TC-DB-28`). |
 
 ---
 
-## 2. Kurulum ve Mevcut Veritabanını Veri Kaybı Olmadan Güncelleme
+## 2. Kurulum, Mevcut Veritabanını Güncelleme ve Güvenli İzole Test Çalıştırma
 
-Tüm komutlar **depo kök dizininden** (`akilli-musteri-iliskileri/`) çalıştırılır. (`psql` `PATH` içinde değilse `& "C:\Program Files\PostgreSQL\16\bin\psql.exe"` kullanın.)
+Tüm komutlar **depo kök dizininden** (`akilli-musteri-iliskileri/`) çalıştırılır.
 
 ### A) Sıfırdan Temiz Kurulum
 
@@ -46,8 +47,6 @@ psql -h 127.0.0.1 -p 5432 -U postgres -d akilli_musteri -v ON_ERROR_STOP=1 `
 
 ### B) Mevcut `akilli_musteri` Veritabanına Veri Kaybetmeden Migration Uygulama
 
-`01_schema.sql` ile kurulmuş mevcut `subscribers` verilerine hiç dokunmadan yeni tabloları ve sıkılaştırılmış rol izinlerini eklemek için:
-
 ```powershell
 psql -h 127.0.0.1 -p 5432 -U postgres -d akilli_musteri -v ON_ERROR_STOP=1 `
   -f database\02_app_role.sql `
@@ -55,14 +54,11 @@ psql -h 127.0.0.1 -p 5432 -U postgres -d akilli_musteri -v ON_ERROR_STOP=1 `
   -f database\migrations\V002__analysis_runs_and_results.sql `
   -f database\migrations\V003__interventions_decisions_and_outcomes.sql `
   -f database\migrations\V004__experiment_runs_and_results.sql
-
-psql -h 127.0.0.1 -p 5432 -U akilli_musteri_app -d akilli_musteri -v ON_ERROR_STOP=1 `
-  -c "SELECT version, description, applied_at FROM public.schema_migrations ORDER BY version;"
 ```
 
-### C) İzole Test Ortamında Tüm Testleri (`TC-DB-01`..`TC-DB-27`) Çalıştırma
+### C) Güvenli İzole Ortamda Tüm Testleri (`TC-DB-01`..`TC-DB-32`) Tek Komutla Çalıştırma
 
-Canlı `akilli_musteri` veritabanındaki kayıtlara dokunmadan izole `akilli_musteri_test` ortamında tüm kısıt, CSV uyumu, iş akışı ve yedekleme/geri yükleme testlerini doğrulamak için:
+`run_isolated_tests.ps1` dışarıdan silinecek veritabanı adı parametresi kabul etmez; her çalıştırmada `akilli_musteri_isotest_<UTC>_<token>` biçiminde benzersiz bir veritabanı oluşturur, önceden mevcut veritabanlarını (`akilli_musteri` vb.) kesinlikle silmez ve bitişte yalnızca o çalıştırmada oluşturduğu geçici veritabanlarını kaldırır:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File database\run_isolated_tests.ps1
@@ -73,11 +69,9 @@ powershell -ExecutionPolicy Bypass -File database\run_isolated_tests.ps1
 ## 3. Veritabanı Yedekleme ve Geri Yükleme
 
 ```powershell
-# UTF-8 SQL yedeği alma:
 pg_dump -h 127.0.0.1 -p 5432 -U postgres --format=plain --no-owner --encoding=UTF8 `
   -f akilli_musteri_backup.sql akilli_musteri
 
-# Yedeği yeni/hedef veritabanına geri yükleme:
 psql -h 127.0.0.1 -p 5432 -U postgres -v ON_ERROR_STOP=1 `
   -c "CREATE DATABASE akilli_musteri_restored WITH ENCODING 'UTF8' TEMPLATE template0;"
 psql -h 127.0.0.1 -p 5432 -U postgres -d akilli_musteri_restored -v ON_ERROR_STOP=1 `
@@ -92,21 +86,16 @@ psql -h 127.0.0.1 -p 5432 -U postgres -d akilli_musteri_restored -v ON_ERROR_STO
   ```env
   DATABASE_URL=postgresql://akilli_musteri_app@127.0.0.1:5432/akilli_musteri
   ```
-- **Atomik CSV Yükleme (hatalı yüklemede yarım kayıt kalmaması):**
-  - Şema/başlık hatası (`422 missing_required_columns`) tespit edildiğinde veritabanı işlemi hiç başlatılmaz (`0` kayıt).
-  - Satır doğrulamalı yüklemede (`9 geçerli + 1 hatalı satır`) yalnızca uygulama doğrulamasından geçen geçerli satırlar **tek bir veritabanı transaction bloğu** (`with conn.transaction():`) içinde `INSERT INTO subscribers ... ON CONFLICT (subscriber_id, snapshot_date) DO NOTHING RETURNING id, subscriber_id, snapshot_date` ile yazılır; beklenmeyen veritabanı hatasında tüm blok `ROLLBACK` edilerek yarım kayıt bırakılmaz.
-- **Analiz ve Öneri Kaydı Sırası (Tek Transaction İçinde):**
-  1. `INSERT INTO analysis_runs (...) VALUES (...) RETURNING id;`
-  2. Her abone için `INSERT INTO analysis_results (...)` — hata veren veya verisi olmayan bileşenlerde (`churn_status = 'failed'`, `payment_regularity_status = 'Veri yok'`, `support_analysis_status IN ('Destek mesajı yok', 'Destek mesajı sınıflandırılamadı')`) ilgili puan sütunlarına **`0` değil `None` (`NULL`)** gönderilir.
-  3. Her abone için uygun alternatifler (`offer_code = 'no_intervention'` dâhil) `INSERT INTO intervention_candidates (...) RETURNING id, offer_code` ile kaydedilir.
-  4. Optimizasyonun seçtiği alternatif `INSERT INTO intervention_recommendations (...)` ile eklendiğinde veritabanı tetikleyicisi eski güncel öneriyi otomatik `is_current = FALSE` yapar ve bütçe/destek kapasitesi rezervasyonunu `FOR UPDATE` kilidiyle günceller.
+- **Ortaklaştırılmış Algoritma İsimleri (`selection_algorithm_name` / `selection_algorithm` / `algorithm_name`):**
+  `value_cost_greedy` (varsayılan), `legacy_risk_rule`, `risk_priority_multi_offer`, `nominal_milp`, `robust_bertsimas_sim`, `cvar_utility`, `no_intervention`.
 - **Güncel Müdahale Önerilerini Sorgulama:**
   ```sql
   SELECT
       r.id AS recommendation_id,
       r.analysis_run_id,
-      s.subscriber_id,
+      r.subscriber_id,
       s.full_name,
+      s.snapshot_date,
       s.subscription_plan,
       ar.churn_probability,
       ar.risk_level,
@@ -132,10 +121,17 @@ psql -h 127.0.0.1 -p 5432 -U postgres -d akilli_musteri_restored -v ON_ERROR_STO
   LEFT JOIN public.intervention_decisions d
     ON d.recommendation_id = r.id AND d.is_revoked = FALSE
   LEFT JOIN public.intervention_outcomes o
-    ON o.recommendation_id = r.id
+    ON o.recommendation_id = r.id AND o.is_active_for_statistics = TRUE
   WHERE r.is_current = TRUE
-  ORDER BY r.expected_net_benefit_try DESC, s.subscriber_id;
+  ORDER BY r.expected_net_benefit_try DESC, r.subscriber_id;
   ```
-- **Kalıcı Onay / Ret ve Karar Geri Alma:**
-  - Onay/ret: `INSERT INTO public.intervention_decisions (recommendation_id, decided_by_user_id, decision, decision_reason) VALUES (%(rec_id)s, %(user_id)s, %(decision)s, %(reason)s) RETURNING id, decided_at;`
-  - Geri alma (satır silinmeden): `UPDATE public.intervention_decisions SET is_revoked = TRUE, revoked_at = CURRENT_TIMESTAMP, revoked_by_user_id = %(user_id)s, revocation_reason = %(reason)s WHERE id = %(decision_id)s;`
+- **Aktif ve Uygulanan Müdahale Sonuç İstatistiklerini Sorgulama (Reddedilen ve Geri Alınanlar Hariç):**
+  ```sql
+  SELECT
+      analysis_run_id,
+      total_applied_count,
+      returned_count,
+      not_returned_count,
+      pending_count
+  FROM public.v_active_intervention_outcome_stats;
+  ```

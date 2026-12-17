@@ -6,7 +6,8 @@
 --   1) Çok seçenekli müdahale alternatifleri (`intervention_candidates`,
 --      `no_intervention` / müdahale yapılmaması seçeneği dâhil)
 --   2) Optimizasyon sonucunda seçilen müdahale önerisi (`intervention_recommendations`):
---      - Aynı analizde aynı aboneye en fazla 1 öneri (`UNIQUE`)
+--      - Aynı analizde aynı `subscriber_record_id` VE aynı mantıksal abone (`subscriber_id`)
+--        için en fazla 1 müdahale seçilebilmesi (`UNIQUE (analysis_run_id, subscriber_id)`)
 --      - Başka aboneye veya başka analize ait alternatifin seçilmesini engelleyen
 --        bileşik yabancı anahtar (`FOREIGN KEY (selected_candidate_id, analysis_run_id, subscriber_record_id)`)
 --      - Tekrar analizde eski öneriyi silmeden `is_current = FALSE` yapma ve bekleyen
@@ -14,14 +15,35 @@
 --   3) Yetkili onay/ret kararları (`intervention_decisions`):
 --      - Satır kilitlemeli (`FOR UPDATE`) bütçe ve kapasite koruması (`reserved` -> `consumed` / `released`)
 --      - Güncelliğini yitirmiş (`is_current = FALSE`) önerilerin onaylanmasını engelleme
---      - Aynı önerinin iki kez onaylanmasını ve çift kaynak tüketimini engelleme
---      - Karar geri alındığında (`is_revoked = TRUE`) geçmişi silmeden kaynakları serbest bırakma
---   4) Müdahale takip sonuçları (`intervention_outcomes`: `Geri döndü`, `Dönmedi`, `Sonuç bekliyor`)
+--      - Eşzamanlı çift onay ve çift kaynak tüketimini `has_active_decision` + kısmi UNIQUE dizinle engelleme
+--      - Karar geri alma (`is_revoked = TRUE`) işleminde de etkin `Müşteri İlişkileri Yetkilisi`
+--        rolünü zorunlu kılma, geçmişi silmeden kaynakları serbest bırakma ve varsa ilişkili
+--        takip sonucunu istatistik kapsamı dışına (`is_active_for_statistics = FALSE`) çıkarma
+--   4) Müdahale takip sonuçları (`intervention_outcomes`: `Geri döndü`, `Dönmedi`, `Sonuç bekliyor`):
+--      - Yalnızca aktif onay (`approved` ve `is_revoked = FALSE`) kararı bulunan müdahalelere
+--        sonuç atanabilmesi (reddedilen/onaysız müdahalelere sonuç atanmasının engellenmesi)
+--      - Geçmişi silmeden doğru istatistik hesabı için `v_active_intervention_outcomes` ve
+--        `v_active_intervention_outcome_stats` görünümleri
 -- ============================================================================
 
 SET client_encoding = 'UTF8';
 
 BEGIN;
+
+-- `01_schema.sql` dosyasına dokunmadan, mantıksal abone kimliği (`subscriber_id`) ile
+-- kayıt kimliğini (`id`) birlikte doğrulayan bileşik anahtarı güvenceye al:
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'uq_subscribers_id_subscriber_id'
+          AND conrelid = 'public.subscribers'::regclass
+    ) THEN
+        ALTER TABLE public.subscribers
+            ADD CONSTRAINT uq_subscribers_id_subscriber_id UNIQUE (id, subscriber_id);
+    END IF;
+END $$;
 
 -- ----------------------------------------------------------------------------
 -- 1. Çok Seçenekli Müdahale Alternatifleri (intervention_candidates)
@@ -48,7 +70,7 @@ CREATE TABLE IF NOT EXISTS public.intervention_candidates (
         REFERENCES public.analysis_results (analysis_run_id, subscriber_record_id)
         ON DELETE RESTRICT,
 
-    -- Aynı analiz ve abone için her teklif kodu en fazla bir kez yer alır
+    -- Aynı analiz ve abone kaydı için her teklif kodu en fazla bir kez yer alır
     CONSTRAINT uq_candidates_run_subscriber_offer
         UNIQUE (analysis_run_id, subscriber_record_id, offer_code),
 
@@ -98,6 +120,7 @@ CREATE TABLE IF NOT EXISTS public.intervention_recommendations (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     analysis_run_id BIGINT NOT NULL,
     subscriber_record_id BIGINT NOT NULL,
+    subscriber_id TEXT NOT NULL,
     selected_candidate_id BIGINT NOT NULL,
     selection_rationale TEXT NOT NULL,
     selection_algorithm TEXT NOT NULL,
@@ -106,22 +129,51 @@ CREATE TABLE IF NOT EXISTS public.intervention_recommendations (
     allocated_budget_try NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
     allocated_support_slots INTEGER NOT NULL DEFAULT 0,
     resource_status TEXT NOT NULL DEFAULT 'reserved',
+    has_active_decision BOOLEAN NOT NULL DEFAULT FALSE,
     is_current BOOLEAN NOT NULL DEFAULT TRUE,
     superseded_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    -- Her analiz içerisinde aynı aboneye en fazla bir müdahale seçilebilir
+    -- Her analiz içerisinde aynı abone anlık görüntü kaydına en fazla bir müdahale seçilebilir
     CONSTRAINT uq_recommendations_one_per_run_subscriber
         UNIQUE (analysis_run_id, subscriber_record_id),
 
-    -- Seçilen alternatif mutlaka AYNI analiz ve AYNI aboneye ait olmalıdır
+    -- Farklı tarihli (snapshot_date) kayıtları bulunsa bile aynı analiz içerisinde
+    -- her benzersiz mantıksal aboneye (subscriber_id) en fazla bir müdahale seçilebilir
+    CONSTRAINT uq_recommendations_one_per_run_logical_subscriber
+        UNIQUE (analysis_run_id, subscriber_id),
+
+    -- Kaydedilen subscriber_id mutlaka ilgili subscribers satırının kimliğiyle eşleşmelidir
+    CONSTRAINT fk_recommendations_subscriber_identity
+        FOREIGN KEY (subscriber_record_id, subscriber_id)
+        REFERENCES public.subscribers (id, subscriber_id)
+        ON DELETE RESTRICT,
+
+    -- Seçilen alternatif mutlaka AYNI analiz ve AYNI abone kaydına ait olmalıdır
     CONSTRAINT fk_recommendations_selected_candidate_owner
         FOREIGN KEY (selected_candidate_id, analysis_run_id, subscriber_record_id)
         REFERENCES public.intervention_candidates (id, analysis_run_id, subscriber_record_id)
         ON DELETE RESTRICT,
 
     CONSTRAINT chk_recommendations_text_nonempty
-        CHECK (btrim(selection_rationale) <> '' AND btrim(selection_algorithm) <> ''),
+        CHECK (
+            btrim(subscriber_id) <> ''
+            AND btrim(selection_rationale) <> ''
+            AND btrim(selection_algorithm) <> ''
+        ),
+
+    CONSTRAINT chk_recommendations_selection_algorithm
+        CHECK (
+            selection_algorithm IN (
+                'no_intervention',
+                'legacy_risk_rule',
+                'risk_priority_multi_offer',
+                'value_cost_greedy',
+                'nominal_milp',
+                'robust_bertsimas_sim',
+                'cvar_utility'
+            )
+        ),
 
     CONSTRAINT chk_recommendations_allocated_nonneg
         CHECK (allocated_budget_try >= 0 AND allocated_support_slots >= 0),
@@ -136,17 +188,89 @@ CREATE TABLE IF NOT EXISTS public.intervention_recommendations (
         )
 );
 
--- Bir abone anlık görüntüsü için aynı anda en fazla 1 güncel öneri bulunabilir
-CREATE UNIQUE INDEX IF NOT EXISTS uq_recommendations_current_per_record
-    ON public.intervention_recommendations (subscriber_record_id)
+-- Mevcut veritabanında önceki V003 tablosu varsa kayıpsız yükseltme (idempotent upgrade)
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'intervention_recommendations'
+          AND column_name = 'subscriber_id'
+    ) THEN
+        ALTER TABLE public.intervention_recommendations
+            ADD COLUMN subscriber_id TEXT;
+
+        UPDATE public.intervention_recommendations r
+        SET subscriber_id = s.subscriber_id
+        FROM public.subscribers s
+        WHERE s.id = r.subscriber_record_id;
+
+        ALTER TABLE public.intervention_recommendations
+            ALTER COLUMN subscriber_id SET NOT NULL;
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'intervention_recommendations'
+          AND column_name = 'has_active_decision'
+    ) THEN
+        ALTER TABLE public.intervention_recommendations
+            ADD COLUMN has_active_decision BOOLEAN NOT NULL DEFAULT FALSE;
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'uq_recommendations_one_per_run_logical_subscriber'
+          AND conrelid = 'public.intervention_recommendations'::regclass
+    ) THEN
+        ALTER TABLE public.intervention_recommendations
+            ADD CONSTRAINT uq_recommendations_one_per_run_logical_subscriber
+            UNIQUE (analysis_run_id, subscriber_id);
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'fk_recommendations_subscriber_identity'
+          AND conrelid = 'public.intervention_recommendations'::regclass
+    ) THEN
+        ALTER TABLE public.intervention_recommendations
+            ADD CONSTRAINT fk_recommendations_subscriber_identity
+            FOREIGN KEY (subscriber_record_id, subscriber_id)
+            REFERENCES public.subscribers (id, subscriber_id)
+            ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+ALTER TABLE public.intervention_recommendations
+    DROP CONSTRAINT IF EXISTS chk_recommendations_selection_algorithm;
+ALTER TABLE public.intervention_recommendations
+    ADD CONSTRAINT chk_recommendations_selection_algorithm
+    CHECK (
+        selection_algorithm IN (
+            'no_intervention',
+            'legacy_risk_rule',
+            'risk_priority_multi_offer',
+            'value_cost_greedy',
+            'nominal_milp',
+            'robust_bertsimas_sim',
+            'cvar_utility'
+        )
+    );
+
+-- Bir mantıksal abone (subscriber_id) için tüm tarihler genelinde aynı anda en fazla 1 güncel öneri bulunabilir
+DROP INDEX IF EXISTS public.uq_recommendations_current_per_record;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_recommendations_current_per_logical_subscriber
+    ON public.intervention_recommendations (subscriber_id)
     WHERE is_current = TRUE;
 
 CREATE INDEX IF NOT EXISTS idx_recommendations_current
     ON public.intervention_recommendations (is_current, analysis_run_id);
 
 -- ----------------------------------------------------------------------------
--- Trigger: Öneri oluşturulurken uygunluk kontrolü, önceki güncel önerinin
--- geçmişi korunarak düşürülmesi ve bütçe/kapasite rezervasyonu (FOR UPDATE)
+-- Trigger: Öneri oluşturulurken mantıksal abone kimliği doğrulaması, uygunluk
+-- kontrolü, önceki analize ait güncel önerinin geçmişi korunarak düşürülmesi
+-- ve bütçe/kapasite rezervasyonu (FOR UPDATE)
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.fn_recommendations_before_insert()
 RETURNS TRIGGER
@@ -159,7 +283,32 @@ DECLARE
     v_logical_subscriber_id TEXT;
     v_old_rec               RECORD;
 BEGIN
-    -- 1) Seçilen adayı doğrula ve gerçek maliyet/kapasite değerlerini adaydan al
+    -- 1) İlgili abone kaydını ve mantıksal subscriber_id değerini doğrula
+    SELECT subscriber_id INTO v_logical_subscriber_id
+    FROM public.subscribers
+    WHERE id = NEW.subscriber_record_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '23503',
+            MESSAGE = 'Öneri oluşturulacak abone kaydı (subscriber_record_id) bulunamadı.';
+    END IF;
+
+    IF NEW.subscriber_id IS NULL OR btrim(NEW.subscriber_id) = '' THEN
+        NEW.subscriber_id := v_logical_subscriber_id;
+    ELSIF NEW.subscriber_id <> v_logical_subscriber_id THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '23503',
+            MESSAGE = format(
+                'Gönderilen subscriber_id (%s) abone kaydının gerçek kimliğiyle (%s) eşleşmiyor.',
+                NEW.subscriber_id,
+                v_logical_subscriber_id
+            );
+    END IF;
+
+    NEW.has_active_decision := FALSE;
+
+    -- 2) Seçilen adayı doğrula ve gerçek maliyet/kapasite değerlerini adaydan al
     SELECT
         id,
         offer_code,
@@ -170,8 +319,8 @@ BEGIN
     INTO v_cand
     FROM public.intervention_candidates
     WHERE id = NEW.selected_candidate_id
-      AND analysis_run_id = NEW.analysis_run_id
-      AND subscriber_record_id = NEW.subscriber_record_id;
+       AND analysis_run_id = NEW.analysis_run_id
+       AND subscriber_record_id = NEW.subscriber_record_id;
 
     IF NOT FOUND THEN
         RAISE EXCEPTION USING
@@ -191,18 +340,25 @@ BEGIN
     NEW.allocated_budget_try    := v_cand.estimated_cost_try;
     NEW.allocated_support_slots := v_cand.support_slots_required;
 
-    -- 2) Aynı abonenin (subscriber_id) daha önceki güncel önerileri varsa silmeden
-    --    is_current = FALSE yap ve bekleyen ('reserved') kaynaklarını serbest bırak
-    IF NEW.is_current THEN
-        SELECT subscriber_id INTO v_logical_subscriber_id
-        FROM public.subscribers
-        WHERE id = NEW.subscriber_record_id;
+    -- Aynı analiz çalışması içinde aynı abone kaydı veya aynı mantıksal subscriber_id için
+    -- zaten bir öneri varsa bütçe/geçmiş güncellemesi yapmadan doğrudan tablo UNIQUE kısıtına bırak:
+    IF EXISTS (
+        SELECT 1
+        FROM public.intervention_recommendations r
+        WHERE r.analysis_run_id = NEW.analysis_run_id
+          AND (r.subscriber_record_id = NEW.subscriber_record_id OR r.subscriber_id = v_logical_subscriber_id)
+    ) THEN
+        RETURN NEW;
+    END IF;
 
+    -- 3) Farklı (önceki) analizlere ait güncel öneri varsa silmeden is_current = FALSE yap
+    --    ve bekleyen ('reserved') kaynaklarını serbest bırak
+    IF NEW.is_current THEN
         FOR v_old_rec IN
             SELECT r.id, r.analysis_run_id, r.allocated_budget_try, r.allocated_support_slots, r.resource_status
             FROM public.intervention_recommendations r
-            JOIN public.subscribers s ON s.id = r.subscriber_record_id
-            WHERE s.subscriber_id = v_logical_subscriber_id
+            WHERE r.subscriber_id = v_logical_subscriber_id
+              AND r.analysis_run_id <> NEW.analysis_run_id
               AND r.is_current = TRUE
             ORDER BY r.analysis_run_id, r.id
             FOR UPDATE OF r
@@ -244,7 +400,7 @@ BEGIN
         END IF;
     END IF;
 
-    -- 3) Yeni öneri için bütçe ve destek kapasitesini satır kilidiyle (FOR UPDATE) ayır
+    -- 4) Yeni öneri için bütçe ve destek kapasitesini satır kilidiyle (FOR UPDATE) ayır
     IF NEW.is_current AND (NEW.allocated_budget_try > 0 OR NEW.allocated_support_slots > 0) THEN
         SELECT * INTO v_run
         FROM public.analysis_runs
@@ -322,12 +478,13 @@ AS $$
 BEGIN
     IF NEW.analysis_run_id <> OLD.analysis_run_id
        OR NEW.subscriber_record_id <> OLD.subscriber_record_id
+       OR NEW.subscriber_id <> OLD.subscriber_id
        OR NEW.selected_candidate_id <> OLD.selected_candidate_id
        OR NEW.allocated_budget_try <> OLD.allocated_budget_try
        OR NEW.allocated_support_slots <> OLD.allocated_support_slots THEN
         RAISE EXCEPTION USING
             ERRCODE = '23514',
-            MESSAGE = 'Önerinin kimlik, alternatif ve kaynak tutarı alanları sonradan değiştirilemez.';
+            MESSAGE = 'Önerinin kimlik, abone, alternatif ve kaynak tutarı alanları sonradan değiştirilemez.';
     END IF;
 
     IF NOT OLD.is_current AND NEW.is_current THEN
@@ -393,11 +550,12 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $$
 DECLARE
-    v_user     RECORD;
-    v_rev_user RECORD;
-    v_rec      RECORD;
-    v_run      RECORD;
-    v_settings RECORD;
+    v_user            RECORD;
+    v_rev_user        RECORD;
+    v_rec             RECORD;
+    v_run             RECORD;
+    v_settings        RECORD;
+    v_next_res_status TEXT;
 BEGIN
     IF TG_OP = 'INSERT' THEN
         IF NEW.is_revoked THEN
@@ -423,13 +581,21 @@ BEGIN
         WHERE id = NEW.recommendation_id
         FOR UPDATE;
 
+        IF NOT FOUND THEN
+            RAISE EXCEPTION USING
+                ERRCODE = '23503',
+                MESSAGE = 'Karar verilecek müdahale önerisi bulunamadı.';
+        END IF;
+
         IF NOT v_rec.is_current THEN
             RAISE EXCEPTION USING
                 ERRCODE = '23514',
                 MESSAGE = 'Güncelliğini yitirmiş (eski analize ait) müdahale önerisi onaylanamaz veya reddedilemez.';
         END IF;
 
-        IF EXISTS (
+        -- Eşzamanlı çift onay/karar koruması: FOR UPDATE ile yeniden okunan has_active_decision bayrağı
+        -- sayesinde 0 TL / 0 slot öneriler dâhil tüm eşzamanlı bağlantılarda ikinci karar anında reddedilir
+        IF v_rec.has_active_decision OR EXISTS (
             SELECT 1 FROM public.intervention_decisions
             WHERE recommendation_id = NEW.recommendation_id
               AND is_revoked = FALSE
@@ -449,6 +615,8 @@ BEGIN
         WHERE id = 1
         FOR UPDATE;
 
+        v_next_res_status := v_rec.resource_status;
+
         -- 3) Kaynak durumunu tutarlı biçimde güncelle (çift kaynak tüketimi engellenir)
         IF NEW.decision = 'approved' THEN
             IF v_rec.allocated_budget_try > 0 OR v_rec.allocated_support_slots > 0 THEN
@@ -457,7 +625,6 @@ BEGIN
                         ERRCODE = '23505',
                         MESSAGE = 'Bu müdahale zaten kaynak tüketmektedir.';
                 ELSIF v_rec.resource_status = 'reserved' THEN
-                    -- Ayrılmış kaynağı kullanılan kaynağa aktar (toplam düşülen değişmez)
                     UPDATE public.analysis_runs
                     SET reserved_budget_try    = reserved_budget_try - v_rec.allocated_budget_try,
                         consumed_budget_try    = consumed_budget_try + v_rec.allocated_budget_try,
@@ -465,7 +632,6 @@ BEGIN
                         consumed_support_slots = consumed_support_slots + v_rec.allocated_support_slots
                     WHERE id = v_rec.analysis_run_id;
                 ELSIF v_rec.resource_status = 'released' THEN
-                    -- Önceki karar geri alındıktan sonra tekrar onaylanıyorsa sınırı kontrol et ve tüket
                     IF v_run.reserved_budget_try + v_run.consumed_budget_try + v_rec.allocated_budget_try > v_run.initial_budget_try
                        OR v_run.reserved_support_slots + v_run.consumed_support_slots + v_rec.allocated_support_slots > v_run.initial_support_slots THEN
                         RAISE EXCEPTION USING
@@ -479,7 +645,6 @@ BEGIN
                     WHERE id = v_rec.analysis_run_id;
                 END IF;
 
-                -- Ortak bütçe (global_pool) modundaysa eşzamanlı kilit altında ortak havuzda ayrılan -> kullanılan geçişini yap
                 IF FOUND AND v_settings.budget_mode = 'global_pool' THEN
                     IF v_rec.resource_status = 'reserved' THEN
                         UPDATE public.system_settings
@@ -505,9 +670,7 @@ BEGIN
                     END IF;
                 END IF;
 
-                UPDATE public.intervention_recommendations
-                SET resource_status = 'consumed'
-                WHERE id = v_rec.id;
+                v_next_res_status := 'consumed';
             END IF;
 
         ELSIF NEW.decision = 'rejected' THEN
@@ -525,11 +688,14 @@ BEGIN
                     WHERE id = 1;
                 END IF;
 
-                UPDATE public.intervention_recommendations
-                SET resource_status = 'released'
-                WHERE id = v_rec.id;
+                v_next_res_status := 'released';
             END IF;
         END IF;
+
+        UPDATE public.intervention_recommendations
+        SET resource_status     = v_next_res_status,
+            has_active_decision = TRUE
+        WHERE id = v_rec.id;
 
         RETURN NEW;
 
@@ -555,22 +721,22 @@ BEGIN
             RETURN NEW;
         END IF;
 
-        -- Geri alma işlemini yapan kullanıcı aktif olmalı
-        SELECT id, status INTO v_rev_user
+        -- Geri alma işlemini YALNIZCA etkin durumdaki Müşteri İlişkileri Yetkilisi yapabilir
+        SELECT id, role, status INTO v_rev_user
         FROM public.user_accounts
         WHERE id = NEW.revoked_by_user_id;
 
-        IF NOT FOUND OR v_rev_user.status <> 'active' THEN
+        IF NOT FOUND OR v_rev_user.status <> 'active' OR v_rev_user.role <> 'Müşteri İlişkileri Yetkilisi' THEN
             RAISE EXCEPTION USING
                 ERRCODE = '42501',
-                MESSAGE = 'Kararı geri alan kullanıcı etkin durumda olmalıdır.';
+                MESSAGE = 'Müdahale kararını yalnızca etkin durumdaki Müşteri İlişkileri Yetkilisi geri alabilir.';
         END IF;
 
         IF NEW.revoked_at IS NULL THEN
             NEW.revoked_at := CURRENT_TIMESTAMP;
         END IF;
 
-        -- Onaylanmış bir karar geri alınıyorsa kullanılan bütçe ve kapasiteyi serbest bırak
+        -- Öneriyi, analiz çalışmasını ve sistem ayarlarını deterministik sırayla kilitle
         SELECT * INTO v_rec
         FROM public.intervention_recommendations
         WHERE id = NEW.recommendation_id
@@ -586,6 +752,8 @@ BEGIN
         WHERE id = 1
         FOR UPDATE;
 
+        v_next_res_status := v_rec.resource_status;
+
         IF OLD.decision = 'approved' AND v_rec.resource_status = 'consumed' THEN
             UPDATE public.analysis_runs
             SET consumed_budget_try    = consumed_budget_try - v_rec.allocated_budget_try,
@@ -600,9 +768,27 @@ BEGIN
                 WHERE id = 1;
             END IF;
 
-            UPDATE public.intervention_recommendations
-            SET resource_status = 'released'
-            WHERE id = v_rec.id;
+            v_next_res_status := 'released';
+        END IF;
+
+        UPDATE public.intervention_recommendations
+        SET resource_status     = v_next_res_status,
+            has_active_decision = FALSE
+        WHERE id = v_rec.id;
+
+        -- Onay kararı geri alındığında varsa mevcut takip sonucunu silmeden geçmişte koru,
+        -- ancak istatistik kapsamı dışına çıkar (is_active_for_statistics = FALSE):
+        IF OLD.decision = 'approved' THEN
+            UPDATE public.intervention_outcomes
+            SET is_active_for_statistics = FALSE,
+                invalidated_at           = NEW.revoked_at,
+                invalidation_reason      = COALESCE(
+                    NULLIF(btrim(NEW.revocation_reason), ''),
+                    'İlgili müdahale onay kararı geri alındığı için takip sonucu istatistik kapsamı dışına çıkarıldı.'
+                ),
+                updated_at               = CURRENT_TIMESTAMP
+            WHERE recommendation_id = NEW.recommendation_id
+              AND is_active_for_statistics = TRUE;
         END IF;
 
         RETURN NEW;
@@ -649,12 +835,17 @@ CREATE TRIGGER trg_system_settings_sync_global_pool
 
 -- ----------------------------------------------------------------------------
 -- 4. Müdahale Takip Sonuçları (intervention_outcomes)
---    Yetkilinin onay/ret kararından ayrı olarak saklanır (İK-005).
+--    Yetkilinin onay kararından ayrı saklanır (İK-005); ancak YALNIZCA aktif
+--    onay (`approved` ve `is_revoked = FALSE`) kararı bulunan müdahalelere
+--    atanabilir. Onay geri alındığında satır silinmez, `is_active_for_statistics`
+--    `FALSE` yapılarak istatistik bütünlüğü korunur.
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.intervention_outcomes (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    recommendation_id BIGINT NOT NULL UNIQUE
+    recommendation_id BIGINT NOT NULL
         REFERENCES public.intervention_recommendations(id) ON DELETE RESTRICT,
+    approval_decision_id BIGINT NOT NULL
+        REFERENCES public.intervention_decisions(id) ON DELETE RESTRICT,
     outcome_status TEXT NOT NULL DEFAULT 'Sonuç bekliyor',
     followup_started_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     followup_ends_at TIMESTAMPTZ,
@@ -662,8 +853,14 @@ CREATE TABLE IF NOT EXISTS public.intervention_outcomes (
     resubscribed_in_followup BOOLEAN,
     followup_window_logins INTEGER,
     is_simulated_scenario BOOLEAN NOT NULL DEFAULT TRUE,
+    is_active_for_statistics BOOLEAN NOT NULL DEFAULT TRUE,
+    invalidated_at TIMESTAMPTZ,
+    invalidation_reason TEXT,
     notes TEXT,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT uq_outcomes_one_per_approval_decision
+        UNIQUE (approval_decision_id),
 
     CONSTRAINT chk_outcomes_status
         CHECK (outcome_status IN ('Geri döndü', 'Dönmedi', 'Sonuç bekliyor')),
@@ -681,8 +878,232 @@ CREATE TABLE IF NOT EXISTS public.intervention_outcomes (
         CHECK (
             (outcome_status = 'Sonuç bekliyor' AND resolved_at IS NULL AND resubscribed_in_followup IS NULL)
             OR (outcome_status IN ('Geri döndü', 'Dönmedi'))
+        ),
+
+    CONSTRAINT chk_outcomes_validity_consistency
+        CHECK (
+            (is_active_for_statistics = TRUE AND invalidated_at IS NULL AND invalidation_reason IS NULL)
+            OR (
+                is_active_for_statistics = FALSE
+                AND invalidated_at IS NOT NULL
+                AND invalidation_reason IS NOT NULL
+                AND btrim(invalidation_reason) <> ''
+            )
         )
 );
+
+-- Mevcut veritabanında önceki V003 tablosu varsa kayıpsız yükseltme (idempotent upgrade)
+ALTER TABLE public.intervention_outcomes
+    DROP CONSTRAINT IF EXISTS intervention_outcomes_recommendation_id_key;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'intervention_outcomes'
+          AND column_name = 'approval_decision_id'
+    ) THEN
+        ALTER TABLE public.intervention_outcomes
+            ADD COLUMN approval_decision_id BIGINT
+            REFERENCES public.intervention_decisions(id) ON DELETE RESTRICT;
+
+        UPDATE public.intervention_outcomes o
+        SET approval_decision_id = d.id
+        FROM public.intervention_decisions d
+        WHERE d.recommendation_id = o.recommendation_id
+          AND d.decision = 'approved'
+          AND d.is_revoked = FALSE;
+
+        ALTER TABLE public.intervention_outcomes
+            ALTER COLUMN approval_decision_id SET NOT NULL;
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'intervention_outcomes'
+          AND column_name = 'is_active_for_statistics'
+    ) THEN
+        ALTER TABLE public.intervention_outcomes
+            ADD COLUMN is_active_for_statistics BOOLEAN NOT NULL DEFAULT TRUE,
+            ADD COLUMN invalidated_at TIMESTAMPTZ,
+            ADD COLUMN invalidation_reason TEXT;
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'uq_outcomes_one_per_approval_decision'
+          AND conrelid = 'public.intervention_outcomes'::regclass
+    ) THEN
+        ALTER TABLE public.intervention_outcomes
+            ADD CONSTRAINT uq_outcomes_one_per_approval_decision UNIQUE (approval_decision_id);
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'chk_outcomes_validity_consistency'
+          AND conrelid = 'public.intervention_outcomes'::regclass
+    ) THEN
+        ALTER TABLE public.intervention_outcomes
+            ADD CONSTRAINT chk_outcomes_validity_consistency
+            CHECK (
+                (is_active_for_statistics = TRUE AND invalidated_at IS NULL AND invalidation_reason IS NULL)
+                OR (
+                    is_active_for_statistics = FALSE
+                    AND invalidated_at IS NOT NULL
+                    AND invalidation_reason IS NOT NULL
+                    AND btrim(invalidation_reason) <> ''
+                )
+            );
+    END IF;
+END $$;
+
+-- Aynı müdahale önerisi için aynı anda en fazla TEK aktif (istatistiğe dâhil) takip sonucu bulunabilir
+CREATE UNIQUE INDEX IF NOT EXISTS uq_outcomes_one_active_per_recommendation
+    ON public.intervention_outcomes (recommendation_id)
+    WHERE is_active_for_statistics = TRUE;
+
+CREATE OR REPLACE FUNCTION public.fn_outcomes_enforce_active_approval()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_active_approval RECORD;
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        IF NOT NEW.is_active_for_statistics THEN
+            RAISE EXCEPTION USING
+                ERRCODE = '23514',
+                MESSAGE = 'Yeni müdahale takip sonucu doğrudan pasif (is_active_for_statistics=false) olarak eklenemez.';
+        END IF;
+
+        PERFORM 1
+        FROM public.intervention_recommendations
+        WHERE id = NEW.recommendation_id
+        FOR UPDATE;
+
+        SELECT id, decision, is_revoked INTO v_active_approval
+        FROM public.intervention_decisions
+        WHERE recommendation_id = NEW.recommendation_id
+          AND decision = 'approved'
+          AND is_revoked = FALSE;
+
+        IF NOT FOUND THEN
+            RAISE EXCEPTION USING
+                ERRCODE = '23514',
+                MESSAGE = 'Reddedilen, onaylanmamış veya onayı geri alınmış müdahalelere müşteri takip sonucu (Geri döndü / Dönmedi / Sonuç bekliyor) atanamaz.';
+        END IF;
+
+        IF NEW.approval_decision_id IS NULL THEN
+            NEW.approval_decision_id := v_active_approval.id;
+        ELSIF NEW.approval_decision_id <> v_active_approval.id THEN
+            RAISE EXCEPTION USING
+                ERRCODE = '23503',
+                MESSAGE = 'Gönderilen approval_decision_id ilgili önerinin aktif onay kararıyla eşleşmiyor.';
+        END IF;
+
+        RETURN NEW;
+
+    ELSIF TG_OP = 'UPDATE' THEN
+        IF NEW.recommendation_id <> OLD.recommendation_id
+           OR NEW.approval_decision_id <> OLD.approval_decision_id THEN
+            RAISE EXCEPTION USING
+                ERRCODE = '23514',
+                MESSAGE = 'Takip sonucunun bağlı olduğu öneri ve onay kararı kimlikleri değiştirilemez.';
+        END IF;
+
+        IF NOT OLD.is_active_for_statistics THEN
+            RAISE EXCEPTION USING
+                ERRCODE = '23514',
+                MESSAGE = 'İstatistik kapsamı dışına çıkarılmış (onayı geri alınmış) geçmiş takip sonucu değiştirilemez veya yeniden aktif edilemez.';
+        END IF;
+
+        -- Karar geri alındığında tetiklenen pasifleştirme geçişi (geçmiş outcome_status korunur)
+        IF OLD.is_active_for_statistics AND NOT NEW.is_active_for_statistics THEN
+            IF NEW.outcome_status <> OLD.outcome_status THEN
+                RAISE EXCEPTION USING
+                    ERRCODE = '23514',
+                    MESSAGE = 'Takip sonucu pasifleştirilirken geçmiş sonuç durumu (outcome_status) değiştirilemez.';
+            END IF;
+            IF NEW.invalidated_at IS NULL THEN
+                NEW.invalidated_at := CURRENT_TIMESTAMP;
+            END IF;
+            RETURN NEW;
+        END IF;
+
+        -- Aktif sonuç güncellenirken (ör. Sonuç bekliyor -> Geri döndü / Dönmedi) onay kararı hâlâ aktif olmalı
+        IF NOT EXISTS (
+            SELECT 1
+            FROM public.intervention_decisions
+            WHERE id = NEW.approval_decision_id
+              AND recommendation_id = NEW.recommendation_id
+              AND decision = 'approved'
+              AND is_revoked = FALSE
+        ) THEN
+            RAISE EXCEPTION USING
+                ERRCODE = '23514',
+                MESSAGE = 'Aktif onay kararı bulunmayan veya onayı geri alınmış müdahalenin takip sonucu güncellenemez.';
+        END IF;
+
+        RETURN NEW;
+    END IF;
+
+    RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_outcomes_enforce_active_approval ON public.intervention_outcomes;
+CREATE TRIGGER trg_outcomes_enforce_active_approval
+    BEFORE INSERT OR UPDATE ON public.intervention_outcomes
+    FOR EACH ROW
+    EXECUTE FUNCTION public.fn_outcomes_enforce_active_approval();
+
+-- ----------------------------------------------------------------------------
+-- 5. Aktif Müdahale Sonuçları ve Doğru İstatistik Görünümleri
+--    Reddedilen veya onayı geri alınan müdahaleleri dışarıda bırakarak
+--    yalnızca aktif onaylı ve uygulanan müdahalelerin istatistiklerini hesaplar.
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE VIEW public.v_active_intervention_outcomes AS
+SELECT
+    o.id AS outcome_id,
+    r.analysis_run_id,
+    r.id AS recommendation_id,
+    r.subscriber_record_id,
+    r.subscriber_id,
+    c.offer_code,
+    c.offer_type,
+    d.id AS approval_decision_id,
+    d.decided_by_user_id,
+    d.decided_at,
+    o.outcome_status,
+    o.followup_started_at,
+    o.followup_ends_at,
+    o.resolved_at,
+    o.resubscribed_in_followup,
+    o.followup_window_logins,
+    o.is_simulated_scenario,
+    o.notes
+FROM public.intervention_outcomes o
+JOIN public.intervention_decisions d
+  ON d.id = o.approval_decision_id
+ AND d.decision = 'approved'
+ AND d.is_revoked = FALSE
+JOIN public.intervention_recommendations r
+  ON r.id = o.recommendation_id
+JOIN public.intervention_candidates c
+  ON c.id = r.selected_candidate_id
+WHERE o.is_active_for_statistics = TRUE;
+
+CREATE OR REPLACE VIEW public.v_active_intervention_outcome_stats AS
+SELECT
+    analysis_run_id,
+    COUNT(*) AS total_applied_count,
+    COUNT(*) FILTER (WHERE outcome_status = 'Geri döndü') AS returned_count,
+    COUNT(*) FILTER (WHERE outcome_status = 'Dönmedi') AS not_returned_count,
+    COUNT(*) FILTER (WHERE outcome_status = 'Sonuç bekliyor') AS pending_count
+FROM public.v_active_intervention_outcomes
+GROUP BY analysis_run_id;
 
 -- ----------------------------------------------------------------------------
 -- Sınırlı Yetkili Uygulama Hesabı İzinleri (En Az Yetki: HİÇBİRİNDE DELETE YOK!)
@@ -703,11 +1124,15 @@ REVOKE ALL ON TABLE public.intervention_outcomes FROM akilli_musteri_app;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.intervention_outcomes TO akilli_musteri_app;
 GRANT USAGE, SELECT ON SEQUENCE public.intervention_outcomes_id_seq TO akilli_musteri_app;
 
+GRANT SELECT ON TABLE public.v_active_intervention_outcomes TO akilli_musteri_app;
+GRANT SELECT ON TABLE public.v_active_intervention_outcome_stats TO akilli_musteri_app;
+
 INSERT INTO public.schema_migrations (version, description)
 VALUES (
     'V003',
-    'Çok seçenekli müdahale alternatifleri, seçilen öneriler, bütçe/kapasite kilitleri, karar geçmişi ve müdahale sonuçları'
+    'Çok seçenekli müdahale alternatifleri, tekil abone önerileri, bütçe/kapasite kilitleri, yetkili karar geçmişi ve onaylı takip sonuçları'
 )
-ON CONFLICT (version) DO NOTHING;
+ON CONFLICT (version) DO UPDATE
+SET description = EXCLUDED.description;
 
 COMMIT;

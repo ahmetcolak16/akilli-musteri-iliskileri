@@ -3,11 +3,20 @@
 # Dosya: database/run_isolated_tests.ps1
 # Sorumlu: Talha Baloğlu (feat/db-schema)
 # Açıklama:
-#   Canlı `akilli_musteri` veritabanındaki verileri etkilemeden izole bir
-#   `akilli_musteri_test` ortamı kurar; temel şemayı (`01_schema.sql`),
-#   sınırlı uygulama rolünü (`02_app_role.sql`), sürümlendirilmiş V001..V004
-#   migration dosyalarını, TC-DB-01..26 doğrulama betiklerini ve TC-DB-27
-#   pg_dump yedekleme / psql geri yükleme testini baştan sona çalıştırır.
+#   Mevcut proje veritabanını (`akilli_musteri`) veya önceden var olan herhangi
+#   bir veritabanını ASLA silmeden; her çalıştırmaya özgü benzersiz isimlerle
+#   (`akilli_musteri_isotest_<UTC>_<token>`) sıfırdan temiz bir izole test
+#   veritabanı oluşturur, tüm şema/migration/kısıt/eşzamanlılık/yedekleme
+#   testlerini (`TC-DB-01` .. `TC-DB-32`) çalıştırır ve yalnızca bu çalıştırma
+#   sırasında kendi oluşturduğu geçici veritabanlarını temizler.
+# Güvenlik Kuralları (TC-DB-28):
+#   1) Dışarıdan silinecek veritabanı adı parametresi kabul edilmez.
+#   2) Oluşturma öncesinde `DROP DATABASE` kesinlikle çalıştırılmaz; hedef ad
+#      önceden mevcutsa betik hiçbir veritabanına dokunmadan durur.
+#   3) Temizlik aşamasında yalnızca `$OwnedDatabases` kümesine `CREATE DATABASE`
+#      sonrasında eklenmiş ve `^akilli_musteri_iso(test|restore)_[0-9]{8}_[0-9]{6}_[a-f0-9]{8}$`
+#      kalıbına uyan veritabanları silinir; `akilli_musteri`, `postgres`,
+#      `template0`, `template1` ve önceden mevcut tüm veritabanları korumalıdır.
 # ============================================================================
 
 [CmdletBinding()]
@@ -16,13 +25,20 @@ param(
     [int]$DbPort = 5432,
     [string]$AdminUser = "postgres",
     [string]$AppUser = "akilli_musteri_app",
-    [string]$TestDb = "akilli_musteri_test",
-    [string]$RestoreDb = "akilli_musteri_restore_test",
     [switch]$KeepTestDb
 )
 
 $ErrorActionPreference = "Stop"
 $env:PGCLIENTENCODING = "UTF8"
+
+$ProtectedDatabaseNames = @(
+    "akilli_musteri",
+    "postgres",
+    "template0",
+    "template1"
+)
+$AllowedEphemeralDbPattern = '^akilli_musteri_iso(test|restore)_[0-9]{8}_[0-9]{6}_[a-f0-9]{8}$'
+$OwnedDatabases = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
 
 function Resolve-PgBinary {
     param([Parameter(Mandatory = $true)][string]$ExeName)
@@ -50,17 +66,22 @@ function Invoke-Psql {
         [Parameter(Mandatory = $true)][string]$User,
         [Parameter(Mandatory = $true)][string]$Database,
         [string]$File,
-        [string]$Command
+        [string]$Command,
+        [switch]$QuietScalar
     )
 
     $argsList = @(
         "-w",
+        "-X",
         "-h", $DbHost,
         "-p", "$DbPort",
         "-U", $User,
         "-d", $Database,
         "-v", "ON_ERROR_STOP=1"
     )
+    if ($QuietScalar) {
+        $argsList += @("-q", "-t", "-A")
+    }
     if ($File) {
         $argsList += @("-f", $File)
     }
@@ -68,11 +89,105 @@ function Invoke-Psql {
         $argsList += @("-c", $Command)
     }
 
-    & $PsqlExe @argsList
+    $output = & $PsqlExe @argsList
     if ($LASTEXITCODE -ne 0) {
         throw "psql komutu başarısız oldu (Çıkış kodu: $LASTEXITCODE, Kullanıcı: $User, DB: $Database, Dosya: $File)"
     }
+    if ($QuietScalar) {
+        return (($output -join "`n").Trim())
+    }
 }
+
+function Test-DatabaseExists {
+    param([Parameter(Mandatory = $true)][string]$DbName)
+
+    if ($DbName -notmatch '^[a-z0-9_]+$') {
+        throw "Geçersiz veritabanı tanımlayıcısı: '$DbName'"
+    }
+    $cnt = Invoke-Psql -User $AdminUser -Database "postgres" -QuietScalar `
+        -Command "SELECT COUNT(*) FROM pg_database WHERE datname = '$DbName';"
+    return ([int]$cnt -gt 0)
+}
+
+function New-RunOwnedDatabase {
+    param([Parameter(Mandatory = $true)][string]$DbName)
+
+    if ($ProtectedDatabaseNames -contains $DbName.ToLowerInvariant()) {
+        throw "GÜVENLİK ENGELİ: Korumalı veritabanı adı ('$DbName') test veritabanı olarak kullanılamaz!"
+    }
+    if ($DbName -notmatch $AllowedEphemeralDbPattern) {
+        throw "GÜVENLİK ENGELİ: Test veritabanı adı ('$DbName') güvenli geçici isim kalıbına uymuyor!"
+    }
+    if (Test-DatabaseExists -DbName $DbName) {
+        throw "GÜVENLİK ENGELİ: '$DbName' veritabanı zaten mevcut! Önceden var olan hiçbir veritabanı silinmez veya üzerine yazılmaz."
+    }
+
+    Invoke-Psql -User $AdminUser -Database "postgres" `
+        -Command "CREATE DATABASE $DbName WITH ENCODING 'UTF8' TEMPLATE template0;" | Out-Null
+    [void]$OwnedDatabases.Add($DbName)
+}
+
+function Remove-RunOwnedDatabase {
+    param([Parameter(Mandatory = $true)][string]$DbName)
+
+    if ($ProtectedDatabaseNames -contains $DbName.ToLowerInvariant()) {
+        throw "GÜVENLİK ENGELİ: Korumalı veritabanı ('$DbName') kesinlikle silinemez!"
+    }
+    if ($DbName -notmatch $AllowedEphemeralDbPattern) {
+        throw "GÜVENLİK ENGELİ: Geçici isim kalıbına uymayan veritabanı ('$DbName') silinemez!"
+    }
+    if (-not $OwnedDatabases.Contains($DbName)) {
+        throw "GÜVENLİK ENGELİ: Bu test çalıştırması tarafından oluşturulmamış veritabanı ('$DbName') silinemez!"
+    }
+
+    Invoke-Psql -User $AdminUser -Database "postgres" `
+        -Command "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$DbName' AND pid <> pg_backend_pid();" | Out-Null
+    Invoke-Psql -User $AdminUser -Database "postgres" `
+        -Command "DROP DATABASE IF EXISTS $DbName;" | Out-Null
+    [void]$OwnedDatabases.Remove($DbName)
+}
+
+function Invoke-SafetySelfCheck {
+    # TC-DB-28a: Korumalı proje veritabanı ('akilli_musteri') silme girişimi engellenmeli
+    $blockedProtected = $false
+    try {
+        Remove-RunOwnedDatabase -DbName "akilli_musteri"
+    } catch {
+        $blockedProtected = $true
+    }
+    if (-not $blockedProtected) {
+        throw "TC-DB-28 HATASI: Korumalı 'akilli_musteri' silme koruması devreye girmedi!"
+    }
+
+    # TC-DB-28b: Geçerli kalıpta olsa bile bu çalıştırmada oluşturulmamış bir DB silinememeli
+    $blockedUnowned = $false
+    try {
+        Remove-RunOwnedDatabase -DbName "akilli_musteri_isotest_20260101_000000_deadbeef"
+    } catch {
+        $blockedUnowned = $true
+    }
+    if (-not $blockedUnowned) {
+        throw "TC-DB-28 HATASI: Sahipliği doğrulanmamış veritabanı silme koruması devreye girmedi!"
+    }
+
+    # TC-DB-28c: Önceden var olan 'postgres' sistem veritabanı üzerinde oluşturma/silme engellenmeli
+    $blockedExisting = $false
+    try {
+        New-RunOwnedDatabase -DbName "postgres"
+    } catch {
+        $blockedExisting = $true
+    }
+    if (-not $blockedExisting) {
+        throw "TC-DB-28 HATASI: Mevcut veritabanı üzerine yazma koruması devreye girmedi!"
+    }
+
+    Write-Host "[GEÇTİ] TC-DB-28: İzole test betiği güvenlik kontrolleri doğrulandı (korumalı ve önceden mevcut veritabanları silinemez)." -ForegroundColor Green
+}
+
+$RunStamp = (Get-Date).ToUniversalTime().ToString("yyyyMMdd_HHmmss")
+$RunToken = [Guid]::NewGuid().ToString("N").Substring(0, 8).ToLowerInvariant()
+$TestDb = "akilli_musteri_isotest_${RunStamp}_${RunToken}"
+$RestoreDb = "akilli_musteri_isorestore_${RunStamp}_${RunToken}"
 
 Push-Location $RepoRoot
 $TempGuid = [Guid]::NewGuid().ToString("N")
@@ -82,13 +197,15 @@ $VerifyRestoreSqlFile = Join-Path ([System.IO.Path]::GetTempPath()) ("akilli_mus
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 try {
-    Write-Host "=== [1/5] İzole test veritabanı hazırlanıyor: $TestDb ===" -ForegroundColor Cyan
-    Invoke-Psql -User $AdminUser -Database "postgres" -Command "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('$TestDb', '$RestoreDb') AND pid <> pg_backend_pid();"
-    Invoke-Psql -User $AdminUser -Database "postgres" -Command "DROP DATABASE IF EXISTS $TestDb;"
-    Invoke-Psql -User $AdminUser -Database "postgres" -Command "DROP DATABASE IF EXISTS $RestoreDb;"
-    Invoke-Psql -User $AdminUser -Database "postgres" -Command "CREATE DATABASE $TestDb WITH ENCODING 'UTF8' TEMPLATE template0;"
+    Write-Host "=== [1/6] TC-DB-28 Güvenlik Öz-Denetimi ve Benzersiz İzole Veritabanı Oluşturma ===" -ForegroundColor Cyan
+    $preExistingDbs = (Invoke-Psql -User $AdminUser -Database "postgres" -QuietScalar `
+        -Command "SELECT string_agg(datname, ',' ORDER BY datname) FROM pg_database WHERE NOT datistemplate;")
+    Invoke-SafetySelfCheck
 
-    Write-Host "=== [2/5] Şema, sınırlı uygulama rolü ve V001..V004 migration dosyaları uygulanıyor ===" -ForegroundColor Cyan
+    Write-Host " -> Yeni izole test veritabanı oluşturuluyor: $TestDb"
+    New-RunOwnedDatabase -DbName $TestDb
+
+    Write-Host "=== [2/6] Şema, sınırlı uygulama rolü ve V001..V004 migration dosyaları uygulanıyor ===" -ForegroundColor Cyan
     $adminFiles = @(
         "database\01_schema.sql",
         "database\02_app_role.sql",
@@ -102,7 +219,7 @@ try {
         Invoke-Psql -User $AdminUser -Database $TestDb -File $f
     }
 
-    Write-Host "=== [3/5] Uygulama rolü ($AppUser) ile TC-DB-01..26 doğrulama testleri çalıştırılıyor ===" -ForegroundColor Cyan
+    Write-Host "=== [3/6] Uygulama rolü ($AppUser) ile TC-DB-01..26 ve TC-DB-29..31 doğrulama testleri ===" -ForegroundColor Cyan
     $appFiles = @(
         "database\03_seed_a001.sql",
         "database\04_verify_schema_and_negative_cases.sql",
@@ -114,7 +231,11 @@ try {
         Invoke-Psql -User $AppUser -Database $TestDb -File $f
     }
 
-    Write-Host "=== [4/5] TC-DB-27: Yedekleme (pg_dump) ve Geri Yükleme (psql) testi çalıştırılıyor ===" -ForegroundColor Cyan
+    Write-Host "=== [4/6] TC-DB-32: İki Ayrı PostgreSQL Bağlantısıyla Eşzamanlı Bütçe, Kapasite ve Çift Onay Testi ===" -ForegroundColor Cyan
+    & ".\database\07_verify_concurrency.ps1" `
+        -PsqlExe $PsqlExe -Database $TestDb -DbHost $DbHost -DbPort $DbPort -AppUser $AppUser
+
+    Write-Host "=== [5/6] TC-DB-27: Yedekleme (pg_dump) ve Geri Yükleme (psql) testi çalıştırılıyor ===" -ForegroundColor Cyan
     $seedBackupDataSql = @"
 DO `$`$
 DECLARE
@@ -137,8 +258,8 @@ BEGIN
     VALUES (
         'RUN-BACKUP-001', 'SNAP-2026-12-07', 'completed',
         TIMESTAMPTZ '2026-12-16T09:00:00Z', TIMESTAMPTZ '2026-12-16T09:00:02Z', 1850,
-        1, 'random_forest_calibrated', '1.0.0', 'laya-tr-v1',
-        'value_cost_ranking', '1.1.0',
+        1, 'random_forest_calibrated', '1.0.0', 'convaiinnovations/laya-multilingual@1720e3e',
+        'value_cost_greedy', '1.1.0',
         1000.00, 5, v_off_id
     )
     RETURNING id INTO v_run_id;
@@ -165,7 +286,7 @@ BEGIN
         expected_economic_benefit_try, expected_net_benefit_try, value_cost_score, eligibility_status
     )
     VALUES (
-        v_run_id, v_sub_id, 'vip_retention_call', 'VIP Retention Call',
+        v_run_id, v_sub_id, 'vip_retention_bundle', 'VIP Retention Call',
         250.00, 1, 0.34000, 720.00, 470.00, 2.8800, 'eligible'
     )
     RETURNING id INTO v_cnd_id;
@@ -176,7 +297,7 @@ BEGIN
     )
     VALUES (
         v_run_id, v_sub_id, v_cnd_id,
-        'Backup verification recommendation', 'value_cost_ranking', FALSE, 470.00
+        'Backup verification recommendation', 'value_cost_greedy', FALSE, 470.00
     )
     RETURNING id INTO v_rec_id;
 
@@ -212,65 +333,62 @@ BEGIN
         runtime_ms, constraint_violation_count, solver_status
     )
     VALUES (
-        v_exp_id, 'value_cost_ranking', '1.1.0', 'backup_check', 1,
-        1000, 42, 2500.00, 15, 4285.75, 142.10, 310.80, 6.800, 0, 'heuristic_completed'
+        v_exp_id, 'value_cost_greedy', '1.1.0', 'backup_check', 1,
+        1000, 42, 2500.00, 15, 18720.43, 724.71, 928.15, 22.690, 0, 'HEURISTIC'
     );
 END `$`$;
 "@
     [System.IO.File]::WriteAllText($SeedBackupSqlFile, ("SET client_encoding = 'UTF8';`n" + $seedBackupDataSql), $Utf8NoBom)
     Invoke-Psql -User $AppUser -Database $TestDb -File $SeedBackupSqlFile
 
+    $sourceSnapshot = Invoke-Psql -User $AppUser -Database $TestDb -QuietScalar -Command @"
+SELECT
+    (SELECT COUNT(*) FROM public.schema_migrations) || '|' ||
+    (SELECT COUNT(*) FROM public.subscribers) || '|' ||
+    (SELECT COUNT(*) FROM public.user_accounts) || '|' ||
+    (SELECT COUNT(*) FROM public.analysis_runs) || '|' ||
+    (SELECT COUNT(*) FROM public.analysis_results) || '|' ||
+    (SELECT COUNT(*) FROM public.intervention_candidates) || '|' ||
+    (SELECT COUNT(*) FROM public.intervention_recommendations) || '|' ||
+    (SELECT COUNT(*) FROM public.intervention_decisions) || '|' ||
+    (SELECT COUNT(*) FROM public.intervention_outcomes) || '|' ||
+    (SELECT COUNT(*) FROM public.v_active_intervention_outcomes) || '|' ||
+    (SELECT COUNT(*) FROM public.experiment_runs) || '|' ||
+    (SELECT COUNT(*) FROM public.experiment_results);
+"@
+
     & $PgDumpExe -w -h $DbHost -p "$DbPort" -U $AdminUser --format=plain --no-owner --encoding=UTF8 -f $BackupFile $TestDb
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $BackupFile)) {
         throw "pg_dump yedekleme işlemi başarısız oldu (Çıkış kodu: $LASTEXITCODE)."
     }
 
-    Invoke-Psql -User $AdminUser -Database "postgres" -Command "CREATE DATABASE $RestoreDb WITH ENCODING 'UTF8' TEMPLATE template0;"
+    Write-Host " -> Yeni geri yükleme doğrulama veritabanı oluşturuluyor: $RestoreDb"
+    New-RunOwnedDatabase -DbName $RestoreDb
     Invoke-Psql -User $AdminUser -Database $RestoreDb -Command "REVOKE ALL ON DATABASE $RestoreDb FROM $AppUser; GRANT CONNECT ON DATABASE $RestoreDb TO $AppUser;"
     Invoke-Psql -User $AdminUser -Database $RestoreDb -File $BackupFile
 
-    $verifyRestoreSql = @"
-DO `$`$
-DECLARE
-    v_mig_cnt BIGINT;
-    v_sub_cnt BIGINT;
-    v_usr_cnt BIGINT;
-    v_run_cnt BIGINT;
-    v_res_cnt BIGINT;
-    v_cnd_cnt BIGINT;
-    v_rec_cnt BIGINT;
-    v_dec_cnt BIGINT;
-    v_out_cnt BIGINT;
-    v_exp_cnt BIGINT;
-    v_consumed NUMERIC(12,2);
-BEGIN
-    SELECT COUNT(*) INTO v_mig_cnt FROM public.schema_migrations;
-    SELECT COUNT(*) INTO v_sub_cnt FROM public.subscribers;
-    SELECT COUNT(*) INTO v_usr_cnt FROM public.user_accounts;
-    SELECT COUNT(*) INTO v_run_cnt FROM public.analysis_runs;
-    SELECT COUNT(*) INTO v_res_cnt FROM public.analysis_results;
-    SELECT COUNT(*) INTO v_cnd_cnt FROM public.intervention_candidates;
-    SELECT COUNT(*) INTO v_rec_cnt FROM public.intervention_recommendations;
-    SELECT COUNT(*) INTO v_dec_cnt FROM public.intervention_decisions;
-    SELECT COUNT(*) INTO v_out_cnt FROM public.intervention_outcomes;
-    SELECT COUNT(*) INTO v_exp_cnt FROM public.experiment_results;
-    SELECT consumed_budget_try INTO v_consumed FROM public.analysis_runs WHERE run_code = 'RUN-BACKUP-001';
-
-    IF v_mig_cnt <> 4 OR v_sub_cnt <> 1 OR v_usr_cnt <> 2
-       OR v_run_cnt <> 1 OR v_res_cnt <> 1 OR v_cnd_cnt <> 1
-       OR v_rec_cnt <> 1 OR v_dec_cnt <> 1 OR v_out_cnt <> 1
-       OR v_exp_cnt <> 1 OR v_consumed <> 250.00 THEN
-        RAISE EXCEPTION 'GERİ YÜKLEME DOĞRULAMA HATASI: mig=%, sub=%, usr=%, run=%, res=%, cnd=%, rec=%, dec=%, out=%, exp=%, consumed=%',
-            v_mig_cnt, v_sub_cnt, v_usr_cnt, v_run_cnt, v_res_cnt, v_cnd_cnt, v_rec_cnt, v_dec_cnt, v_out_cnt, v_exp_cnt, v_consumed;
-    END IF;
-
-    RAISE NOTICE '[GECTI] TC-DB-27: pg_dump backup and restore into clean database (4 migrations + all 11 relational tables, consumed_budget=250.00 TL) verified as akilli_musteri_app.';
-END `$`$;
+    $restoredSnapshot = Invoke-Psql -User $AppUser -Database $RestoreDb -QuietScalar -Command @"
+SELECT
+    (SELECT COUNT(*) FROM public.schema_migrations) || '|' ||
+    (SELECT COUNT(*) FROM public.subscribers) || '|' ||
+    (SELECT COUNT(*) FROM public.user_accounts) || '|' ||
+    (SELECT COUNT(*) FROM public.analysis_runs) || '|' ||
+    (SELECT COUNT(*) FROM public.analysis_results) || '|' ||
+    (SELECT COUNT(*) FROM public.intervention_candidates) || '|' ||
+    (SELECT COUNT(*) FROM public.intervention_recommendations) || '|' ||
+    (SELECT COUNT(*) FROM public.intervention_decisions) || '|' ||
+    (SELECT COUNT(*) FROM public.intervention_outcomes) || '|' ||
+    (SELECT COUNT(*) FROM public.v_active_intervention_outcomes) || '|' ||
+    (SELECT COUNT(*) FROM public.experiment_runs) || '|' ||
+    (SELECT COUNT(*) FROM public.experiment_results);
 "@
-    [System.IO.File]::WriteAllText($VerifyRestoreSqlFile, ("SET client_encoding = 'UTF8';`n" + $verifyRestoreSql), $Utf8NoBom)
-    Invoke-Psql -User $AppUser -Database $RestoreDb -File $VerifyRestoreSqlFile
 
-    Write-Host "=== [5/5] Tüm veritabanı testleri (TC-DB-01 .. TC-DB-27) %100 BAŞARIYLA TAMAMLANDI ===" -ForegroundColor Green
+    if ($sourceSnapshot -ne $restoredSnapshot) {
+        throw "GERİ YÜKLEME DOĞRULAMA HATASI: Kaynak ($sourceSnapshot) ile geri yüklenen ($restoredSnapshot) tablo sayıları eşleşmiyor!"
+    }
+
+    Write-Host "[GEÇTİ] TC-DB-27: pg_dump yedekleme ve yeni veritabanına geri yükleme (12 tablo/görünüm anlık görüntüsü: $restoredSnapshot) akilli_musteri_app rolüyle doğrulandı." -ForegroundColor Green
+    Write-Host "=== [6/6] Tüm veritabanı testleri (TC-DB-01 .. TC-DB-32) %100 BAŞARIYLA TAMAMLANDI ===" -ForegroundColor Green
 }
 finally {
     foreach ($tmpPath in @($BackupFile, $SeedBackupSqlFile, $VerifyRestoreSqlFile)) {
@@ -278,16 +396,28 @@ finally {
             Remove-Item -Path $tmpPath -Force -ErrorAction SilentlyContinue
         }
     }
-    try {
-        Invoke-Psql -User $AdminUser -Database "postgres" -Command "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$RestoreDb' AND pid <> pg_backend_pid();" | Out-Null
-        Invoke-Psql -User $AdminUser -Database "postgres" -Command "DROP DATABASE IF EXISTS $RestoreDb;" | Out-Null
-    } catch {}
 
-    if (-not $KeepTestDb) {
+    if ($OwnedDatabases.Contains($RestoreDb)) {
         try {
-            Invoke-Psql -User $AdminUser -Database "postgres" -Command "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$TestDb' AND pid <> pg_backend_pid();" | Out-Null
-            Invoke-Psql -User $AdminUser -Database "postgres" -Command "DROP DATABASE IF EXISTS $TestDb;" | Out-Null
-        } catch {}
+            Remove-RunOwnedDatabase -DbName $RestoreDb
+        } catch {
+            Write-Warning "Geçici geri yükleme veritabanı temizlenemedi ($RestoreDb): $_"
+        }
     }
+
+    if ((-not $KeepTestDb) -and $OwnedDatabases.Contains($TestDb)) {
+        try {
+            Remove-RunOwnedDatabase -DbName $TestDb
+        } catch {
+            Write-Warning "Geçici test veritabanı temizlenemedi ($TestDb): $_"
+        }
+    }
+
+    $postExistingDbs = (Invoke-Psql -User $AdminUser -Database "postgres" -QuietScalar `
+        -Command "SELECT string_agg(datname, ',' ORDER BY datname) FROM pg_database WHERE NOT datistemplate;")
+    if ((-not $KeepTestDb) -and $preExistingDbs -and ($preExistingDbs -ne $postExistingDbs)) {
+        Write-Warning "Uyarı: Çalıştırma öncesi ($preExistingDbs) ve sonrası ($postExistingDbs) veritabanı listesi farklı!"
+    }
+
     Pop-Location
 }
