@@ -9,12 +9,17 @@ Görev Planı §2 (CSV kuralları) ve §4 (yanıt kodları).
 
 Satır numaraları dosyadaki fiziksel satırlardır: başlık 1, ilk veri satırı 2. Destek
 mesajı birden fazla satıra yayılıyorsa kaydın başladığı satır bildirilir.
+
+Satır içeriği ne olursa olsun bu modül istisna fırlatmaz: hatalı değer o satırın
+doğrulama hatası olarak bildirilir, HTTP 500'e dönüşmez.
 """
 
 from __future__ import annotations
 
 import csv
 import io
+import logging
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
@@ -27,12 +32,26 @@ from ml.schema import (
     validate_subscriber_row,
 )
 
+logger = logging.getLogger(__name__)
+
 # Dosya bütünüyle reddedildiğinde kullanılan kodlar (Görev Planı §4 tablosu).
 FILE_TOO_LARGE = "file_too_large"
 INVALID_CSV = "invalid_csv"
 EMPTY_CSV = "empty_csv"
 MISSING_REQUIRED_COLUMNS = "missing_required_columns"
 UNEXPECTED_LABEL_COLUMN = "unexpected_label_column"
+DUPLICATE_COLUMNS = "duplicate_columns"
+
+# Sayaç sütunları PostgreSQL INTEGER (32 bit işaretli) olarak saklanır.
+INT32_MAX = 2_147_483_647
+
+# Python'un csv modülü varsayılan olarak 128 KB'tan uzun hücrede tüm dosyayı reddeder.
+# Dosyanın kendisi zaten 10 MB ile sınırlı; uzun hücreler satır düzeyinde ele alınır.
+if csv.field_size_limit() < MAX_CSV_BYTES:
+    csv.field_size_limit(MAX_CSV_BYTES)
+
+_PLACEHOLDER = "?"  # şemanın çökmeden "geçersiz değer" diyeceği yer tutucu
+_UNEXPECTED_ROW_ERROR = "Satırdaki değerler doğrulanamadı; geçersiz karakter veya değer içeriyor."
 
 
 @dataclass(frozen=True)
@@ -46,6 +65,7 @@ class FileError:
     code: str
     message: str
     missing_columns: list[str] = field(default_factory=list)
+    duplicate_columns: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -86,8 +106,65 @@ class ImportValidation:
         return self.file_error is not None
 
 
-def _reject(code: str, message: str, missing_columns: list[str] | None = None) -> ImportValidation:
-    return ImportValidation(file_error=FileError(code, message, missing_columns or []))
+def _reject(
+    code: str,
+    message: str,
+    missing_columns: list[str] | None = None,
+    duplicate_columns: list[str] | None = None,
+) -> ImportValidation:
+    return ImportValidation(
+        file_error=FileError(code, message, missing_columns or [], duplicate_columns or [])
+    )
+
+
+def _is_blank_line(raw_row: list[str]) -> bool:
+    """Hiç ayırıcı içermeyen boş (ya da yalnızca boşluklu) satır."""
+    return not raw_row or (len(raw_row) == 1 and not raw_row[0].strip())
+
+
+def _duplicate_headers(headers: list[str]) -> list[str]:
+    counts = Counter(h for h in headers if h)
+    return [h for h in dict.fromkeys(headers) if h and counts[h] > 1]
+
+
+def _harden_row(row: dict[str, str], line: int) -> tuple[list[RowError], dict[str, str]]:
+    """Ortak şema doğrulamasını çökertebilecek ya da veritabanına sığmayacak değerleri ayıklar.
+
+    Dönen sözlük `validate_subscriber_row`'a güvenle verilebilir:
+    - ASCII dışı rakamlar (ör. '²', '١٢') yer tutucuyla değiştirilir; şema bunlar için
+      "sıfır veya pozitif tam sayı olmalıdır" hatasını üretir.
+    - INTEGER üst sınırını aşan sayaçlar için burada hata eklenir ve değer sınıra çekilir;
+      böylece şema ne çöker ne de aynı hücre için ikinci bir hata yazar.
+    - UTC'ye çevrildiğinde tarih aralığından taşan `last_login_at` yer tutucuyla değiştirilir.
+    """
+    errors: list[RowError] = []
+    safe = dict(row)
+
+    for col in INTEGER_COLUMNS:
+        text = (row.get(col) or "").strip()
+        if not text.isascii():
+            safe[col] = _PLACEHOLDER
+        elif text.isdigit():
+            significant = text.lstrip("0") or "0"
+            # Uzunluk önce denetlenir: binlerce basamaklı metin int()'e hiç verilmez.
+            if len(significant) > len(str(INT32_MAX)) or int(significant) > INT32_MAX:
+                errors.append(RowError(line, f"{col} en fazla 2.147.483.647 olabilir."))
+                safe[col] = str(INT32_MAX)
+
+    last_login = (row.get("last_login_at") or "").strip()
+    if last_login:
+        try:
+            _parse_iso_timestamptz(last_login)
+        except (OverflowError, ValueError):
+            safe["last_login_at"] = _PLACEHOLDER
+
+    return errors, safe
+
+
+def _validate_row(row: dict[str, str], line: int) -> list[RowError]:
+    hardening_errors, safe_row = _harden_row(row, line)
+    schema_errors = [RowError(e.row, e.message) for e in validate_subscriber_row(safe_row, row_num=line)]
+    return hardening_errors + schema_errors
 
 
 def _to_record(row: dict[str, str], source_row: int) -> SubscriberRecord:
@@ -135,14 +212,25 @@ def parse_and_validate(data: bytes) -> ImportValidation:
                 raw_row = next(reader)
             except StopIteration:
                 break
-            if not raw_row or all(not cell.strip() for cell in raw_row):
-                continue  # tamamen boş satırlar (ör. dosya sonundaki boş satır) yok sayılır
             records.append((start_line, raw_row))
     except csv.Error as exc:
         return _reject(
             INVALID_CSV,
             f"İçerik CSV olarak okunamıyor (satır {reader.line_num}): {exc}. "
             "Tırnak işaretlerini ve ayırıcıları kontrol edin.",
+        )
+
+    # Yalnızca dosya sonundaki boş satırlar yok sayılır; aradaki boş satırlar bildirilir.
+    while records and _is_blank_line(records[-1][1]):
+        records.pop()
+
+    duplicates = _duplicate_headers(headers)
+    if duplicates:
+        return _reject(
+            DUPLICATE_COLUMNS,
+            "CSV dosyasında aynı sütun başlığı birden fazla kez yer alıyor: "
+            f"{', '.join(duplicates)}. Her sütun yalnızca bir kez bulunmalıdır.",
+            duplicate_columns=duplicates,
         )
 
     missing = [col for col in REQUIRED_COLUMNS if col not in headers]
@@ -169,6 +257,11 @@ def parse_and_validate(data: bytes) -> ImportValidation:
     seen_keys: set[tuple[str, str]] = set()
 
     for start_line, raw_row in records:
+        if _is_blank_line(raw_row) or all(not cell.strip() for cell in raw_row):
+            rejected_count += 1
+            errors.append(RowError(start_line, "Satır boş; hiçbir hücrede veri bulunmuyor."))
+            continue
+
         if len(raw_row) != len(headers):
             rejected_count += 1
             errors.append(
@@ -181,9 +274,11 @@ def parse_and_validate(data: bytes) -> ImportValidation:
             continue
 
         row = dict(zip(headers, raw_row))
-        row_errors = [
-            RowError(e.row, e.message) for e in validate_subscriber_row(row, row_num=start_line)
-        ]
+        try:
+            row_errors = _validate_row(row, start_line)
+        except Exception:  # son güvenlik ağı: beklenmeyen içerik 500 değil satır hatası olur
+            logger.exception("CSV satırı %d doğrulanırken beklenmeyen hata", start_line)
+            row_errors = [RowError(start_line, _UNEXPECTED_ROW_ERROR)]
 
         key = (row["subscriber_id"].strip(), row["snapshot_date"].strip())
         if key[0] and key[1] and key in seen_keys:
@@ -199,8 +294,16 @@ def parse_and_validate(data: bytes) -> ImportValidation:
             errors.extend(row_errors)
             continue
 
+        try:
+            record = _to_record(row, start_line)
+        except Exception:
+            logger.exception("CSV satırı %d kayda dönüştürülürken beklenmeyen hata", start_line)
+            rejected_count += 1
+            errors.append(RowError(start_line, _UNEXPECTED_ROW_ERROR))
+            continue
+
         seen_keys.add(key)
-        valid_records.append(_to_record(row, start_line))
+        valid_records.append(record)
 
     return ImportValidation(
         file_error=None,
@@ -225,6 +328,7 @@ def _main(argv: list[str]) -> int:
             "code": result.file_error.code,
             "message": result.file_error.message,
             "missing_columns": result.file_error.missing_columns,
+            "duplicate_columns": result.file_error.duplicate_columns,
         }
     else:
         output = {

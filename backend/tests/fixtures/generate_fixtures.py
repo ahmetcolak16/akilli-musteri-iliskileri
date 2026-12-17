@@ -82,6 +82,26 @@ def main() -> None:
         [{**row, "latest_support_message": ""} for row in _with_ids(demo[:5], "NOMSG")],
     )
 
+    # 10) Aynı sütun başlığı iki kez: subscriber_id sonda tekrar ediyor
+    buffer = io.StringIO(newline="")
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow([*header, "subscriber_id"])
+    for row in _with_ids(demo[:3], "DCOL"):
+        writer.writerow([*(row[c] for c in header), "BASKA-KIMLIK"])
+    (FIXTURES_DIR / "duplicate_column.csv").write_bytes(buffer.getvalue().encode("utf-8"))
+
+    # 11) Sınır değerleri: 500 yerine satır hatası beklenir; sondaki boş satırlar yok sayılır
+    edge = _with_ids(demo[:6], "EDGE")
+    edge[1] = {**edge[1], "logins_last_30d": "²"}  # 3. satır: ASCII dışı rakam
+    edge[2] = {**edge[2], "usage_minutes_last_30d": "9" * 5000}  # 4. satır: aşırı uzun sayı
+    edge[3] = {**edge[3], "payments_due_last_90d": "2147483648"}  # 5. satır: INTEGER sınırı + 1
+    edge[4] = {col: "" for col in header}  # 6. satır: bütün hücreler boş
+    buffer = io.StringIO(newline="")
+    writer = csv.DictWriter(buffer, fieldnames=header, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(edge)
+    (FIXTURES_DIR / "edge_values.csv").write_bytes((buffer.getvalue() + "\n\n").encode("utf-8"))
+
 
 if __name__ == "__main__":
     main()

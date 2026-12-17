@@ -15,6 +15,8 @@ Her dosyanın abone kimlik ön eki farklıdır; dosyalar aynı sunucuya art arda
 | `all_invalid.csv` | 3 satırın tamamı hatalı | 200 | `imported_count: 0`, `rejected_count: 3`, hata satırları 2, 3, 4 |
 | `duplicate_rows.csv` | 5. satır 2. satırın kimlik-tarih tekrarı | 200 | `imported_count: 3`, `rejected_count: 1`, `errors[0].row: 5` |
 | `no_support_message.csv` | Destek mesajı boş 5 abone | 200 | `imported_count: 5`, `rejected_count: 0` |
+| `duplicate_column.csv` | `subscriber_id` başlığı iki kez var | 422 | `code: duplicate_columns`, `duplicate_columns: ["subscriber_id"]` |
+| `edge_values.csv` | Satır 3 `²`, satır 4 5.000 basamaklı sayı, satır 5 `2147483648`, satır 6 bütün hücreler boş; sonda boş satırlar | 200 | `imported_count: 2`, `rejected_count: 4`, hata satırları 3, 4, 5, 6 |
 
 Aynı dosya ikinci kez yüklenirse satırlar "Yinelenen kayıt ... Önceki kayıt korundu." hatasıyla reddedilir
 (`imported_count: 0`). Kayıtlar şimdilik bellekte tutulduğundan sunucu yeniden başlatılınca sıfırlanır.

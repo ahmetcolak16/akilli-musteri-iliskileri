@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-
-import pytest
 from fastapi.testclient import TestClient
 
 from app import REPO_ROOT
@@ -16,19 +13,6 @@ from tests.test_csv_import_service import build_csv, valid_line
 from tests.test_repository_and_importer import FailingRepository
 
 DEMO_CSV = REPO_ROOT / "data" / "examples" / "demo_subscribers_small.csv"
-
-
-@pytest.fixture
-def repo() -> Iterator[InMemorySubscriberRepository]:
-    repository = InMemorySubscriberRepository()
-    app.dependency_overrides[get_subscriber_repository] = lambda: repository
-    yield repository
-    app.dependency_overrides.clear()
-
-
-@pytest.fixture
-def client(repo: InMemorySubscriberRepository) -> TestClient:
-    return TestClient(app)
 
 
 def upload(client: TestClient, data: bytes, filename: str = "aboneler.csv"):

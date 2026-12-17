@@ -31,7 +31,7 @@ cd backend
 - Sunucu yalnızca bu bilgisayardan erişilebilir: `http://127.0.0.1:8000`
 - Etkileşimli API belgesi: http://127.0.0.1:8000/docs. **POST /api/imports** → *Try it out* ile dosya yüklenebilir.
 - Sağlık kontrolü: `GET /api/health` → `{"status":"ok"}`
-- React geliştirme sunucusu (`http://localhost:5173`) için CORS izni açıktır. Farklı adres gerekirse `.env` içindeki `CORS_ORIGINS` değiştirilir.
+- React geliştirme sunucusu (`npm run dev`, port 5173) ve önizleme modu (`npm run preview`, port 4173) için CORS izni açıktır (`localhost` ve `127.0.0.1`). Farklı adres gerekirse `.env` içindeki `CORS_ORIGINS` değiştirilir.
 - Durdurmak için: `Ctrl+C`
 
 ## Testler
@@ -53,11 +53,14 @@ Doğrulama servisi arayüz ve HTTP olmadan da denenebilir (NFR-018):
 - Satır numaraları dosyadaki fiziksel satırdır: başlık **1**, ilk veri satırı **2**.
 - `imported_count` yalnızca depoya başarıyla yazılan satırları sayar. Dosya bütünüyle reddedilirse hiçbir kayıt oluşmaz.
 - Aynı `subscriber_id` + `snapshot_date` daha önce yüklendiyse önceki kayıt korunur, yeni satır reddedilir.
+- Sayaç sütunları (`logins_last_30d` vb.) yalnızca ASCII rakamlardan oluşan, 0 ile 2.147.483.647 (PostgreSQL INTEGER) arasındaki tam sayılardır. ASCII dışı rakam (`²`, `١٢`), aşırı uzun sayı veya taşan tarih yalnızca o satırı reddeder; sunucu 500 dönmez.
+- Bütün hücreleri boş olan satırlar (ör. `,,,,`) ve veri satırları arasındaki boş satırlar hatalı satır olarak bildirilir. Yalnızca dosya sonundaki boş satırlar yok sayılır.
 
 | Durum | HTTP | `code` |
 |---|---|---|
 | Dosya işlendi (geçerli satır olsun olmasın) | 200 | (özet döner) |
 | Zorunlu sütun eksik | 422 | `missing_required_columns` (+ `missing_columns`) |
+| Aynı sütun başlığı birden fazla kez var | 422 | `duplicate_columns` (+ `duplicate_columns`) |
 | Boş dosya veya yalnızca başlık | 422 | `empty_csv` |
 | UTF-8 değil, CSV olarak okunamıyor veya `.csv` değil | 422 | `invalid_csv` |
 | Eğitim etiketi `churned_next_30d` sütunu var | 422 | `unexpected_label_column` |
@@ -116,6 +119,7 @@ HTTP 200
 **Diğer ret yanıtları**
 
 ```json
+HTTP 422  {"code": "duplicate_columns", "message": "CSV dosyasında aynı sütun başlığı birden fazla kez yer alıyor: subscriber_id. Her sütun yalnızca bir kez bulunmalıdır.", "duplicate_columns": ["subscriber_id"]}
 HTTP 422  {"code": "empty_csv", "message": "CSV dosyasında içe aktarılabilecek veri satırı bulunmuyor."}
 HTTP 422  {"code": "invalid_csv", "message": "CSV dosyası UTF-8 kodlamasıyla okunamadı. Dosyayı UTF-8 olarak kaydedip tekrar deneyin."}
 HTTP 422  {"code": "file_required", "message": "Yüklenecek bir CSV dosyası seçin (form alanı: file)."}

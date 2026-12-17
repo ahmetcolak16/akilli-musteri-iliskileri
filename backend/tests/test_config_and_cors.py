@@ -66,6 +66,24 @@ def test_cors_allows_vite_dev_server() -> None:
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
 
 
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:4173",
+        "http://127.0.0.1:4173",
+    ],
+)
+def test_cors_allows_vite_dev_and_preview_ports(origin: str) -> None:
+    response = _client().options(
+        "/api/imports",
+        headers={"Origin": origin, "Access-Control-Request-Method": "POST"},
+    )
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == origin
+
+
 def test_cors_rejects_unknown_origin() -> None:
     response = _client().get("/api/health", headers={"Origin": "http://evil.example"})
     assert response.status_code == 200

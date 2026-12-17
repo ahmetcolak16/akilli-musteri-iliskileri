@@ -6,6 +6,7 @@ Görev Planı §4 yanıt sözleşmesi (Ahmet'in `frontend/src/api/importsClient.
 |-----------------------------------------|------|-----------------------------------------------|
 | Dosya işlendi                           | 200  | imported_count, rejected_count, errors        |
 | Zorunlu sütun eksik                     | 422  | code=missing_required_columns, missing_columns|
+| Aynı sütun başlığı birden fazla kez var | 422  | code=duplicate_columns, duplicate_columns     |
 | Dosya boş / yalnızca başlık             | 422  | code=empty_csv                                |
 | CSV olarak okunamıyor / .csv değil      | 422  | code=invalid_csv                              |
 | Eğitim etiketi sütunu var               | 422  | code=unexpected_label_column                  |
@@ -25,6 +26,7 @@ from pydantic import BaseModel, Field
 from app.dependencies import get_subscriber_repository
 from app.repositories.base import RepositoryError, SubscriberRepository
 from app.services.csv_import import (
+    DUPLICATE_COLUMNS,
     FILE_TOO_LARGE,
     INVALID_CSV,
     MISSING_REQUIRED_COLUMNS,
@@ -56,6 +58,9 @@ class ImportFileError(BaseModel):
     missing_columns: list[str] | None = Field(
         default=None, description="Yalnızca code=missing_required_columns olduğunda döner."
     )
+    duplicate_columns: list[str] | None = Field(
+        default=None, description="Yalnızca code=duplicate_columns olduğunda döner."
+    )
 
 
 _STATUS_BY_CODE = {FILE_TOO_LARGE: 413, STORAGE_ERROR: 503}
@@ -66,6 +71,8 @@ def _file_error_response(error: FileError) -> JSONResponse:
     body: dict[str, object] = {"code": error.code, "message": error.message}
     if error.code == MISSING_REQUIRED_COLUMNS:
         body["missing_columns"] = error.missing_columns
+    if error.code == DUPLICATE_COLUMNS:
+        body["duplicate_columns"] = error.duplicate_columns
     return JSONResponse(status_code=status, content=body)
 
 

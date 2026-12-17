@@ -6,31 +6,15 @@ Beklenen sonuçlar tests/fixtures/README.md ile aynıdır.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.dependencies import get_subscriber_repository
-from app.main import app
 from app.repositories.memory import InMemorySubscriberRepository
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
-
-
-@pytest.fixture
-def repo() -> Iterator[InMemorySubscriberRepository]:
-    repository = InMemorySubscriberRepository()
-    app.dependency_overrides[get_subscriber_repository] = lambda: repository
-    yield repository
-    app.dependency_overrides.clear()
-
-
-@pytest.fixture
-def client(repo: InMemorySubscriberRepository) -> TestClient:
-    return TestClient(app)
 
 
 def upload(client: TestClient, name: str):
@@ -114,9 +98,43 @@ def test_no_support_message(client: TestClient, repo: InMemorySubscriberReposito
     assert stored is not None and stored.latest_support_message is None
 
 
+def test_duplicate_column(client: TestClient, repo: InMemorySubscriberRepository) -> None:
+    response = upload(client, "duplicate_column.csv")
+    assert response.status_code == 422
+    assert response.json() == {
+        "code": "duplicate_columns",
+        "message": "CSV dosyasında aynı sütun başlığı birden fazla kez yer alıyor: subscriber_id. "
+        "Her sütun yalnızca bir kez bulunmalıdır.",
+        "duplicate_columns": ["subscriber_id"],
+    }
+    assert repo.count() == 0
+
+
+def test_edge_values(client: TestClient, repo: InMemorySubscriberRepository) -> None:
+    response = upload(client, "edge_values.csv")
+    assert response.status_code == 200
+    assert response.json() == {
+        "imported_count": 2,
+        "rejected_count": 4,
+        "errors": [
+            {"row": 3, "message": "logins_last_30d sıfır veya pozitif tam sayı olmalıdır."},
+            {"row": 4, "message": "usage_minutes_last_30d en fazla 2.147.483.647 olabilir."},
+            {"row": 5, "message": "payments_due_last_90d en fazla 2.147.483.647 olabilir."},
+            {"row": 6, "message": "Satır boş; hiçbir hücrede veri bulunmuyor."},
+        ],
+    }
+    assert repo.count() == 2
+
+
 def test_all_fixtures_uploaded_in_sequence_do_not_conflict(client: TestClient, repo: InMemorySubscriberRepository) -> None:
     """Ahmet dosyaları aynı sunucuya art arda yüklediğinde ön ekler çakışmamalı."""
-    expected_saved = {"valid_10.csv": 10, "mixed_9_valid_1_invalid.csv": 9, "duplicate_rows.csv": 3, "no_support_message.csv": 5}
+    expected_saved = {
+        "valid_10.csv": 10,
+        "mixed_9_valid_1_invalid.csv": 9,
+        "duplicate_rows.csv": 3,
+        "no_support_message.csv": 5,
+        "edge_values.csv": 2,
+    }
     for name, saved in expected_saved.items():
         assert upload(client, name).json()["imported_count"] == saved
     assert repo.count() == sum(expected_saved.values())

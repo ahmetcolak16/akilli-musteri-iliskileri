@@ -15,7 +15,13 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_ENV_FILE = BACKEND_DIR / ".env"
 
-DEFAULT_CORS_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
+# 5173: Vite geliştirme sunucusu (npm run dev), 4173: Vite önizleme (npm run preview).
+DEFAULT_CORS_ORIGINS = (
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+)
 
 
 def load_env_file(path: Path = DEFAULT_ENV_FILE) -> None:
