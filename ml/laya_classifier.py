@@ -48,12 +48,6 @@ SUPPORT_QUESTIONS: dict[str, Any] = {
         "type": "noul",
         "instructions": "Is this customer message asking to cancel, close, or stop renewing their subscription?",
     },
-    "cancellation_intent": {
-        "type": "noul",
-        "instructions": (
-            "Does the customer express intent to cancel, close, or leave their paid subscription?"
-        ),
-    },
 }
 
 
@@ -117,7 +111,7 @@ class LayaSupportClassifier:
         if category not in MESSAGE_CATEGORIES:
             raise ValueError(f"Beklenmeyen Laya kategorisi: {category}")
 
-        intent_ans = answers["cancellation_intent"]
+        intent_ans = answers["cancellation_intent"] if "cancellation_intent" in answers else answers["İptal Talebi"]
         intent_prob = float(intent_ans["noul"])
         cancellation_intent = "Evet" if intent_prob >= self.cancellation_threshold else "Hayır"
 

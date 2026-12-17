@@ -318,7 +318,10 @@ def _prepare_cohort_regime(
             )
         )
 
-    problem, _ = build_optimization_problem(bundles)
+    problem, _ = build_optimization_problem(
+        bundles,
+        subscriber_ids=[str(it["record"]["subscriber_id"]) for it in items],
+    )
     return {
         "n": n,
         "plans": tuple(plans),
@@ -617,7 +620,10 @@ def _evaluate_subscribers_1000(cal: dict[str, Any]) -> dict[str, Any]:
             build_candidate_offers(it["record"], it["churn"], it["loyalty"], it["laya"], cfg, cal["dev_nlp_posterior"])
             for it in items
         ]
-        prob, _ = build_optimization_problem(bundles)
+        prob, _ = build_optimization_problem(
+            bundles,
+            subscriber_ids=[str(it["record"]["subscriber_id"]) for it in items],
+        )
         reg = {"items": items, "bundles": bundles, "problem": prob}
         U_plan = np.repeat(prob.nominal_utility.reshape(1, -1), 10, axis=0) if prob.n_vars > 0 else np.zeros((10, 0))
         sols = _solve_all_five_methods(reg, U_plan, cfg, gamma_ratio=0.35, cvar_weight=0.25)
@@ -640,10 +646,10 @@ def _evaluate_subscribers_1000(cal: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_research_benchmark(
-    cohorts: int = 3,
+    cohorts: int = 5,
     n_rows: int = 1000,
-    replications: int = 10,
-    planning_scenarios: int = 25,
+    replications: int = 15,
+    planning_scenarios: int = 40,
     budget: float = 2500.0,
     slots: int = 15,
     seed: int = 42,
@@ -662,8 +668,8 @@ def run_research_benchmark(
     resource_records: dict[str, list[dict[str, float]]] = {m: [] for m in BENCHMARK_METHODS}
     total_violations = {m: 0 for m in BENCHMARK_METHODS}
 
-    for c_idx in range(cohorts):
-        cohort_seed = seed * 100 + c_idx + 1
+    cohort_seeds = [seed * 100 + c_idx + 1 for c_idx in range(cohorts)]
+    for cohort_seed in cohort_seeds:
         df = _generate_cohort_df(n_rows=n_rows, seed=cohort_seed)
 
         regimes: dict[str, dict[str, Any]] = {}
@@ -764,6 +770,25 @@ def run_research_benchmark(
 
     bundle = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "canonical_protocol": {
+            "command": (
+                f"python -m ml.research_benchmark --cohorts {cohorts} --n-rows {n_rows} "
+                f"--replications {replications} --planning-scenarios {planning_scenarios} "
+                f"--budget {budget} --slots {slots} --seed {seed}"
+            ),
+            "default_command": "python -m ml.research_benchmark --seed 42",
+            "seed": seed,
+            "cohorts": cohorts,
+            "cohort_seeds": cohort_seeds,
+            "n_rows": n_rows,
+            "replications": replications,
+            "planning_scenarios": planning_scenarios,
+            "max_budget_try": budget,
+            "max_support_slots": slots,
+            "gamma_ratio": gamma_ratio,
+            "cvar_weight": cvar_weight,
+            "total_crn_evals_per_method": cohorts * len(ALL_SCENARIOS) * replications,
+        },
         "parameters": {
             "command": (
                 f"python -m ml.research_benchmark --cohorts {cohorts} --n-rows {n_rows} "
@@ -771,6 +796,7 @@ def run_research_benchmark(
                 f"--budget {budget} --slots {slots} --seed {seed}"
             ),
             "cohorts": cohorts,
+            "cohort_seeds": cohort_seeds,
             "n_rows": n_rows,
             "replications": replications,
             "planning_scenarios": planning_scenarios,
@@ -803,10 +829,10 @@ def run_research_benchmark(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Müdahale optimizasyonu Ar-Ge karşılaştırma deneyi")
-    parser.add_argument("--cohorts", type=int, default=3)
+    parser.add_argument("--cohorts", type=int, default=5)
     parser.add_argument("--n-rows", type=int, default=1000)
-    parser.add_argument("--replications", type=int, default=10)
-    parser.add_argument("--planning-scenarios", type=int, default=25)
+    parser.add_argument("--replications", type=int, default=15)
+    parser.add_argument("--planning-scenarios", type=int, default=40)
     parser.add_argument("--budget", type=float, default=2500.0)
     parser.add_argument("--slots", type=int, default=15)
     parser.add_argument("--seed", type=int, default=42)

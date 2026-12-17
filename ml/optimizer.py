@@ -14,6 +14,7 @@ from __future__ import annotations
 import heapq
 import time
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 import numpy as np
@@ -50,6 +51,34 @@ class OptimizationProblem:
     total_econ_cost: np.ndarray
     nominal_utility: np.ndarray
     customer_vars: tuple[tuple[int, ...], ...]
+    subscriber_ids: tuple[str, ...] | None = None
+
+
+def _entity_groups(
+    problem: OptimizationProblem,
+) -> tuple[np.ndarray, list[list[int]], list[str]]:
+    """Her satırı benzersiz `subscriber_id` varlığına eşler (abone başına en fazla 1 müdahale)."""
+    key_to_ent: dict[str, int] = {}
+    ent_keys: list[str] = []
+    ent_vars: list[list[int]] = []
+    row_to_ent = np.zeros(problem.n_customers, dtype=int)
+
+    for r in range(problem.n_customers):
+        raw_sid = (
+            problem.subscriber_ids[r]
+            if problem.subscriber_ids is not None and r < len(problem.subscriber_ids)
+            else ""
+        )
+        sid = str(raw_sid or "").strip() or f"__row_{r}"
+        if sid not in key_to_ent:
+            key_to_ent[sid] = len(ent_keys)
+            ent_keys.append(sid)
+            ent_vars.append([])
+        eid = key_to_ent[sid]
+        row_to_ent[r] = eid
+        ent_vars[eid].extend(problem.customer_vars[r])
+
+    return row_to_ent, ent_vars, ent_keys
 
 
 @dataclass(frozen=True)
@@ -81,6 +110,7 @@ def _status_label(res: Any) -> str:
 
 def build_optimization_problem(
     bundles: list[dict[str, Any]],
+    subscriber_ids: tuple[str, ...] | list[str] | None = None,
 ) -> tuple[OptimizationProblem, dict[int, CandidateOffer]]:
     """Aday teklif demetlerinden sayısal optimizasyon problemi ve değişken-teklif eşlemesi kurar."""
     var_cust: list[int] = []
@@ -104,6 +134,15 @@ def build_optimization_problem(
             cust_vars[i].append(v_idx)
             var_to_offer[v_idx] = cand
 
+    if subscriber_ids is not None:
+        norm_sids: tuple[str, ...] | None = tuple(str(s) for s in subscriber_ids)
+    elif any(str(b.get("subscriber_id") or "").strip() for b in bundles):
+        norm_sids = tuple(
+            str(b.get("subscriber_id") or "").strip() or f"__row_{i}"
+            for i, b in enumerate(bundles)
+        )
+    else:
+        norm_sids = None
     problem = OptimizationProblem(
         n_customers=len(bundles),
         n_vars=len(var_cust),
@@ -114,6 +153,7 @@ def build_optimization_problem(
         total_econ_cost=np.array(tot_costs, dtype=float),
         nominal_utility=np.array(nom_u, dtype=float),
         customer_vars=tuple(tuple(vs) for vs in cust_vars),
+        subscriber_ids=norm_sids,
     )
     return problem, var_to_offer
 
@@ -125,7 +165,7 @@ def audit_allocation_constraints(
     max_slots: int,
     utility_vec: np.ndarray | None = None,
 ) -> dict[str, Any]:
-    """Bir karar vektörünün bütçe, slot, tek-teklif, geçerlilik ve negatif fayda kurallarını denetler."""
+    """Bir karar vektörünün bütçe, slot, benzersiz abone tek-teklif, geçerlilik ve negatif fayda kurallarını denetler."""
     x = np.asarray(chosen_vars, dtype=int)
     if problem.n_vars == 0:
         return {
@@ -134,6 +174,7 @@ def audit_allocation_constraints(
             "budget_violation": 0,
             "slot_violation": 0,
             "multi_offer_violation": 0,
+            "duplicate_subscriber_violation": 0,
             "ineligible_violation": 0,
             "negative_utility_assignments": 0,
             "total_violations": 0,
@@ -143,7 +184,14 @@ def audit_allocation_constraints(
     used_b = float(problem.budget_cost @ x)
     used_s = int(problem.support_slots @ x)
     per_cust = np.bincount(problem.var_customer, weights=x, minlength=problem.n_customers)
-    multi_viol = int(np.sum(per_cust > 1))
+    row_multi_viol = int(np.sum(per_cust > 1))
+
+    row_to_ent, _, ent_keys = _entity_groups(problem)
+    var_ent = row_to_ent[problem.var_customer]
+    per_ent = np.bincount(var_ent, weights=x, minlength=len(ent_keys))
+    dup_sub_viol = int(np.sum(per_ent > 1))
+    multi_viol = max(row_multi_viol, dup_sub_viol)
+
     inelig_viol = int(np.sum((x != 0) & (x != 1)))
     u_arr = problem.nominal_utility if utility_vec is None else utility_vec
     neg_assign = int(np.sum((x > 0) & (u_arr <= 1e-9)))
@@ -156,6 +204,7 @@ def audit_allocation_constraints(
         "budget_violation": b_viol,
         "slot_violation": s_viol,
         "multi_offer_violation": multi_viol,
+        "duplicate_subscriber_violation": dup_sub_viol,
         "ineligible_violation": inelig_viol,
         "negative_utility_assignments": neg_assign,
         "total_violations": b_viol + s_viol + multi_viol + inelig_viol,
@@ -176,7 +225,8 @@ def _build_base_constraint_matrix(
 
     c_sub = problem.budget_cost[active_idx]
     s_sub = problem.support_slots[active_idx].astype(float)
-    cust_sub = problem.var_customer[active_idx]
+    row_to_ent, _, _ = _entity_groups(problem)
+    cust_sub = row_to_ent[problem.var_customer[active_idx]]
 
     rows: list[int] = []
     cols: list[int] = []
@@ -235,8 +285,9 @@ def exact_scenario_safe_prune(
     cand_mask = feasible & has_pos
 
     kept: list[int] = []
-    for i in range(problem.n_customers):
-        vs = [v for v in problem.customer_vars[i] if cand_mask[v]]
+    _, ent_vars, _ = _entity_groups(problem)
+    for ent_vs in ent_vars:
+        vs = [v for v in ent_vs if cand_mask[v]]
         if len(vs) <= 1:
             kept.extend(vs)
             continue
@@ -275,9 +326,10 @@ def _exact_zero_resource_split(
     """Tek sağ kalan adayı (bütçe=0, slot=0) ve pozitif faydalıysa kesin sabitler."""
     if len(active) == 0:
         return np.zeros(0, dtype=int), np.zeros(0, dtype=int)
+    row_to_ent, _, _ = _entity_groups(problem)
     by_cust: dict[int, list[int]] = {}
     for v in active:
-        by_cust.setdefault(int(problem.var_customer[v]), []).append(int(v))
+        by_cust.setdefault(int(row_to_ent[problem.var_customer[v]]), []).append(int(v))
     fixed_one: list[int] = []
     remaining: list[int] = []
     for vs in by_cust.values():
@@ -526,20 +578,22 @@ def solve_value_cost_greedy(
             0,
         )
 
-    base_v = np.full(problem.n_customers, -1, dtype=int)
-    base_u = np.zeros(problem.n_customers, dtype=float)
-    for i in range(problem.n_customers):
-        for v in problem.customer_vars[i]:
+    row_to_ent, ent_vars, _ = _entity_groups(problem)
+    n_entities = len(ent_vars)
+    base_v = np.full(n_entities, -1, dtype=int)
+    base_u = np.zeros(n_entities, dtype=float)
+    for e_idx, evs in enumerate(ent_vars):
+        for v in evs:
             if problem.budget_cost[v] == 0.0 and problem.support_slots[v] == 0:
                 u = float(problem.nominal_utility[v])
-                if u > base_u[i] + 1e-12:
-                    base_u[i] = u
-                    base_v[i] = v
+                if u > base_u[e_idx] + 1e-12:
+                    base_u[e_idx] = u
+                    base_v[e_idx] = v
 
     best_x = np.zeros(n_v, dtype=int)
-    for i in range(problem.n_customers):
-        if base_v[i] >= 0:
-            best_x[base_v[i]] = 1
+    for e_idx in range(n_entities):
+        if base_v[e_idx] >= 0:
+            best_x[base_v[e_idx]] = 1
     best_obj = float(np.sum(base_u))
 
     if budget_cap <= 0.0 and slot_cap <= 0:
@@ -564,8 +618,8 @@ def solve_value_cost_greedy(
     for slot_weight_ratio in weight_ratios:
         cur_v = base_v.copy()
         cur_u = base_u.copy()
-        cur_c = np.zeros(problem.n_customers, dtype=float)
-        cur_s = np.zeros(problem.n_customers, dtype=int)
+        cur_c = np.zeros(n_entities, dtype=float)
+        cur_s = np.zeros(n_entities, dtype=int)
         rem_b = budget_cap
         rem_s = slot_cap
 
@@ -577,8 +631,8 @@ def solve_value_cost_greedy(
                 continue
             if cb > budget_cap + 1e-9 or sl > slot_cap:
                 continue
-            i = int(problem.var_customer[v])
-            inc = float(problem.nominal_utility[v]) - base_u[i]
+            e_idx = int(row_to_ent[problem.var_customer[v]])
+            inc = float(problem.nominal_utility[v]) - base_u[e_idx]
             if inc <= 1e-12:
                 continue
 
@@ -587,33 +641,33 @@ def solve_value_cost_greedy(
             rw = b_term + s_term
             # Bütçe/slot tüketmeyen durum yukarıda ele alındı; rw sıfıra bölünmeye karşı korunur.
             density = inc / max(rw, 1e-12)
-            cand_list.append((density, inc, i, v))
+            cand_list.append((density, inc, e_idx, v))
 
         cand_list.sort(key=lambda item: (-item[0], -item[1]))
 
-        for _, _, i, v in cand_list:
+        for _, _, e_idx, v in cand_list:
             cb = float(problem.budget_cost[v])
             sl = int(problem.support_slots[v])
             u = float(problem.nominal_utility[v])
-            if u <= cur_u[i] + 1e-12:
+            if u <= cur_u[e_idx] + 1e-12:
                 continue
-            need_b = cb - cur_c[i]
-            need_s = sl - cur_s[i]
+            need_b = cb - cur_c[e_idx]
+            need_s = sl - cur_s[e_idx]
             if need_b <= rem_b + 1e-9 and need_s <= rem_s:
                 rem_b = round(rem_b - need_b, 6)
                 rem_s -= need_s
-                cur_v[i] = v
-                cur_u[i] = u
-                cur_c[i] = cb
-                cur_s[i] = sl
+                cur_v[e_idx] = v
+                cur_u[e_idx] = u
+                cur_c[e_idx] = cb
+                cur_s[e_idx] = sl
 
         tot_u = float(np.sum(cur_u))
         if tot_u > best_obj + 1e-9:
             best_obj = tot_u
             best_x = np.zeros(n_v, dtype=int)
-            for i in range(problem.n_customers):
-                if cur_v[i] >= 0:
-                    best_x[cur_v[i]] = 1
+            for e_idx in range(n_entities):
+                if cur_v[e_idx] >= 0:
+                    best_x[cur_v[e_idx]] = 1
 
     return SolverOutcome(
         method="value_cost_greedy",
@@ -641,11 +695,16 @@ def solve_risk_priority_multi_offer(
     x = np.zeros(problem.n_vars, dtype=int)
     rem_b = max(float(max_budget), 0.0)
     rem_s = max(int(max_slots), 0)
+    row_to_ent, _, _ = _entity_groups(problem)
+    assigned_entities: set[int] = set()
     order = sorted(
         range(problem.n_customers),
         key=lambda i: (-float(p_hat[i]), -float(plan_prices[i])),
     )
     for i in order:
+        ent = int(row_to_ent[i])
+        if ent in assigned_entities:
+            continue
         best_v = -1
         best_u = 1e-9
         for v in problem.customer_vars[i]:
@@ -656,6 +715,7 @@ def solve_risk_priority_multi_offer(
                     best_v = v
         if best_v >= 0:
             x[best_v] = 1
+            assigned_entities.add(ent)
             rem_b = round(rem_b - float(problem.budget_cost[best_v]), 6)
             rem_s -= int(problem.support_slots[best_v])
     obj = float(problem.nominal_utility @ x) if problem.n_vars > 0 else 0.0
@@ -712,6 +772,7 @@ def solve_nominal_milp(
             n_binary_vars_after_prune=0,
         )
 
+    row_to_ent, _, _ = _entity_groups(problem)
     A, ub = _build_base_constraint_matrix(problem, rem, max_budget, max_slots)
     u_sub = u_vec[rem]
     y, status, raw_code, lb_min, gap_pct = _solve_certified_milp(
@@ -721,7 +782,7 @@ def solve_nominal_milp(
         lb_vars=np.zeros(m, dtype=float),
         ub_vars=np.ones(m, dtype=float),
         n_binary=m,
-        var_customers=problem.var_customer[rem],
+        var_customers=row_to_ent[problem.var_customer[rem]],
         obj_const=-fixed_u,
         mip_rel_gap=mip_rel_gap,
         time_limit=time_limit,
@@ -992,6 +1053,7 @@ def solve_cvar_utility(
     A_all = sparse.vstack([A_top, A_bot], format="csc")
     ub_all = np.concatenate([ub_base, fixed_scen_u])
 
+    row_to_ent, _, _ = _entity_groups(problem)
     y, status, raw_code, lb_min, gap_pct = _solve_certified_milp(
         c_obj=c_obj,
         A_all=A_all,
@@ -999,7 +1061,7 @@ def solve_cvar_utility(
         lb_vars=lb,
         ub_vars=ub_vars,
         n_binary=m,
-        var_customers=problem.var_customer[rem],
+        var_customers=row_to_ent[problem.var_customer[rem]],
         obj_const=-(1.0 - cvar_weight) * fixed_mean,
         mip_rel_gap=mip_rel_gap,
         time_limit=time_limit,
@@ -1114,8 +1176,15 @@ def _elimination_reason(
     if cand.expected_net_benefit_try <= 0.0:
         return "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
 
-    budget_blocked = cand.estimated_cost_try > max_budget + 1e-9 or cand.estimated_cost_try > rem_budget + 1e-9
-    slot_blocked = cand.support_slots_required > max_slots or cand.support_slots_required > rem_slots
+    if chosen is not None and chosen.offer_code == cand.offer_code:
+        return "Seçildi."
+
+    # Bir alternatifin uygulanabilirliği değerlendirilirken seçilen teklifin tükettiği kaynaklar geri kazanılır.
+    avail_budget = rem_budget + (chosen.estimated_cost_try if chosen is not None else 0.0)
+    avail_slots = rem_slots + (chosen.support_slots_required if chosen is not None else 0)
+
+    budget_blocked = cand.estimated_cost_try > max_budget + 1e-9 or cand.estimated_cost_try > avail_budget + 1e-9
+    slot_blocked = cand.support_slots_required > max_slots or cand.support_slots_required > avail_slots
 
     better_than_chosen = (
         chosen is None
@@ -1128,10 +1197,73 @@ def _elimination_reason(
             return "Bütçe sınırı nedeniyle elendi."
         return "Destek kapasitesi dolduğu için elendi."
 
-    if chosen is not None and chosen.offer_code == cand.offer_code:
-        return "Seçildi."
-
     return "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+
+
+def _deduplicate_and_select_latest_snapshots(
+    items: list[dict[str, Any]],
+    bundles: list[dict[str, Any]],
+) -> tuple[int, int]:
+    """Aynı tarihli mükerrer kayıtları reddeder ve her abone için yalnızca en güncel kaydı tutar."""
+    seen_pairs: set[tuple[str, str]] = set()
+    sub_entries: dict[str, list[tuple[int, date | None, str]]] = {}
+    duplicate_rejected = 0
+    historical_skipped = 0
+
+    for idx, item in enumerate(items):
+        rec = item["record"]
+        sub_id = str(rec.get("subscriber_id") or "").strip()
+        snap_str = str(rec.get("snapshot_date") or "").strip()
+        if not sub_id:
+            continue
+
+        if snap_str and (sub_id, snap_str) in seen_pairs:
+            duplicate_rejected += 1
+            bundles[idx] = {
+                "status": "duplicate_snapshot",
+                "invalid_reason": (
+                    f"Aynı abone ('{sub_id}') ve aynı kayıt tarihi ('{snap_str}') "
+                    "için mükerrer kayıt reddedildi."
+                ),
+                "subscriber_economic_value_try": bundles[idx]["subscriber_economic_value_try"],
+                "signals": bundles[idx]["signals"],
+                "candidates": [],
+            }
+            continue
+
+        if snap_str:
+            seen_pairs.add((sub_id, snap_str))
+
+        try:
+            snap_dt: date | None = date.fromisoformat(snap_str) if snap_str else None
+        except ValueError:
+            snap_dt = None
+        sub_entries.setdefault(sub_id, []).append((idx, snap_dt, snap_str))
+
+    for sub_id, entries in sub_entries.items():
+        if len(entries) <= 1:
+            continue
+        latest_idx, _, latest_str = max(
+            entries,
+            key=lambda e: (e[1] if e[1] is not None else date.min, -e[0]),
+        )
+        for idx, _, snap_str in entries:
+            if idx == latest_idx:
+                continue
+            if bundles[idx]["status"] in ("eligible", "no_trigger"):
+                historical_skipped += 1
+                bundles[idx] = {
+                    "status": "historical_snapshot",
+                    "invalid_reason": (
+                        f"Abone '{sub_id}' için daha güncel kayıt ({latest_str}) bulunduğundan "
+                        f"geçmiş tarihli ({snap_str}) kayda müdahale önerilmedi."
+                    ),
+                    "subscriber_economic_value_try": bundles[idx]["subscriber_economic_value_try"],
+                    "signals": bundles[idx]["signals"],
+                    "candidates": [],
+                }
+
+    return duplicate_rejected, historical_skipped
 
 
 def optimize_interventions(
@@ -1163,7 +1295,14 @@ def optimize_interventions(
         )
         for item in items
     ]
-    problem, var_to_offer = build_optimization_problem(bundles)
+    duplicate_rejected_count, historical_skipped_count = _deduplicate_and_select_latest_snapshots(
+        items, bundles
+    )
+    subscriber_ids = tuple(
+        str(item["record"].get("subscriber_id") or "").strip() or f"__row_{i}"
+        for i, item in enumerate(items)
+    )
+    problem, var_to_offer = build_optimization_problem(bundles, subscriber_ids=subscriber_ids)
 
     t0 = time.perf_counter()
     legacy_rationales: dict[int, str] = {}
@@ -1241,6 +1380,14 @@ def optimize_interventions(
         if bundle["status"] != "eligible":
             no_eligible_count += 1
             reason_msg = str(bundle["invalid_reason"] or NO_INTERVENTION_MESSAGE)
+            special_impact: str | None = None
+            if bundle["status"] == "historical_snapshot":
+                special_impact = (
+                    "Abone başına en fazla bir müdahale kuralı gereği yalnızca en güncel kayıt "
+                    "optimizasyona dahil edildi."
+                )
+            elif bundle["status"] == "duplicate_snapshot":
+                special_impact = "Aynı tarihli mükerrer abone kaydı reddedildi."
             recommendations.append(
                 {
                     "has_recommendation": False,
@@ -1256,7 +1403,7 @@ def optimize_interventions(
                     "rationale": reason_msg,
                     "selection_method": selection_method,
                     "constraint_applied": False,
-                    "constraint_impact": None,
+                    "constraint_impact": special_impact,
                     "evaluated_alternatives": [],
                     "eliminated_alternatives": [],
                     "message": reason_msg,
@@ -1277,8 +1424,10 @@ def optimize_interventions(
             constraint_applied = True
             constraint_impact = "Bütçe veya destek kapasitesi sınırı nedeniyle sıfır maliyetli kullanım rehberine uyarlandı."
         elif best_pos is not None and (chosen_cand is None or chosen_cand.offer_code != best_pos.offer_code):
-            b_block = best_pos.estimated_cost_try > max_budget + 1e-9 or best_pos.estimated_cost_try > remaining_budget + 1e-9
-            s_block = best_pos.support_slots_required > max_slots or best_pos.support_slots_required > remaining_slots
+            avail_budget = remaining_budget + (chosen_cand.estimated_cost_try if chosen_cand is not None else 0.0)
+            avail_slots = remaining_slots + (chosen_cand.support_slots_required if chosen_cand is not None else 0)
+            b_block = best_pos.estimated_cost_try > max_budget + 1e-9 or best_pos.estimated_cost_try > avail_budget + 1e-9
+            s_block = best_pos.support_slots_required > max_slots or best_pos.support_slots_required > avail_slots
             if b_block and s_block:
                 constraint_applied = True
                 constraint_impact = (
@@ -1404,7 +1553,10 @@ def optimize_interventions(
         "total_expected_net_benefit_try": round(total_expected_net_benefit, 2),
         "skipped_negative_net_benefit_count": skipped_negative_ev_count,
         "no_eligible_offer_count": no_eligible_count,
+        "duplicate_snapshot_rejected_count": duplicate_rejected_count,
+        "historical_snapshots_skipped_count": historical_skipped_count,
         "constraint_violations": audit["total_violations"],
+        "duplicate_subscriber_violation": audit["duplicate_subscriber_violation"],
         "negative_utility_assignments": audit["negative_utility_assignments"],
         "solve_ms": round(outcome.solve_ms, 3),
         "economic_assumptions": {

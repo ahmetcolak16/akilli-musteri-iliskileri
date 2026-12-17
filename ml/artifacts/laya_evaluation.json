@@ -3,8 +3,8 @@
   "revision": "1720e3e",
   "device": "cpu",
   "eval_count": 120,
-  "elapsed_sec": 26.337,
-  "ms_per_message": 219.47,
+  "elapsed_sec": 22.673,
+  "ms_per_message": 188.94,
   "category_metrics": {
     "macro_f1": 0.8062,
     "accuracy": 0.8083,
@@ -70,20 +70,20 @@
     ]
   },
   "cancellation_intent_metrics": {
-    "macro_f1": 0.9026,
-    "accuracy": 0.9083,
+    "macro_f1": 0.8965,
+    "accuracy": 0.9,
     "labels": [
       "Evet",
       "Hayır"
     ],
     "confusion_matrix": [
       [
-        40,
-        9
+        43,
+        6
       ],
       [
-        2,
-        69
+        6,
+        65
       ]
     ]
   },
@@ -128,8 +128,8 @@
   "holdout_evaluation": {
     "dataset": "data/eval/support_messages_holdout_eval.csv",
     "eval_count": 120,
-    "elapsed_sec": 26.17,
-    "ms_per_message": 218.08,
+    "elapsed_sec": 15.376,
+    "ms_per_message": 128.13,
     "category_metrics": {
       "macro_f1": 0.7587,
       "accuracy": 0.7583,
@@ -195,20 +195,20 @@
       ]
     },
     "cancellation_intent_metrics": {
-      "macro_f1": 0.9034,
-      "accuracy": 0.9083,
+      "macro_f1": 0.8875,
+      "accuracy": 0.8917,
       "labels": [
         "Evet",
         "Hayır"
       ],
       "confusion_matrix": [
         [
-          41,
-          8
+          42,
+          7
         ],
         [
-          3,
-          68
+          6,
+          65
         ]
       ]
     },

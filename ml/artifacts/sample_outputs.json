@@ -26,9 +26,12 @@
       "total_expected_net_benefit_try": 1091.31,
       "skipped_negative_net_benefit_count": 2,
       "no_eligible_offer_count": 6,
+      "duplicate_snapshot_rejected_count": 0,
+      "historical_snapshots_skipped_count": 0,
       "constraint_violations": 0,
+      "duplicate_subscriber_violation": 0,
       "negative_utility_assignments": 0,
-      "solve_ms": 1.161,
+      "solve_ms": 1.131,
       "economic_assumptions": {
         "gross_contribution_margin": 0.75,
         "retention_horizon_months": 3.0,
@@ -47,7 +50,7 @@
       "followup_window_start_rule": null,
       "followup_window_days": null
     },
-    "elapsed_ms": 16871.49
+    "elapsed_ms": 9380.27
   },
   "demo_small_examples": {
     "high_risk_with_cancel_message": {
@@ -122,7 +125,7 @@
             "İptal Talebi": 0.9815,
             "Diğer": 0.0185
           },
-          "cancellation_intent_probability": 0.9112,
+          "cancellation_intent_probability": 0.9815,
           "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
         },
         "error": null
@@ -207,9 +210,9 @@
             "support_opportunity_cost_try": 49.0,
             "ops_cost_try": 0.0,
             "total_economic_cost_try": 101.35,
-            "estimated_effectiveness": 0.4884,
-            "expected_retention_gain": 0.3305,
-            "expected_net_benefit_try": 158.16,
+            "estimated_effectiveness": 0.4743,
+            "expected_retention_gain": 0.3209,
+            "expected_net_benefit_try": 150.68,
             "rationale": "Yüksek ayrılma riski, destek mesajındaki iptal niyeti/talebi ve Standard paket önceliği nedeniyle birebir temsilci görüşmesi ve %15 indirim önerildi.",
             "eligibility_reason": "Standard paket önceliği ve yüksek/orta risk veya iptal sinyali nedeniyle uygun.",
             "selected": false,
@@ -236,7 +239,7 @@
           {
             "offer_code": "vip_retention_bundle",
             "offer_title": "Özel Müşteri Temsilcisi Görüşmesi + %15 İndirim",
-            "expected_net_benefit_try": 158.16,
+            "expected_net_benefit_try": 150.68,
             "estimated_cost_try": 52.35,
             "support_slots_required": 1,
             "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
@@ -317,7 +320,7 @@
             "İptal Talebi": 0.9982,
             "Diğer": 0.0018
           },
-          "cancellation_intent_probability": 0.9854,
+          "cancellation_intent_probability": 0.9982,
           "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
         },
         "error": null
@@ -402,9 +405,9 @@
             "support_opportunity_cost_try": 49.0,
             "ops_cost_try": 0.0,
             "total_economic_cost_try": 138.85,
-            "estimated_effectiveness": 0.4884,
-            "expected_retention_gain": 0.2227,
-            "expected_net_benefit_try": 161.36,
+            "estimated_effectiveness": 0.4743,
+            "expected_retention_gain": 0.2163,
+            "expected_net_benefit_try": 152.7,
             "rationale": "Orta düzey ayrılma riski, destek mesajındaki iptal niyeti/talebi ve Premium paket önceliği nedeniyle birebir temsilci görüşmesi ve %15 indirim önerildi.",
             "eligibility_reason": "Premium paket önceliği ve yüksek/orta risk veya iptal sinyali nedeniyle uygun.",
             "selected": false,
@@ -431,7 +434,7 @@
           {
             "offer_code": "vip_retention_bundle",
             "offer_title": "Özel Müşteri Temsilcisi Görüşmesi + %15 İndirim",
-            "expected_net_benefit_try": 161.36,
+            "expected_net_benefit_try": 152.7,
             "estimated_cost_try": 89.85,
             "support_slots_required": 1,
             "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
@@ -666,7 +669,7 @@
             "İptal Talebi": 0.0004,
             "Diğer": 0.1919
           },
-          "cancellation_intent_probability": 0.0011,
+          "cancellation_intent_probability": 0.0004,
           "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
         },
         "error": null
@@ -714,9 +717,9 @@
             "support_opportunity_cost_try": 0.0,
             "ops_cost_try": 0.0,
             "total_economic_cost_try": 39.8,
-            "estimated_effectiveness": 0.2096,
+            "estimated_effectiveness": 0.2072,
             "expected_retention_gain": 0.0074,
-            "expected_net_benefit_try": -36.47,
+            "expected_net_benefit_try": -36.51,
             "rationale": "Düşük ayrılma riski değerlendirmesi nedeniyle aboneliği korumaya yönelik %20 tutundurma indirimi önerildi.",
             "eligibility_reason": "Destek kapasitesi gerektirmeyen fiyat indirimi alternatifi olarak uygun.",
             "selected": false,
@@ -751,7 +754,7 @@
           {
             "offer_code": "retention_discount",
             "offer_title": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
-            "expected_net_benefit_try": -36.47,
+            "expected_net_benefit_try": -36.51,
             "estimated_cost_try": 39.8,
             "support_slots_required": 0,
             "elimination_reason": "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
@@ -836,7 +839,7 @@
             "İptal Talebi": 0.0004,
             "Diğer": 0.1919
           },
-          "cancellation_intent_probability": 0.0011,
+          "cancellation_intent_probability": 0.0004,
           "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
         },
         "error": null
@@ -884,9 +887,9 @@
             "support_opportunity_cost_try": 0.0,
             "ops_cost_try": 0.0,
             "total_economic_cost_try": 39.8,
-            "estimated_effectiveness": 0.2096,
+            "estimated_effectiveness": 0.2072,
             "expected_retention_gain": 0.0074,
-            "expected_net_benefit_try": -36.47,
+            "expected_net_benefit_try": -36.51,
             "rationale": "Düşük ayrılma riski değerlendirmesi nedeniyle aboneliği korumaya yönelik %20 tutundurma indirimi önerildi.",
             "eligibility_reason": "Destek kapasitesi gerektirmeyen fiyat indirimi alternatifi olarak uygun.",
             "selected": false,
@@ -921,7 +924,7 @@
           {
             "offer_code": "retention_discount",
             "offer_title": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
-            "expected_net_benefit_try": -36.47,
+            "expected_net_benefit_try": -36.51,
             "estimated_cost_try": 39.8,
             "support_slots_required": 0,
             "elimination_reason": "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
@@ -1161,7 +1164,7 @@
             "İptal Talebi": 0.9982,
             "Diğer": 0.0018
           },
-          "cancellation_intent_probability": 0.9854,
+          "cancellation_intent_probability": 0.9982,
           "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
         },
         "error": null
@@ -1221,7 +1224,7 @@
             "İptal Talebi": 0.9982,
             "Diğer": 0.0018
           },
-          "cancellation_intent_probability": 0.9854,
+          "cancellation_intent_probability": 0.9982,
           "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
         },
         "error": null
@@ -1256,8 +1259,8 @@
     "total_expected_net_benefit_try": 19298.29,
     "used_budget_try": 2489.4,
     "used_support_slots": 15,
-    "optimizer_solve_ms": 24.072,
-    "total_elapsed_sec": 6.184,
+    "optimizer_solve_ms": 18.364,
+    "total_elapsed_sec": 2.532,
     "nfr_002_target_sec": 60.0,
     "nfr_002_passed": true
   },
@@ -1270,10 +1273,18 @@
     "total_expected_net_benefit_try": 19331.67,
     "used_budget_try": 2489.4,
     "used_support_slots": 15,
-    "optimizer_solve_ms": 23.737,
-    "total_elapsed_sec": 67.954,
+    "optimizer_solve_ms": 21.051,
+    "run_count": 3,
+    "run_elapsed_secs": [
+      27.016,
+      27.091,
+      27.094
+    ],
+    "median_elapsed_sec": 27.091,
+    "max_elapsed_sec": 27.094,
+    "total_elapsed_sec": 27.091,
     "nfr_002_target_sec": 60.0,
-    "nfr_002_passed": false
+    "nfr_002_passed": true
   },
   "legacy_vs_value_cost_1000_comparison": {
     "budget_2500_slots_15": {
@@ -1282,11 +1293,11 @@
         "remaining_budget_try": 1692.4,
         "used_support_slots": 15,
         "recommendations_created": 615,
-        "total_expected_net_benefit_try": 14169.89,
-        "downgraded_due_to_constraints": 502,
+        "total_expected_net_benefit_try": 14169.8,
+        "downgraded_due_to_constraints": 501,
         "constraint_violations": 0,
         "negative_utility_assignments": 91,
-        "solve_ms": 10.597
+        "solve_ms": 7.767
       },
       "value_cost_greedy": {
         "used_budget_try": 2489.4,
@@ -1297,7 +1308,7 @@
         "downgraded_due_to_constraints": 360,
         "constraint_violations": 0,
         "negative_utility_assignments": 0,
-        "solve_ms": 23.791
+        "solve_ms": 22.072
       }
     },
     "budget_5000_slots_15": {
@@ -1306,11 +1317,11 @@
         "remaining_budget_try": 4192.4,
         "used_support_slots": 15,
         "recommendations_created": 615,
-        "total_expected_net_benefit_try": 14169.89,
-        "downgraded_due_to_constraints": 502,
+        "total_expected_net_benefit_try": 14169.8,
+        "downgraded_due_to_constraints": 501,
         "constraint_violations": 0,
         "negative_utility_assignments": 91,
-        "solve_ms": 11.64
+        "solve_ms": 5.922
       },
       "value_cost_greedy": {
         "used_budget_try": 4990.8,
@@ -1321,7 +1332,7 @@
         "downgraded_due_to_constraints": 360,
         "constraint_violations": 0,
         "negative_utility_assignments": 0,
-        "solve_ms": 26.06
+        "solve_ms": 14.922
       }
     }
   }

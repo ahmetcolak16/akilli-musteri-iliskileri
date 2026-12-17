@@ -15,6 +15,7 @@ from ml.analyzer import SubscriberAnalyzer
 from ml.churn_service import ChurnPredictor
 from ml.interventions import (
     NO_INTERVENTION_MESSAGE,
+    CandidateOffer,
     ScenarioConstraints,
     build_candidate_offers,
     recommend_batch,
@@ -23,10 +24,13 @@ from ml.laya_classifier import CLASSIFICATION_FAILED_STATUS, LayaSupportClassifi
 from ml.loyalty import compute_loyalty_indicators
 from ml.optimizer import (
     OptimizationProblem,
+    _elimination_reason,
     audit_allocation_constraints,
+    build_optimization_problem,
     optimize_interventions,
     solve_cvar_utility,
     solve_nominal_milp,
+    solve_risk_priority_multi_offer,
     solve_robust_bertsimas_sim,
     solve_value_cost_greedy,
 )
@@ -508,3 +512,173 @@ def test_optimization_benchmark_artifact_valid() -> None:
             assert sec[m]["constraint_violations"] == 0
 
     assert data["normal_scenario_S1"]["B3_ValueCostGreedy"]["total_expected_net_benefit_try"] > data["normal_scenario_S1"]["B1_LegacyRiskRule"]["total_expected_net_benefit_try"]
+
+
+def test_same_subscriber_multiple_snapshots_and_same_date_duplicates_all_methods() -> None:
+    """Aynı aboneye birden fazla müdahale atanmaması ve aynı tarihli mükerrerlerin tüm yöntemlerde reddedilmesi."""
+    item_older = _make_item(sub_id="SUB-DUP-001", plan="Premium", churn_prob=0.85, risk_level="Yüksek")
+    item_older["record"]["snapshot_date"] = "2026-10-01"
+    item_older["record"]["last_login_at"] = "2026-09-25T10:00:00Z"
+    item_older["loyalty"] = compute_loyalty_indicators(item_older["record"])
+
+    item_latest = _make_item(sub_id="SUB-DUP-001", plan="Premium", churn_prob=0.85, risk_level="Yüksek")
+    item_latest["record"]["snapshot_date"] = "2026-11-15"
+    item_latest["record"]["last_login_at"] = "2026-11-10T10:00:00Z"
+    item_latest["loyalty"] = compute_loyalty_indicators(item_latest["record"])
+
+    item_same_date_dup = _make_item(sub_id="SUB-DUP-001", plan="Premium", churn_prob=0.85, risk_level="Yüksek")
+    item_same_date_dup["record"]["snapshot_date"] = "2026-11-15"
+    item_same_date_dup["record"]["last_login_at"] = "2026-11-10T10:00:00Z"
+    item_same_date_dup["loyalty"] = compute_loyalty_indicators(item_same_date_dup["record"])
+
+    item_other = _make_item(sub_id="SUB-OTHER-002", plan="Premium", churn_prob=0.85, risk_level="Yüksek")
+    item_other["record"]["snapshot_date"] = "2026-11-15"
+    item_other["record"]["last_login_at"] = "2026-11-10T10:00:00Z"
+    item_other["loyalty"] = compute_loyalty_indicators(item_other["record"])
+
+    items = [item_older, item_latest, item_same_date_dup, item_other]
+    cfg = ScenarioConstraints(max_budget_try=2500.0, max_support_slots=10)
+
+    for method in ("value_cost_greedy", "risk_priority_multi_offer", "nominal_milp", "legacy_risk_rule"):
+        recs, summary = optimize_interventions(items, constraints=cfg, selection_method=method)
+        assert len(recs) == 4
+        assert summary["duplicate_snapshot_rejected_count"] == 1
+        assert summary["historical_snapshots_skipped_count"] == 1
+        assert summary["duplicate_subscriber_violation"] == 0
+        assert summary["constraint_violations"] == 0
+
+        # Eski kayıt (indeks 0) ve aynı tarihli mükerrer (indeks 2) müdahale almamalı
+        assert recs[0]["has_recommendation"] is False
+        assert recs[2]["has_recommendation"] is False
+        assert "mükerrer" in str(recs[2]["constraint_impact"]).lower()
+
+        # En güncel kayıt (indeks 1) ve diğer abone (indeks 3) en fazla 1'er müdahale almalı
+        dup_sub_chosen = [r for r in recs[:3] if r["has_recommendation"]]
+        assert len(dup_sub_chosen) <= 1
+        if dup_sub_chosen:
+            assert dup_sub_chosen[0] is recs[1]
+
+    # Tek argümanlı build_optimization_problem(bundles) çağrısında da subscriber_id otomatik yayılmalı
+    bundles = [
+        build_candidate_offers(it["record"], it["churn"], it["loyalty"], it["laya"], cfg)
+        for it in (item_older, item_latest, item_other)
+    ]
+    prob, _ = build_optimization_problem(bundles)
+    assert prob.subscriber_ids == ("SUB-DUP-001", "SUB-DUP-001", "SUB-OTHER-002")
+    U_plan = np.repeat(prob.nominal_utility.reshape(1, -1), 4, axis=0)
+    d_dev = 0.25 * prob.nominal_utility
+    p_hat = np.array([0.85, 0.85, 0.85], dtype=float)
+    plan_prices = np.array([499.0, 499.0, 499.0], dtype=float)
+
+    sol_outputs = [
+        solve_value_cost_greedy(prob, max_budget=2500.0, max_slots=10),
+        solve_risk_priority_multi_offer(prob, p_hat, plan_prices, max_budget=2500.0, max_slots=10),
+        solve_nominal_milp(prob, max_budget=2500.0, max_slots=10),
+        solve_robust_bertsimas_sim(prob, prob.nominal_utility, d_dev, max_budget=2500.0, max_slots=10, gamma=1.0),
+        solve_cvar_utility(prob, U_plan, max_budget=2500.0, max_slots=10, alpha_tail=0.25, cvar_weight=0.25),
+    ]
+    for sol in sol_outputs:
+        audit = audit_allocation_constraints(
+            sol.chosen_vars, prob, max_budget=2500.0, max_slots=10, utility_vec=prob.nominal_utility
+        )
+        assert audit["duplicate_subscriber_violation"] == 0
+        assert audit["multi_offer_violation"] == 0
+        assert audit["total_violations"] == 0
+
+    # Negatif denetim doğrulaması: aynı subscriber_id'nin iki kaydına zorla seçim yapıldığında ihlal yakalanmalı
+    forced_x = np.zeros(prob.n_vars, dtype=int)
+    forced_x[prob.customer_vars[0][0]] = 1
+    forced_x[prob.customer_vars[1][0]] = 1
+    forced_audit = audit_allocation_constraints(forced_x, prob, max_budget=2500.0, max_slots=10)
+    assert forced_audit["duplicate_subscriber_violation"] == 1
+    assert forced_audit["total_violations"] >= 1
+
+
+def test_elimination_reason_accounts_for_recovered_resources() -> None:
+    """Seçilen teklifin tükettiği kaynak geri kazanıldığında uygulanabilir alternatiflere yanlış bütçe/kapasite elenme nedeni verilmemeli."""
+    def _cand(code: str, title: str, cost: float, slots: int, benefit: float) -> CandidateOffer:
+        return CandidateOffer(
+            offer_code=code,
+            offer_title=title,
+            estimated_cost_try=cost,
+            support_slots_required=slots,
+            support_opportunity_cost_try=float(slots * 49.0),
+            ops_cost_try=0.0,
+            total_economic_cost_try=round(cost + slots * 49.0, 2),
+            estimated_effectiveness=0.35,
+            expected_retention_gain=0.25,
+            expected_net_benefit_try=benefit,
+            rationale="Test teklifi",
+            eligibility_reason="Test uygunluğu",
+        )
+
+    # 1a. Doğrudan slot geri kazanımı: seçilen 1 slot kullanıyor (rem_slots=0), aday da 1 slot istiyor ve bütçesi/slotu geri kazanılınca sığıyor
+    cand_higher = _cand("vip_retention_bundle", "VIP Paket", cost=74.85, slots=1, benefit=310.0)
+    chosen_slot = _cand("flexible_payment_plan", "Esnek Ödeme", cost=0.0, slots=1, benefit=250.0)
+    reason_slot = _elimination_reason(
+        cand=cand_higher,
+        chosen=chosen_slot,
+        rem_budget=100.0,
+        rem_slots=0,
+        max_budget=100.0,
+        max_slots=1,
+    )
+    assert "kapasite" not in reason_slot.lower()
+    assert "bütçe" not in reason_slot.lower()
+    assert "verimliliği" in reason_slot.lower() or "faydası" in reason_slot.lower()
+
+    # 1b. Doğrudan bütçe geri kazanımı: seçilen 99.80 TL kullanıyor (rem_budget=0.20), adayın 74.85 TL maliyeti bütçe geri kazanılınca sığıyor
+    chosen_budget = _cand("retention_discount", "%20 İndirim", cost=99.80, slots=0, benefit=220.0)
+    reason_budget = _elimination_reason(
+        cand=cand_higher,
+        chosen=chosen_budget,
+        rem_budget=0.20,
+        rem_slots=1,
+        max_budget=100.0,
+        max_slots=1,
+    )
+    assert "bütçe" not in reason_budget.lower()
+    assert "kapasite" not in reason_budget.lower()
+    assert "verimliliği" in reason_budget.lower() or "faydası" in reason_budget.lower()
+
+    # 1c. Gerçek kaynak blokajı kontrolü: seçilen kaynak geri kazanılsa bile kalan+geri kazanılan yetersizse doğru blok nedeni dönmeli
+    chosen_small = _cand("guided_reengagement", "Kullanım Rehberi", cost=0.0, slots=0, benefit=100.0)
+    reason_blocked = _elimination_reason(
+        cand=cand_higher,
+        chosen=chosen_small,
+        rem_budget=50.0,
+        rem_slots=0,
+        max_budget=100.0,
+        max_slots=1,
+    )
+    assert "bütçe" in reason_blocked.lower()
+    assert "kapasite" in reason_blocked.lower()
+
+    # 2. Uçtan uca optimize_interventions entegrasyon kontrolü
+    item = _make_item(
+        sub_id="SUB-REC-01",
+        plan="Premium",
+        churn_prob=0.85,
+        risk_level="Yüksek",
+        late_90d=2,
+        due_90d=3,
+        msg_cat="İptal Talebi",
+        cancel_intent="Evet",
+    )
+    cfg = ScenarioConstraints(max_budget_try=100.0, max_support_slots=1)
+    recs, summary = optimize_interventions([item], constraints=cfg, selection_method="value_cost_greedy")
+    rec = recs[0]
+    assert rec["has_recommendation"] is True
+    avail_b = float(summary["remaining_budget_try"]) + float(rec["estimated_cost_try"])
+    avail_s = int(summary["remaining_support_slots"]) + int(rec["support_slots_required"])
+    for alt in rec["eliminated_alternatives"]:
+        if (
+            alt["expected_net_benefit_try"] > 0.0
+            and alt["estimated_cost_try"] <= 100.0 + 1e-9
+            and alt["estimated_cost_try"] <= avail_b + 1e-9
+            and alt["support_slots_required"] <= 1
+            and alt["support_slots_required"] <= avail_s
+        ):
+            assert "bütçe" not in alt["elimination_reason"].lower()
+            assert "kapasite" not in alt["elimination_reason"].lower()
+            assert "verimliliği" in alt["elimination_reason"].lower() or "faydası" in alt["elimination_reason"].lower()

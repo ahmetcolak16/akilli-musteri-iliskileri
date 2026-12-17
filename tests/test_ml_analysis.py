@@ -432,7 +432,13 @@ def test_sample_outputs_consistency_and_diverse_benchmark() -> None:
     diverse_bench = bundle["batch_1000_diverse_benchmark"]
     assert diverse_bench["unique_non_empty_messages"] >= 200
     assert diverse_bench["optimizer_solve_ms"] <= 1000.0
-    assert diverse_bench["total_elapsed_sec"] > 0.0
+    assert diverse_bench["run_count"] >= 3
+    assert len(diverse_bench["run_elapsed_secs"]) >= 3
+    assert diverse_bench["median_elapsed_sec"] > 0.0
+    assert diverse_bench["max_elapsed_sec"] >= diverse_bench["median_elapsed_sec"]
+    assert diverse_bench["median_elapsed_sec"] <= 60.0
+    assert diverse_bench["max_elapsed_sec"] <= 60.0
+    assert diverse_bench["nfr_002_passed"] is True
 
 
 def test_real_laya_classifier_integration() -> None:

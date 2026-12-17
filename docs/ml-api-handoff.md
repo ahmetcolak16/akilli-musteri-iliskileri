@@ -52,7 +52,10 @@ result = analyzer.analyze_batch(validated_records)
 - **Geçersiz Paket Kontrolü:** Tanınmayan `subscription_plan` değerleri sessizce `199 TL` olarak fiyatlandırılmaz; geçersiz veri olarak reddedilir ve müdahale önerisi üretilmez.
 - **Senaryo Ekonomisi ve Sentetik Etkililik Ayarları (`ScenarioConstraints`):** `gross_contribution_margin=0.75`, `retention_horizon_months=3.0`, `support_slot_opportunity_cost_try=49.0`, `guided_reengagement_ops_cost_try=2.0` ve değiştirilebilir `effectiveness_priors` sözlüğü parametre olarak geçirilebilir.
 - **Sadakat Süresi Kuralı:** `subscription_started_at` yeniden abone olan müşterilerde mevcut kesintisiz ücretli abonelik döneminin başlangıcını gösterdiği için `ml/loyalty.py` bu tarihten itibaren süre hesaplar.
-- **Performans (NFR-002):** `subscribers_1000.csv` (1.000 abone, 212 mesaj / 16 benzersiz) CPU üzerinde **`6,184 saniye`** içinde tamamlanır (sınır: `<= 60 saniye`); değer/maliyet optimizasyonu adımı bu toplamın yalnızca **`~24 ms`** kısmını oluşturur.
+- **Performans (NFR-002):** `subscribers_1000.csv` (1.000 abone, 212 mesaj / 16 benzersiz) CPU üzerinde **`2,532 saniye`** içinde tamamlanır; 212 tamamen benzersiz Türkçe destek mesajlı 1.000 abonelik stres testinde 3 ardışık koşuda **medyan `27,091 saniye`**, **maksimum `27,094 saniye`** ölçülmüştür (sınır: `<= 60 saniye`); değer/maliyet optimizasyonu adımı yalnızca **`~18–21 ms`** sürmektedir.
+- **Benzersiz Abone ve Mükerrer Tarih Kuralı (`ml/optimizer.py`):** Aynı `subscriber_id` için farklı `snapshot_date` kayıtları geldiğinde tüm geçmiş kayıtlar çıktı dizisinde korunur (`has_recommendation=false`), ancak optimizasyona yalnızca en güncel `snapshot_date` kaydı alınarak abone başına en fazla bir müdahale atanır. Aynı `(subscriber_id, snapshot_date)` ikilisine sahip mükerrer kayıtlar ise kontrollü olarak reddedilir.
+- **Geri Kazanılan Kaynakla Elenme Gerekçesi:** Bir abonenin alternatif teklifi elendiğinde veya `constraint_impact` değerlendirildiğinde seçilen teklifin tükettiği bütçe ve destek slotu geri kazanılarak uygunluk kontrolü yapılır; dolayısıyla uygulanabilir olduğu hâlde daha düşük fayda/verimlilik nedeniyle elenen alternatiflere yanlış bütçe/kapasite yetersizliği gerekçesi verilmez.
+- **Kanonik Ar-Ge Kıyaslama Komutu:** `python -m ml.research_benchmark --cohorts 5 --n-rows 1000 --replications 15 --planning-scenarios 40 --budget 2500.0 --slots 15 --seed 42` (varsayılan `python -m ml.research_benchmark --seed 42`).
 - **Toplu Çıkarım Hizalama Garantisi:** Laya toplu tahmin beklenenden az çıktı döndürse bile tekil yedek çıkarıma düşülür; hiçbir abone düşürülmez, girdi-çıktı sayısı her zaman birebir eşleşir.
 - **Sadakat Giriş Doğrulaması:** Geçersiz kayıtlar (ör. `late_payments_last_90d > payments_due_last_90d`) `validate_subscriber_row` ile reddedilir ve sahte puan yerine `loyalty.status = "failed"` döner.
 
@@ -253,9 +256,12 @@ result = analyzer.analyze_batch(validated_records)
   "total_expected_net_benefit_try": 1091.31,
   "skipped_negative_net_benefit_count": 2,
   "no_eligible_offer_count": 6,
+  "duplicate_snapshot_rejected_count": 0,
+  "historical_snapshots_skipped_count": 0,
   "constraint_violations": 0,
+  "duplicate_subscriber_violation": 0,
   "negative_utility_assignments": 0,
-  "solve_ms": 1.161
+  "solve_ms": 1.131
 }
 ```
 

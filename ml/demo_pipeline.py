@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import json
+import statistics
 import time
 from pathlib import Path
 from typing import Any
@@ -144,9 +145,15 @@ def run_demo() -> dict[str, Any]:
 
     diverse_rows_1000 = _build_diverse_1000_rows(rows_1000)
     diverse_unique_count = _unique_non_empty_messages(diverse_rows_1000)
-    t1 = time.perf_counter()
-    diverse_1000_output = analyzer.analyze_batch(diverse_rows_1000)
-    diverse_1000_sec = round(time.perf_counter() - t1, 3)
+    diverse_elapsed_runs: list[float] = []
+    diverse_1000_output: dict[str, Any] = {}
+    for _ in range(3):
+        t1 = time.perf_counter()
+        diverse_1000_output = analyzer.analyze_batch(diverse_rows_1000)
+        diverse_elapsed_runs.append(round(time.perf_counter() - t1, 3))
+    diverse_median_sec = round(float(statistics.median(diverse_elapsed_runs)), 3)
+    diverse_max_sec = round(max(diverse_elapsed_runs), 3)
+    diverse_1000_sec = diverse_median_sec
 
     # Aynı 1.000 abone üzerinde eski kural motoru vs yeni değer/maliyet optimizasyonu kıyaslaması
     items_1000 = [
@@ -217,9 +224,13 @@ def run_demo() -> dict[str, Any]:
             "used_budget_try": diverse_1000_output["summary"]["budget_and_capacity"]["used_budget_try"],
             "used_support_slots": diverse_1000_output["summary"]["budget_and_capacity"]["used_support_slots"],
             "optimizer_solve_ms": diverse_1000_output["summary"]["budget_and_capacity"]["solve_ms"],
+            "run_count": len(diverse_elapsed_runs),
+            "run_elapsed_secs": diverse_elapsed_runs,
+            "median_elapsed_sec": diverse_median_sec,
+            "max_elapsed_sec": diverse_max_sec,
             "total_elapsed_sec": diverse_1000_sec,
             "nfr_002_target_sec": 60.0,
-            "nfr_002_passed": diverse_1000_sec <= 60.0,
+            "nfr_002_passed": diverse_max_sec <= 60.0,
         },
         "legacy_vs_value_cost_1000_comparison": budget_regime_comparison,
     }

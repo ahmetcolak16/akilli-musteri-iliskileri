@@ -322,12 +322,14 @@ def build_candidate_offers(
     nlp_posterior: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Tek bir abone için uygun müdahale alternatiflerini ve beklenen net faydalarını üretir."""
+    sub_id_val = str(record.get("subscriber_id") or "").strip() or None
     if (
         churn_result.get("status") != "completed"
         or churn_result.get("churn_probability") is None
         or loyalty_result.get("status") != "completed"
     ):
         return {
+            "subscriber_id": sub_id_val,
             "status": "invalid",
             "invalid_reason": "Risk veya sadakat değerlendirmesi tamamlanamadığı için müdahale önerisi üretilmedi.",
             "subscriber_economic_value_try": 0.0,
@@ -338,6 +340,7 @@ def build_candidate_offers(
     plan = str(record.get("subscription_plan") or "").strip()
     if plan not in constraints.plan_monthly_prices:
         return {
+            "subscriber_id": sub_id_val,
             "status": "invalid",
             "invalid_reason": f"Geçersiz veya tanımlı olmayan abonelik paketi: '{plan}'.",
             "subscriber_economic_value_try": 0.0,
@@ -359,6 +362,7 @@ def build_candidate_offers(
         ctx["has_cancel_signal"] or ctx["has_tech_issue"] or ctx["has_payment_issue"]
     ):
         return {
+            "subscriber_id": sub_id_val,
             "status": "no_trigger",
             "invalid_reason": NO_INTERVENTION_MESSAGE,
             "subscriber_economic_value_try": sub_value_try,
@@ -482,6 +486,7 @@ def build_candidate_offers(
         )
 
     return {
+        "subscriber_id": sub_id_val,
         "status": "eligible",
         "invalid_reason": None,
         "subscriber_economic_value_try": sub_value_try,
