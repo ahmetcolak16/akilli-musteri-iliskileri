@@ -205,21 +205,22 @@ try {
     Write-Host " -> Yeni izole test veritabanı oluşturuluyor: $TestDb"
     New-RunOwnedDatabase -DbName $TestDb
 
-    Write-Host "=== [2/6] Şema, sınırlı uygulama rolü ve V001..V004 migration dosyaları uygulanıyor ===" -ForegroundColor Cyan
+    Write-Host "=== [2/6] Şema, sınırlı uygulama rolü ve V001..V005 migration dosyaları uygulanıyor ===" -ForegroundColor Cyan
     $adminFiles = @(
         "database\01_schema.sql",
         "database\02_app_role.sql",
         "database\migrations\V001__users_and_system_settings.sql",
         "database\migrations\V002__analysis_runs_and_results.sql",
         "database\migrations\V003__interventions_decisions_and_outcomes.sql",
-        "database\migrations\V004__experiment_runs_and_results.sql"
+        "database\migrations\V004__experiment_runs_and_results.sql",
+        "database\migrations\V005__shared_contract_alignment.sql"
     )
     foreach ($f in $adminFiles) {
         Write-Host " -> Uygulanıyor ($AdminUser): $f"
         Invoke-Psql -User $AdminUser -Database $TestDb -File $f
     }
 
-    Write-Host "=== [3/6] Uygulama rolü ($AppUser) ile TC-DB-01..26 ve TC-DB-29..31 doğrulama testleri ===" -ForegroundColor Cyan
+    Write-Host "=== [3/6] Uygulama rolü ($AppUser) ile TC-DB-01..26, TC-DB-29..31 ve TC-DB-33..37 doğrulama testleri ===" -ForegroundColor Cyan
     $appFiles = @(
         "database\03_seed_a001.sql",
         "database\04_verify_schema_and_negative_cases.sql",
@@ -258,11 +259,16 @@ BEGIN
     VALUES (
         'RUN-BACKUP-001', 'SNAP-2026-12-07', 'completed',
         TIMESTAMPTZ '2026-12-16T09:00:00Z', TIMESTAMPTZ '2026-12-16T09:00:02Z', 1850,
-        1, 'random_forest_calibrated', '1.0.0', 'convaiinnovations/laya-multilingual@1720e3e',
+        1, 'LogisticRegression', '1.0.0', 'convaiinnovations/laya-multilingual@1720e3e',
         'value_cost_greedy', '1.1.0',
         1000.00, 5, v_off_id
     )
     RETURNING id INTO v_run_id;
+
+    INSERT INTO public.analysis_run_subscribers (
+        analysis_run_id, subscriber_record_id, source_row, import_order
+    )
+    VALUES (v_run_id, v_sub_id, 2, 1);
 
     INSERT INTO public.analysis_results (
         analysis_run_id, subscriber_record_id,
@@ -270,14 +276,14 @@ BEGIN
         loyalty_status, usage_continuity_score, usage_continuity_level, usage_trend,
         subscription_tenure_days, subscription_tenure_level,
         payment_regularity_status, payment_regularity_score, combined_loyalty_score,
-        support_analysis_status
+        support_analysis_status, reviewed_at, reviewed_by_user_id
     )
     VALUES (
         v_run_id, v_sub_id,
         'completed', 0.71200, U&'Y\00FCksek', 'Login drop detected',
-        'completed', 36.00, U&'D\00FC\015F\00FCk', U&'D\00FC\015F\00FC\015F',
+        'completed', 36.00, 'Orta', U&'D\00FC\015F\00FC\015F',
         272, U&'Yerle\015Fik', U&'K\0131smen D\00FCzenli', 66.67, 52.40,
-        U&'Destek mesaj\0131 yok'
+        U&'Destek mesaj\0131 yok', TIMESTAMPTZ '2026-12-16T09:05:00Z', v_off_id
     );
 
     INSERT INTO public.intervention_candidates (
@@ -347,7 +353,9 @@ SELECT
     (SELECT COUNT(*) FROM public.subscribers) || '|' ||
     (SELECT COUNT(*) FROM public.user_accounts) || '|' ||
     (SELECT COUNT(*) FROM public.analysis_runs) || '|' ||
+    (SELECT COUNT(*) FROM public.analysis_run_subscribers) || '|' ||
     (SELECT COUNT(*) FROM public.analysis_results) || '|' ||
+    (SELECT COUNT(*) FROM public.analysis_result_reviews) || '|' ||
     (SELECT COUNT(*) FROM public.intervention_candidates) || '|' ||
     (SELECT COUNT(*) FROM public.intervention_recommendations) || '|' ||
     (SELECT COUNT(*) FROM public.intervention_decisions) || '|' ||
@@ -373,7 +381,9 @@ SELECT
     (SELECT COUNT(*) FROM public.subscribers) || '|' ||
     (SELECT COUNT(*) FROM public.user_accounts) || '|' ||
     (SELECT COUNT(*) FROM public.analysis_runs) || '|' ||
+    (SELECT COUNT(*) FROM public.analysis_run_subscribers) || '|' ||
     (SELECT COUNT(*) FROM public.analysis_results) || '|' ||
+    (SELECT COUNT(*) FROM public.analysis_result_reviews) || '|' ||
     (SELECT COUNT(*) FROM public.intervention_candidates) || '|' ||
     (SELECT COUNT(*) FROM public.intervention_recommendations) || '|' ||
     (SELECT COUNT(*) FROM public.intervention_decisions) || '|' ||
@@ -387,8 +397,8 @@ SELECT
         throw "GERİ YÜKLEME DOĞRULAMA HATASI: Kaynak ($sourceSnapshot) ile geri yüklenen ($restoredSnapshot) tablo sayıları eşleşmiyor!"
     }
 
-    Write-Host "[GEÇTİ] TC-DB-27: pg_dump yedekleme ve yeni veritabanına geri yükleme (12 tablo/görünüm anlık görüntüsü: $restoredSnapshot) akilli_musteri_app rolüyle doğrulandı." -ForegroundColor Green
-    Write-Host "=== [6/6] Tüm veritabanı testleri (TC-DB-01 .. TC-DB-32) %100 BAŞARIYLA TAMAMLANDI ===" -ForegroundColor Green
+    Write-Host "[GEÇTİ] TC-DB-27: pg_dump yedekleme ve yeni veritabanına geri yükleme (14 tablo/görünüm anlık görüntüsü: $restoredSnapshot) akilli_musteri_app rolüyle doğrulandı." -ForegroundColor Green
+    Write-Host "=== [6/6] Tüm veritabanı testleri (TC-DB-01 .. TC-DB-37) %100 BAŞARIYLA TAMAMLANDI ===" -ForegroundColor Green
 }
 finally {
     foreach ($tmpPath in @($BackupFile, $SeedBackupSqlFile, $VerifyRestoreSqlFile)) {

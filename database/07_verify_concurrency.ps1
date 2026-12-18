@@ -15,6 +15,10 @@
 #     - TC-DB-32c: Aynı müdahale önerisine eşzamanlı iki yetkili onayı ->
 #                  yalnızca 1 karar kaydedilir ve kaynak tek kez tüketilir,
 #                  diğeri SQLSTATE 23505 ile reddedilir.
+#     - TC-DB-32d: Kaynaksız rehber (guided_reengagement, 0 TL / 0 hak,
+#                  resource_status='none') önerisine iki ayrı bağlantıdan
+#                  eşzamanlı karar (onay vs ret) -> yalnızca 1 karar kaydedilir,
+#                  resource_status 'none' kalır, diğeri SQLSTATE 23505 ile reddedilir (T5).
 # ============================================================================
 
 [CmdletBinding()]
@@ -217,10 +221,13 @@ DECLARE
     v_s1_id   BIGINT;
     v_s2_id   BIGINT;
     v_s3_id   BIGINT;
+    v_s4_id   BIGINT;
     v_rb_id   BIGINT;
     v_rs_id   BIGINT;
     v_rd_id   BIGINT;
+    v_rg_id   BIGINT;
     v_cd_id   BIGINT;
+    v_cg_id   BIGINT;
 BEGIN
     SELECT id INTO v_off_id FROM public.user_accounts WHERE username = 'yetkili';
 
@@ -233,11 +240,13 @@ BEGIN
     VALUES
         ('CONC-SUB-01', 'Conc Sub 1', DATE '2026-12-07', TIMESTAMPTZ '2026-11-25T10:00:00Z', 3, 11, 45, DATE '2026-01-15', 3, 1, NULL, 'Premium'),
         ('CONC-SUB-02', 'Conc Sub 2', DATE '2026-12-07', TIMESTAMPTZ '2026-11-22T10:00:00Z', 2, 10, 30, DATE '2026-02-10', 3, 1, NULL, 'Standard'),
-        ('CONC-SUB-03', 'Conc Sub 3', DATE '2026-12-07', TIMESTAMPTZ '2026-11-20T10:00:00Z', 1,  9, 20, DATE '2026-03-05', 3, 2, NULL, 'Premium');
+        ('CONC-SUB-03', 'Conc Sub 3', DATE '2026-12-07', TIMESTAMPTZ '2026-11-20T10:00:00Z', 1,  9, 20, DATE '2026-03-05', 3, 2, NULL, 'Premium'),
+        ('CONC-SUB-04', 'Conc Guide', DATE '2026-12-07', TIMESTAMPTZ '2026-11-24T10:00:00Z', 4, 10, 50, DATE '2026-04-01', 3, 1, NULL, 'Basic');
 
     SELECT id INTO v_s1_id FROM public.subscribers WHERE subscriber_id = 'CONC-SUB-01';
     SELECT id INTO v_s2_id FROM public.subscribers WHERE subscriber_id = 'CONC-SUB-02';
     SELECT id INTO v_s3_id FROM public.subscribers WHERE subscriber_id = 'CONC-SUB-03';
+    SELECT id INTO v_s4_id FROM public.subscribers WHERE subscriber_id = 'CONC-SUB-04';
 
     -- 1) TC-DB-32a analizi: Kalan bütçe 100.00 TL, iki adet 80.00 TL aday
     INSERT INTO public.analysis_runs (
@@ -350,6 +359,50 @@ BEGIN
         v_rd_id, v_s3_id, v_cd_id,
         'Concurrent double-approval protection target', 'value_cost_greedy', FALSE, 270.00
     );
+
+    -- 4) TC-DB-32d analizi: Kaynaksız rehber (guided_reengagement, 0 TL / 0 hak) eşzamanlı karar
+    INSERT INTO public.analysis_runs (
+        run_code, dataset_snapshot_id, status, analyzed_subscriber_count,
+        churn_model_name, churn_model_version, selection_algorithm_name, selection_algorithm_version,
+        initial_budget_try, initial_support_slots, initiated_by_user_id
+    )
+    VALUES (
+        'RUN-CONC-GUIDE-ZERO', 'SNAP-CONC', 'completed', 1,
+        'LogisticRegression', '1.0.0', 'value_cost_greedy', '1.1.0',
+        500.00, 5, v_off_id
+    )
+    RETURNING id INTO v_rg_id;
+
+    INSERT INTO public.analysis_results (
+        analysis_run_id, subscriber_record_id,
+        churn_status, churn_probability, risk_level,
+        loyalty_status, usage_continuity_score, usage_continuity_level, usage_trend,
+        subscription_tenure_days, subscription_tenure_level,
+        payment_regularity_status, payment_regularity_score, combined_loyalty_score,
+        support_analysis_status
+    )
+    VALUES
+        (v_rg_id, v_s4_id, 'completed', 0.38000, 'Orta', 'completed', 44.00, 'Orta', U&'D\00FC\015F\00FC\015F', 250, U&'Yerle\015Fik', U&'K\0131smen D\00FCzenli', 66.67, 51.00, U&'Destek mesaj\0131 yok');
+
+    INSERT INTO public.intervention_candidates (
+        analysis_run_id, subscriber_record_id, offer_code, offer_type,
+        estimated_cost_try, support_slots_required, estimated_retention_lift,
+        expected_economic_benefit_try, expected_net_benefit_try, value_cost_score, eligibility_status
+    )
+    VALUES (
+        v_rg_id, v_s4_id, 'guided_reengagement', 'Zero Cost Guide',
+        0.00, 0, 0.08000, 36.00, 34.00, 17.0000, 'eligible'
+    )
+    RETURNING id INTO v_cg_id;
+
+    INSERT INTO public.intervention_recommendations (
+        analysis_run_id, subscriber_record_id, selected_candidate_id,
+        selection_rationale, selection_algorithm, constraint_affected, expected_net_benefit_try
+    )
+    VALUES (
+        v_rg_id, v_s4_id, v_cg_id,
+        'Concurrent zero-resource guide target', 'value_cost_greedy', FALSE, 34.00
+    );
 END `$`$;
 "@
 Invoke-SqlBlock -SqlContent $setupSql
@@ -405,4 +458,19 @@ if ($decCheck -ne "1|0.00|120.00|1") {
     throw "TC-DB-32c SONUÇ HATASI: Beklenen '1|0.00|120.00|1', gözlenen '$decCheck'!"
 }
 
-Write-Host "[GEÇTİ] TC-DB-32: İki ayrı eşzamanlı PostgreSQL bağlantısıyla bütçe (100 TL / 2x80 TL), destek kapasitesi (1 slot / 2x1 slot) ve çift onay koruması doğrulandı." -ForegroundColor Green
+# --- TC-DB-32d: Kaynaksız rehber (0 TL / 0 hak) önerisine 2 ayrı bağlantıdan eşzamanlı karar (T5) ---
+$runGuideId = Invoke-ScalarQuery -Sql "SELECT id FROM public.analysis_runs WHERE run_code = 'RUN-CONC-GUIDE-ZERO';"
+$recGuideId = Invoke-ScalarQuery -Sql "SELECT id FROM public.intervention_recommendations WHERE analysis_run_id = $runGuideId;"
+
+$stmtGuideA = "INSERT INTO public.intervention_decisions (recommendation_id, decided_by_user_id, decision, decision_reason) VALUES ($recGuideId, $officerId, 'approved', 'Concurrent Guide Approval A');"
+$stmtGuideB = "INSERT INTO public.intervention_decisions (recommendation_id, decided_by_user_id, decision, decision_reason) VALUES ($recGuideId, $officerId, 'rejected', 'Concurrent Guide Reject B');"
+
+Invoke-TwoConnectionRace -ScenarioLabel "TC-DB-32d (Kaynaksiz Rehberde Eszamanli Karar Yarisi)" `
+    -StatementA $stmtGuideA -StatementB $stmtGuideB -ExpectedErrorState "23505"
+
+$guideCheck = Invoke-ScalarQuery -Sql "SELECT (SELECT COUNT(*) FROM public.intervention_decisions WHERE recommendation_id = $recGuideId) || '|' || (SELECT decision FROM public.intervention_decisions WHERE recommendation_id = $recGuideId) || '|' || (SELECT resource_status FROM public.intervention_recommendations WHERE id = $recGuideId) || '|' || consumed_budget_try || '|' || consumed_support_slots FROM public.analysis_runs WHERE id = $runGuideId;"
+if ($guideCheck -ne "1|approved|none|0.00|0") {
+    throw "TC-DB-32d SONUÇ HATASI: Beklenen '1|approved|none|0.00|0', gözlenen '$guideCheck'!"
+}
+
+Write-Host "[GEÇTİ] TC-DB-32: İki ayrı eşzamanlı PostgreSQL bağlantısıyla bütçe (32a), destek kapasitesi (32b), ücretli çift onay (32c) ve kaynaksız rehber çift karar (32d) koruması doğrulandı." -ForegroundColor Green
