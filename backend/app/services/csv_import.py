@@ -41,6 +41,10 @@ EMPTY_CSV = "empty_csv"
 MISSING_REQUIRED_COLUMNS = "missing_required_columns"
 UNEXPECTED_LABEL_COLUMN = "unexpected_label_column"
 DUPLICATE_COLUMNS = "duplicate_columns"
+EMPTY_COLUMN_HEADERS = "empty_column_headers"
+
+# PostgreSQL metin alanları NUL (U+0000) karakterini saklayamaz.
+_NUL = "\x00"
 
 # Sayaç sütunları PostgreSQL INTEGER (32 bit işaretli) olarak saklanır.
 INT32_MAX = 2_147_483_647
@@ -66,6 +70,7 @@ class FileError:
     message: str
     missing_columns: list[str] = field(default_factory=list)
     duplicate_columns: list[str] = field(default_factory=list)
+    empty_column_positions: list[int] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -111,9 +116,16 @@ def _reject(
     message: str,
     missing_columns: list[str] | None = None,
     duplicate_columns: list[str] | None = None,
+    empty_column_positions: list[int] | None = None,
 ) -> ImportValidation:
     return ImportValidation(
-        file_error=FileError(code, message, missing_columns or [], duplicate_columns or [])
+        file_error=FileError(
+            code,
+            message,
+            missing_columns or [],
+            duplicate_columns or [],
+            empty_column_positions or [],
+        )
     )
 
 
@@ -130,9 +142,14 @@ def _duplicate_headers(headers: list[str]) -> list[str]:
 def _harden_row(row: dict[str, str], line: int) -> tuple[list[RowError], dict[str, str]]:
     """Ortak şema doğrulamasını çökertebilecek ya da veritabanına sığmayacak değerleri ayıklar.
 
-    Dönen sözlük `validate_subscriber_row`'a güvenle verilebilir:
+    Dönen sözlük `validate_subscriber_row`'a güvenle verilebilir ve geçerli satırda
+    tipli kayda dönüştürmek için de bu sözlük kullanılır:
+    - NUL (\\x00) içeren hücre için hata eklenir; karakter çıkarılarak aynı hücre için
+      ikinci bir biçim hatası üretilmesi önlenir.
     - ASCII dışı rakamlar (ör. '²', '١٢') yer tutucuyla değiştirilir; şema bunlar için
       "sıfır veya pozitif tam sayı olmalıdır" hatasını üretir.
+    - Sayaçların baştaki sıfırları atılır ('0005' → '5'); böylece binlerce sıfırla
+      başlayan bir değer de int()'in basamak sınırına takılmaz.
     - INTEGER üst sınırını aşan sayaçlar için burada hata eklenir ve değer sınıra çekilir;
       böylece şema ne çöker ne de aynı hücre için ikinci bir hata yazar.
     - UTC'ye çevrildiğinde tarih aralığından taşan `last_login_at` yer tutucuyla değiştirilir.
@@ -140,8 +157,19 @@ def _harden_row(row: dict[str, str], line: int) -> tuple[list[RowError], dict[st
     errors: list[RowError] = []
     safe = dict(row)
 
+    for col in REQUIRED_COLUMNS:
+        value = safe.get(col) or ""
+        if _NUL in value:
+            errors.append(
+                RowError(
+                    line,
+                    f"{col} geçersiz bir karakter (NUL, \\x00) içeriyor; bu karakter veritabanında saklanamaz.",
+                )
+            )
+            safe[col] = value.replace(_NUL, "")
+
     for col in INTEGER_COLUMNS:
-        text = (row.get(col) or "").strip()
+        text = (safe.get(col) or "").strip()
         if not text.isascii():
             safe[col] = _PLACEHOLDER
         elif text.isdigit():
@@ -150,8 +178,10 @@ def _harden_row(row: dict[str, str], line: int) -> tuple[list[RowError], dict[st
             if len(significant) > len(str(INT32_MAX)) or int(significant) > INT32_MAX:
                 errors.append(RowError(line, f"{col} en fazla 2.147.483.647 olabilir."))
                 safe[col] = str(INT32_MAX)
+            else:
+                safe[col] = significant
 
-    last_login = (row.get("last_login_at") or "").strip()
+    last_login = (safe.get("last_login_at") or "").strip()
     if last_login:
         try:
             _parse_iso_timestamptz(last_login)
@@ -161,10 +191,11 @@ def _harden_row(row: dict[str, str], line: int) -> tuple[list[RowError], dict[st
     return errors, safe
 
 
-def _validate_row(row: dict[str, str], line: int) -> list[RowError]:
+def _validate_row(row: dict[str, str], line: int) -> tuple[list[RowError], dict[str, str]]:
+    """Satır hatalarını ve tipli kayda dönüştürülecek güvenli sözlüğü döndürür."""
     hardening_errors, safe_row = _harden_row(row, line)
     schema_errors = [RowError(e.row, e.message) for e in validate_subscriber_row(safe_row, row_num=line)]
-    return hardening_errors + schema_errors
+    return hardening_errors + schema_errors, safe_row
 
 
 def _to_record(row: dict[str, str], source_row: int) -> SubscriberRecord:
@@ -224,6 +255,16 @@ def parse_and_validate(data: bytes) -> ImportValidation:
     while records and _is_blank_line(records[-1][1]):
         records.pop()
 
+    empty_positions = [i for i, name in enumerate(headers, start=1) if not name]
+    if empty_positions:
+        positions = ", ".join(f"{p}." for p in empty_positions)
+        return _reject(
+            EMPTY_COLUMN_HEADERS,
+            f"CSV başlık satırında adı boş sütun var ({positions} sütun). "
+            "Her sütunun bir adı olmalıdır; boş sütunları silip tekrar deneyin.",
+            empty_column_positions=empty_positions,
+        )
+
     duplicates = _duplicate_headers(headers)
     if duplicates:
         return _reject(
@@ -274,8 +315,9 @@ def parse_and_validate(data: bytes) -> ImportValidation:
             continue
 
         row = dict(zip(headers, raw_row))
+        safe_row = row
         try:
-            row_errors = _validate_row(row, start_line)
+            row_errors, safe_row = _validate_row(row, start_line)
         except Exception:  # son güvenlik ağı: beklenmeyen içerik 500 değil satır hatası olur
             logger.exception("CSV satırı %d doğrulanırken beklenmeyen hata", start_line)
             row_errors = [RowError(start_line, _UNEXPECTED_ROW_ERROR)]
@@ -295,7 +337,7 @@ def parse_and_validate(data: bytes) -> ImportValidation:
             continue
 
         try:
-            record = _to_record(row, start_line)
+            record = _to_record(safe_row, start_line)
         except Exception:
             logger.exception("CSV satırı %d kayda dönüştürülürken beklenmeyen hata", start_line)
             rejected_count += 1
@@ -329,6 +371,7 @@ def _main(argv: list[str]) -> int:
             "message": result.file_error.message,
             "missing_columns": result.file_error.missing_columns,
             "duplicate_columns": result.file_error.duplicate_columns,
+            "empty_column_positions": result.file_error.empty_column_positions,
         }
     else:
         output = {

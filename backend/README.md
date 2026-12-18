@@ -54,6 +54,9 @@ Doğrulama servisi arayüz ve HTTP olmadan da denenebilir (NFR-018):
 - `imported_count` yalnızca depoya başarıyla yazılan satırları sayar. Dosya bütünüyle reddedilirse hiçbir kayıt oluşmaz.
 - Aynı `subscriber_id` + `snapshot_date` daha önce yüklendiyse önceki kayıt korunur, yeni satır reddedilir.
 - Sayaç sütunları (`logins_last_30d` vb.) yalnızca ASCII rakamlardan oluşan, 0 ile 2.147.483.647 (PostgreSQL INTEGER) arasındaki tam sayılardır. ASCII dışı rakam (`²`, `١٢`), aşırı uzun sayı veya taşan tarih yalnızca o satırı reddeder; sunucu 500 dönmez.
+- Baştaki sıfırlar atılır (`0005` → 5); binlerce sıfırla başlayan değer de böyle doğrulanır.
+- Herhangi bir hücrede NUL (`\x00`) karakteri varsa satır reddedilir, çünkü PostgreSQL metin alanları bu karakteri saklayamaz.
+- Başlık satırında adı boş ya da yalnızca boşluktan oluşan sütun varsa dosya bütünüyle reddedilir.
 - Bütün hücreleri boş olan satırlar (ör. `,,,,`) ve veri satırları arasındaki boş satırlar hatalı satır olarak bildirilir. Yalnızca dosya sonundaki boş satırlar yok sayılır.
 
 | Durum | HTTP | `code` |
@@ -61,6 +64,7 @@ Doğrulama servisi arayüz ve HTTP olmadan da denenebilir (NFR-018):
 | Dosya işlendi (geçerli satır olsun olmasın) | 200 | (özet döner) |
 | Zorunlu sütun eksik | 422 | `missing_required_columns` (+ `missing_columns`) |
 | Aynı sütun başlığı birden fazla kez var | 422 | `duplicate_columns` (+ `duplicate_columns`) |
+| Adı boş ya da yalnızca boşluk olan sütun başlığı var | 422 | `empty_column_headers` (+ `empty_column_positions`, 1'den başlayan sütun sırası) |
 | Boş dosya veya yalnızca başlık | 422 | `empty_csv` |
 | UTF-8 değil, CSV olarak okunamıyor veya `.csv` değil | 422 | `invalid_csv` |
 | Eğitim etiketi `churned_next_30d` sütunu var | 422 | `unexpected_label_column` |
@@ -120,6 +124,7 @@ HTTP 200
 
 ```json
 HTTP 422  {"code": "duplicate_columns", "message": "CSV dosyasında aynı sütun başlığı birden fazla kez yer alıyor: subscriber_id. Her sütun yalnızca bir kez bulunmalıdır.", "duplicate_columns": ["subscriber_id"]}
+HTTP 422  {"code": "empty_column_headers", "message": "CSV başlık satırında adı boş sütun var (13., 14. sütun). Her sütunun bir adı olmalıdır; boş sütunları silip tekrar deneyin.", "empty_column_positions": [13, 14]}
 HTTP 422  {"code": "empty_csv", "message": "CSV dosyasında içe aktarılabilecek veri satırı bulunmuyor."}
 HTTP 422  {"code": "invalid_csv", "message": "CSV dosyası UTF-8 kodlamasıyla okunamadı. Dosyayı UTF-8 olarak kaydedip tekrar deneyin."}
 HTTP 422  {"code": "file_required", "message": "Yüklenecek bir CSV dosyası seçin (form alanı: file)."}

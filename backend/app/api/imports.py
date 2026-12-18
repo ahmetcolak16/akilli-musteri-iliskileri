@@ -7,6 +7,7 @@ Görev Planı §4 yanıt sözleşmesi (Ahmet'in `frontend/src/api/importsClient.
 | Dosya işlendi                           | 200  | imported_count, rejected_count, errors        |
 | Zorunlu sütun eksik                     | 422  | code=missing_required_columns, missing_columns|
 | Aynı sütun başlığı birden fazla kez var | 422  | code=duplicate_columns, duplicate_columns     |
+| Adı boş sütun başlığı var               | 422  | code=empty_column_headers, empty_column_positions |
 | Dosya boş / yalnızca başlık             | 422  | code=empty_csv                                |
 | CSV olarak okunamıyor / .csv değil      | 422  | code=invalid_csv                              |
 | Eğitim etiketi sütunu var               | 422  | code=unexpected_label_column                  |
@@ -27,6 +28,7 @@ from app.dependencies import get_subscriber_repository
 from app.repositories.base import RepositoryError, SubscriberRepository
 from app.services.csv_import import (
     DUPLICATE_COLUMNS,
+    EMPTY_COLUMN_HEADERS,
     FILE_TOO_LARGE,
     INVALID_CSV,
     MISSING_REQUIRED_COLUMNS,
@@ -61,6 +63,10 @@ class ImportFileError(BaseModel):
     duplicate_columns: list[str] | None = Field(
         default=None, description="Yalnızca code=duplicate_columns olduğunda döner."
     )
+    empty_column_positions: list[int] | None = Field(
+        default=None,
+        description="Yalnızca code=empty_column_headers olduğunda döner; adı boş sütunların 1'den başlayan sırası.",
+    )
 
 
 _STATUS_BY_CODE = {FILE_TOO_LARGE: 413, STORAGE_ERROR: 503}
@@ -73,6 +79,8 @@ def _file_error_response(error: FileError) -> JSONResponse:
         body["missing_columns"] = error.missing_columns
     if error.code == DUPLICATE_COLUMNS:
         body["duplicate_columns"] = error.duplicate_columns
+    if error.code == EMPTY_COLUMN_HEADERS:
+        body["empty_column_positions"] = error.empty_column_positions
     return JSONResponse(status_code=status, content=body)
 
 

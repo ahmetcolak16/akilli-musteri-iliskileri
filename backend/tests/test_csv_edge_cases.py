@@ -4,6 +4,11 @@
 2. Sayaçlar PostgreSQL INTEGER üst sınırını (2.147.483.647) aşamaz.
 3. Geçersiz Unicode rakamlar, aşırı uzun sayılar ve taşan tarihler 500 değil satır hatasıdır.
 4. Bütün hücreleri boş satırlar bildirilir; yalnızca dosya sonundaki boş satırlar yok sayılır.
+
+İkinci inceleme:
+5. NUL (\\x00) içeren hücre satır hatasıdır (PostgreSQL metin alanı saklayamaz).
+6. Adı boş ya da yalnızca boşluk olan sütun başlığı dosyayı reddeder.
+7. Binlerce sıfırla başlayan sayı beklenmeyen hataya düşmeden doğrulanır.
 """
 
 from __future__ import annotations
@@ -15,11 +20,12 @@ from app.repositories.memory import InMemorySubscriberRepository
 from app.services import csv_import
 from app.services.csv_import import (
     DUPLICATE_COLUMNS,
+    EMPTY_COLUMN_HEADERS,
     EMPTY_CSV,
     INT32_MAX,
     parse_and_validate,
 )
-from ml.schema import INTEGER_COLUMNS
+from ml.schema import INTEGER_COLUMNS, REQUIRED_COLUMNS
 from tests.test_csv_import_service import HEADER, build_csv, valid_line
 from tests.test_imports_api import upload
 
@@ -226,3 +232,109 @@ def test_empty_cell_row_over_http(
         "rejected_count": 1,
         "errors": [{"row": 3, "message": "Satır boş; hiçbir hücrede veri bulunmuyor."}],
     }
+
+
+# --- 5. NUL karakteri ------------------------------------------------------------
+
+
+def nul_message(column: str) -> str:
+    return f"{column} geçersiz bir karakter (NUL, \\x00) içeriyor; bu karakter veritabanında saklanamaz."
+
+
+@pytest.mark.parametrize("column", REQUIRED_COLUMNS)
+def test_nul_in_any_column_rejects_row(column: str) -> None:
+    cells = valid_line().split(",")
+    index = REQUIRED_COLUMNS.index(column)
+    cells[index] = (cells[index] or "Mesaj") + "\x00"  # boş mesaj hücresine de içerik ver
+    result = parse_and_validate(build_csv(",".join(cells)))
+    assert result.valid_records == []
+    assert result.rejected_count == 1
+    assert nul_message(column) in messages(result)
+
+
+def test_nul_yields_single_error_for_otherwise_valid_cell() -> None:
+    # Karakter atıldıktan sonra tarih geçerli: ikinci bir "biçim" hatası üretilmez.
+    result = parse_and_validate(build_csv(valid_line(snapshot_date="2026-12-07\x00")))
+    assert messages(result) == [nul_message("snapshot_date")]
+
+
+def test_nul_inside_quoted_multiline_message() -> None:
+    message = '"Birinci satır\nikinci\x00satır"'
+    result = parse_and_validate(build_csv(valid_line("Q1", latest_support_message=message), valid_line("Q2")))
+    assert [r.subscriber_id for r in result.valid_records] == ["Q2"]
+    assert [(e.row, e.message) for e in result.errors] == [(2, nul_message("latest_support_message"))]
+
+
+def test_nul_over_http_is_row_error(client: TestClient, repo: InMemorySubscriberRepository) -> None:
+    response = upload(client, build_csv(valid_line("OK"), valid_line("BAD", full_name="Deniz\x00Örnek")))
+    assert response.status_code == 200
+    assert response.json() == {
+        "imported_count": 1,
+        "rejected_count": 1,
+        "errors": [{"row": 3, "message": nul_message("full_name")}],
+    }
+    assert repo.count() == 1
+
+
+# --- 6. Adı boş sütun başlıkları -----------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("header", "extra", "positions"),
+    [
+        (HEADER + ",,", ",,", [13, 14]),
+        (HEADER + ",   ", ",x", [13]),
+        (",".join(["", *REQUIRED_COLUMNS]), "", [1]),
+        (HEADER + ',"  "', ",y", [13]),
+    ],
+    ids=["sonda_iki_bos", "yalnizca_bosluk", "basta_bos", "tirnakli_bosluk"],
+)
+def test_blank_header_rejects_file(header: str, extra: str, positions: list[int]) -> None:
+    line = ("x," + valid_line()) if header.startswith(",") else valid_line() + extra
+    result = parse_and_validate(build_csv(line, header=header))
+    assert result.file_error is not None
+    assert result.file_error.code == EMPTY_COLUMN_HEADERS
+    assert result.file_error.empty_column_positions == positions
+    assert result.valid_records == []
+
+
+def test_blank_header_api_response(client: TestClient, repo: InMemorySubscriberRepository) -> None:
+    response = upload(client, build_csv(valid_line() + ",,", header=HEADER + ",,"))
+    assert response.status_code == 422
+    assert response.json() == {
+        "code": "empty_column_headers",
+        "message": "CSV başlık satırında adı boş sütun var (13., 14. sütun). "
+        "Her sütunun bir adı olmalıdır; boş sütunları silip tekrar deneyin.",
+        "empty_column_positions": [13, 14],
+    }
+    assert repo.count() == 0
+
+
+# --- 7. Baştaki aşırı uzun sıfırlar ----------------------------------------------
+
+
+@pytest.mark.parametrize("column", INTEGER_COLUMNS)
+def test_thousands_of_leading_zeros_are_normalised(column: str) -> None:
+    value = "0" * 5_000 + ("1" if column != "late_payments_last_90d" else "0")
+    result = parse_and_validate(build_csv(valid_line(**{column: value})))
+    assert result.errors == []
+    assert getattr(result.valid_records[0], column) == int(value.lstrip("0") or "0")
+
+
+def test_leading_zeros_do_not_hit_safety_net(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail(*args: object, **kwargs: object) -> None:
+        raise AssertionError("güvenlik ağına düşmemeli")
+
+    monkeypatch.setattr(csv_import.logger, "exception", fail)
+    result = parse_and_validate(build_csv(valid_line(usage_minutes_last_30d="0" * 5_000 + "5")))
+    assert result.valid_records[0].usage_minutes_last_30d == 5
+
+
+def test_leading_zeros_then_too_large_is_limit_error() -> None:
+    result = parse_and_validate(build_csv(valid_line(usage_minutes_last_30d="0" * 5_000 + "9" * 11)))
+    assert messages(result) == ["usage_minutes_last_30d en fazla 2.147.483.647 olabilir."]
+
+
+def test_only_zeros_is_zero() -> None:
+    result = parse_and_validate(build_csv(valid_line(late_payments_last_90d="0" * 5_000)))
+    assert result.valid_records[0].late_payments_last_90d == 0
