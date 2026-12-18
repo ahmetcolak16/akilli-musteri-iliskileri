@@ -71,6 +71,19 @@ class SubscriberAnalyzer:
                 for m in messages
             ]
 
+        if len(churn_results) != len(records):
+            raise RuntimeError(
+                f"Churn çıktı sayısı ({len(churn_results)}) girdi kayıt sayısıyla ({len(records)}) eşleşmiyor."
+            )
+        if len(loyalty_results) != len(records):
+            raise RuntimeError(
+                f"Sadakat çıktı sayısı ({len(loyalty_results)}) girdi kayıt sayısıyla ({len(records)}) eşleşmiyor."
+            )
+        if len(laya_results) != len(records):
+            raise RuntimeError(
+                f"Laya çıktı sayısı ({len(laya_results)}) girdi kayıt sayısıyla ({len(records)}) eşleşmiyor."
+            )
+
         combined_items = [
             {
                 "record": rec,
@@ -78,7 +91,7 @@ class SubscriberAnalyzer:
                 "loyalty": loy,
                 "laya": lay,
             }
-            for rec, ch, loy, lay in zip(records, churn_results, loyalty_results, laya_results)
+            for rec, ch, loy, lay in zip(records, churn_results, loyalty_results, laya_results, strict=True)
         ]
 
         interventions, budget_summary = recommend_batch(
@@ -86,10 +99,21 @@ class SubscriberAnalyzer:
             constraints=self.constraints,
             selection_method=self.selection_method,
         )
+        if len(interventions) != len(combined_items):
+            raise RuntimeError(
+                f"Müdahale çıktı sayısı ({len(interventions)}) girdi kayıt sayısıyla ({len(combined_items)}) eşleşmiyor."
+            )
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
         subscribers_out: list[dict[str, Any]] = []
-        for item, inter in zip(combined_items, interventions):
+        for item, inter in zip(combined_items, interventions, strict=True):
+            if (
+                item["churn"].get("status") != "completed"
+                or item["loyalty"].get("status") != "completed"
+            ) and inter.get("has_recommendation"):
+                raise RuntimeError(
+                    "Churn veya sadakat başarısız olan abone için müdahale önerisi üretildi."
+                )
             rec = item["record"]
             subscribers_out.append(
                 {
@@ -116,6 +140,12 @@ class SubscriberAnalyzer:
             "recommendations_created": sum(1 for i in interventions if i["has_recommendation"]),
             "selection_method": self.selection_method,
             "risk_thresholds": self.churn_predictor.thresholds,
+            "model_info": {
+                "churn_model_name": self.churn_predictor.model_name,
+                "churn_model_version": self.churn_predictor.version,
+                "laya_model_id": self.laya_classifier.model_id,
+                "laya_revision": self.laya_classifier.revision,
+            },
             "budget_and_capacity": budget_summary,
             "followup_settings": {
                 "configurable": True,

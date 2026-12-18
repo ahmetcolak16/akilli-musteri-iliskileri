@@ -589,6 +589,76 @@ def test_laya_rejects_invalid_and_missing_raw_scores_before_optimization() -> No
     assert outs[9]["category"] is None
 
 
+def test_analyzer_alignment_checks_and_no_offer_on_component_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    recs = [
+        _sample_record(subscriber_id="ALN-1", latest_support_message="İptal etmek istiyorum."),
+        _sample_record(subscriber_id="ALN-2", latest_support_message="Uygulama çöküyor."),
+    ]
+    analyzer = SubscriberAnalyzer(
+        laya_classifier=LayaSupportClassifier(agent=_FakeLayaAgent()),
+        use_laya=True,
+    )
+
+    # Kısa churn listesi sessizce kesilmemeli
+    monkeypatch.setattr(analyzer.churn_predictor, "predict_batch", lambda rows: [{"status": "completed"}])
+    with pytest.raises(RuntimeError, match="Churn çıktı sayısı"):
+        analyzer.analyze_batch(recs)
+
+    # Kısa Laya listesi sessizce kesilmemeli
+    monkeypatch.undo()
+    monkeypatch.setattr(
+        analyzer.laya_classifier,
+        "classify_batch",
+        lambda msgs: [LayaSupportClassifier.no_message_result()],
+    )
+    with pytest.raises(RuntimeError, match="Laya çıktı sayısı"):
+        analyzer.analyze_batch(recs)
+
+    # Churn başarısız (sadakat geçerli) veya sadakat başarısız (churn geçerli) -> öneri üretilmemeli
+    monkeypatch.undo()
+    monkeypatch.setattr(
+        analyzer.churn_predictor,
+        "predict_batch",
+        lambda rows: [
+            {
+                "status": "failed",
+                "churn_probability": None,
+                "risk_level": None,
+                "risk_signals": [],
+                "primary_risk_signal": None,
+                "error": "Simüle churn hatası",
+            }
+        ],
+    )
+    out_churn_fail = analyzer.analyze_batch([recs[0]])
+    assert out_churn_fail["subscribers"][0]["loyalty"]["status"] == "completed"
+    assert out_churn_fail["subscribers"][0]["intervention_recommendation"]["has_recommendation"] is False
+    assert out_churn_fail["summary"]["model_info"]["churn_model_name"]
+
+    monkeypatch.undo()
+    import ml.analyzer as analyzer_mod
+
+    monkeypatch.setattr(
+        analyzer_mod,
+        "compute_loyalty_indicators",
+        lambda rec, weights=None: {
+            "status": "failed",
+            "error": "Simüle sadakat hatası",
+            "usage_continuity": None,
+            "subscription_tenure": None,
+            "payment_regularity": None,
+            "combined_loyalty_score": None,
+            "scenario_weights_used": None,
+            "plan_priority": None,
+        },
+    )
+    out_loy_fail = analyzer.analyze_batch([recs[0]])
+    assert out_loy_fail["subscribers"][0]["churn"]["status"] == "completed"
+    assert out_loy_fail["subscribers"][0]["intervention_recommendation"]["has_recommendation"] is False
+
+
 def test_real_laya_classifier_integration() -> None:
     clf = LayaSupportClassifier()
     inputs = [
