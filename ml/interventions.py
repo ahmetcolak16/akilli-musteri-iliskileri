@@ -72,6 +72,7 @@ class CandidateOffer:
     total_economic_cost_try: float
     estimated_effectiveness: float
     expected_retention_gain: float
+    expected_economic_benefit_try: float
     expected_net_benefit_try: float
     rationale: str
     eligibility_reason: str
@@ -87,6 +88,8 @@ class CandidateOffer:
             "total_economic_cost_try": self.total_economic_cost_try,
             "estimated_effectiveness": self.estimated_effectiveness,
             "expected_retention_gain": self.expected_retention_gain,
+            "estimated_retention_lift": self.expected_retention_gain,
+            "expected_economic_benefit_try": self.expected_economic_benefit_try,
             "expected_net_benefit_try": self.expected_net_benefit_try,
             "rationale": self.rationale,
             "eligibility_reason": self.eligibility_reason,
@@ -466,7 +469,8 @@ def build_candidate_offers(
         eff = match_prob * em + (1.0 - match_prob) * eu
         # Churn olasılığı doğrudan başarı olasılığı değil, korunabilir baz risk oranıdır.
         delta_r = min(max(p_i * eff, 0.0), p_i)
-        net_benefit = round(delta_r * sub_value_try - total_econ_cost, 2)
+        gross_econ_benefit = round(delta_r * sub_value_try, 2)
+        net_benefit = round(gross_econ_benefit - total_econ_cost, 2)
 
         candidates.append(
             CandidateOffer(
@@ -479,6 +483,7 @@ def build_candidate_offers(
                 total_economic_cost_try=total_econ_cost,
                 estimated_effectiveness=round(eff, 4),
                 expected_retention_gain=round(delta_r, 4),
+                expected_economic_benefit_try=gross_econ_benefit,
                 expected_net_benefit_try=net_benefit,
                 rationale=_build_offer_rationale(code, plan, ctx),
                 eligibility_reason=elig_reason,

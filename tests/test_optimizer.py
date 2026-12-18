@@ -608,6 +608,7 @@ def test_elimination_reason_accounts_for_recovered_resources() -> None:
             total_economic_cost_try=round(cost + slots * 49.0, 2),
             estimated_effectiveness=0.35,
             expected_retention_gain=0.25,
+            expected_economic_benefit_try=round(benefit + cost + slots * 49.0, 2),
             expected_net_benefit_try=benefit,
             rationale="Test teklifi",
             eligibility_reason="Test uygunluğu",
@@ -683,3 +684,68 @@ def test_elimination_reason_accounts_for_recovered_resources() -> None:
             assert "bütçe" not in alt["elimination_reason"].lower()
             assert "kapasite" not in alt["elimination_reason"].lower()
             assert "verimliliği" in alt["elimination_reason"].lower() or "faydası" in alt["elimination_reason"].lower()
+
+
+def test_candidate_mapping_gross_vs_net_benefit_and_zero_resource_guide() -> None:
+    """A6: brüt ekonomik fayda, net fayda, doğrudan maliyet ve lift alanları + kaynaksız rehber ve önerisiz kayıt."""
+    analyzer = SubscriberAnalyzer(
+        laya_classifier=LayaSupportClassifier(agent=_StubLayaAgent()),
+        use_laya=True,
+    )
+    assert analyzer.selection_method == "value_cost_greedy"
+
+    high_item = _make_item(sub_id="A6-HIGH", plan="Premium", churn_prob=0.85, risk_level="Yüksek")
+    low_item = _make_item(
+        sub_id="A6-LOW",
+        plan="Basic",
+        churn_prob=0.05,
+        risk_level="Düşük",
+        logins_last=20,
+        logins_prev=18,
+        late_90d=0,
+        due_90d=3,
+        msg_cat=None,
+        cancel_intent=None,
+        laya_status="Destek mesajı yok",
+    )
+
+    recs, _ = optimize_interventions([high_item, low_item], constraints=ScenarioConstraints(max_budget_try=2500.0, max_support_slots=15))
+    sel, none_rec = recs[0], recs[1]
+
+    assert sel["has_recommendation"] is True
+    assert sel["selection_method"] == "value_cost_greedy"
+    assert sel["expected_net_benefit_try"] == pytest.approx(
+        sel["expected_economic_benefit_try"] - sel["total_economic_cost_try"],
+        abs=1e-6,
+    )
+    chosen_alts = [a for a in sel["evaluated_alternatives"] if a["selected"]]
+    assert len(chosen_alts) == 1
+    chosen = chosen_alts[0]
+    assert chosen["estimated_retention_lift"] == chosen["expected_retention_gain"]
+    assert chosen["expected_economic_benefit_try"] == sel["expected_economic_benefit_try"]
+    assert chosen["expected_net_benefit_try"] == pytest.approx(
+        chosen["expected_economic_benefit_try"] - chosen["total_economic_cost_try"],
+        abs=1e-6,
+    )
+    for elim in sel["eliminated_alternatives"]:
+        assert "expected_economic_benefit_try" in elim
+
+    # Sıfır kaynak (0 TL, 0 slot) -> guided_reengagement gerçek öneri olarak korunur
+    guide_recs, _ = optimize_interventions([high_item], constraints=ScenarioConstraints(max_budget_try=0.0, max_support_slots=0))
+    guide = guide_recs[0]
+    assert guide["has_recommendation"] is True
+    assert guide["offer_code"] == "guided_reengagement"
+    assert guide["estimated_cost_try"] == 0.0
+    assert guide["support_slots_required"] == 0
+    assert guide["expected_net_benefit_try"] == pytest.approx(
+        guide["expected_economic_benefit_try"] - guide["total_economic_cost_try"],
+        abs=1e-6,
+    )
+
+    # Önerisiz kayıt
+    assert none_rec["has_recommendation"] is False
+    assert none_rec["offer_code"] is None
+    assert none_rec["offer_title"] is None
+    assert none_rec["estimated_cost_try"] == 0.0
+    assert none_rec["expected_economic_benefit_try"] == 0.0
+    assert none_rec["expected_net_benefit_try"] == 0.0
