@@ -17,7 +17,14 @@ from typing import Any
 
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 
-from ml.laya_classifier import LAYA_MODEL_ID, LAYA_REVISION, MESSAGE_CATEGORIES, LayaSupportClassifier
+from ml.laya_classifier import (
+    CATEGORY_THRESHOLDS,
+    CLASSIFIED_STATUS,
+    LAYA_MODEL_ID,
+    LAYA_REVISION,
+    MESSAGE_CATEGORIES,
+    LayaSupportClassifier,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 EVAL_CSV = PROJECT_ROOT / "data" / "eval" / "support_messages_eval.csv"
@@ -45,6 +52,7 @@ def _evaluate_dataset(
 
     y_pred_cat = [p["category"] for p in preds]
     y_pred_intent = [p["cancellation_intent"] for p in preds]
+    failed_count = sum(1 for p in preds if p["status"] != CLASSIFIED_STATUS)
 
     labels = list(MESSAGE_CATEGORIES)
     macro_f1 = round(float(f1_score(y_true_cat, y_pred_cat, labels=labels, average="macro")), 4)
@@ -97,6 +105,7 @@ def _evaluate_dataset(
     return {
         "dataset": str(csv_path.relative_to(PROJECT_ROOT)).replace("\\", "/"),
         "eval_count": len(rows),
+        "failed_count": failed_count,
         "elapsed_sec": elapsed_sec,
         "ms_per_message": round((elapsed_sec * 1000.0) / len(rows), 2),
         "category_metrics": {
@@ -107,12 +116,14 @@ def _evaluate_dataset(
             "labels": labels,
             "per_class": per_class,
             "confusion_matrix": cm,
+            "confusion_matrix_total": int(sum(sum(r) for r in cm)),
         },
         "cancellation_intent_metrics": {
             "macro_f1": intent_macro_f1,
             "accuracy": intent_accuracy,
             "labels": intent_labels,
             "confusion_matrix": intent_cm,
+            "confusion_matrix_total": int(sum(sum(r) for r in intent_cm)),
         },
         "examples": examples,
         "_texts": texts,
@@ -132,7 +143,12 @@ def evaluate_laya() -> dict[str, Any]:
         "model_id": LAYA_MODEL_ID,
         "revision": LAYA_REVISION,
         "device": "cpu",
+        "thresholds": {
+            "categories": dict(CATEGORY_THRESHOLDS),
+            "cancellation_intent": classifier.cancellation_threshold,
+        },
         "eval_count": primary["eval_count"],
+        "failed_count": primary["failed_count"],
         "elapsed_sec": primary["elapsed_sec"],
         "ms_per_message": primary["ms_per_message"],
         "category_metrics": primary["category_metrics"],

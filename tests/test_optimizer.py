@@ -49,9 +49,10 @@ class _StubLayaAgent:
             cat, intent = "Teknik Sorun", 0.10
         else:
             cat, intent = "Diğer", 0.05
+        probs = {c: (0.95 if c == cat else 0.05) for c in ("Ödeme", "Teknik Sorun", "İptal Talebi", "Diğer")}
         return {
             "answers": {
-                "category": {"choice": cat, "probabilities": {cat: 0.95}},
+                "category": {"choice": cat, "probabilities": probs},
                 "cancellation_intent": {"noul": intent},
             }
         }

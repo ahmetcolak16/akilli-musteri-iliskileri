@@ -52,9 +52,10 @@ class _FakeLayaAgent:
         else:
             cat = "Diğer"
             intent_p = 0.05
+        probs = {c: (0.95 if c == cat else 0.05) for c in ("Ödeme", "Teknik Sorun", "İptal Talebi", "Diğer")}
         return {
             "answers": {
-                "category": {"choice": cat, "probabilities": {cat: 0.95}},
+                "category": {"choice": cat, "probabilities": probs},
                 "cancellation_intent": {"noul": intent_p},
             }
         }
@@ -532,6 +533,60 @@ def test_churn_reliability_invalid_probs_isolation_and_mixed_utc_formats() -> No
     transformed = SubscriberFeatureBuilder().transform(df_utc)
     assert transformed["has_last_login"].tolist() == [1.0, 1.0]
     assert transformed["days_since_last_login"].tolist() == [4.0, 4.0]
+
+
+def test_laya_rejects_invalid_and_missing_raw_scores_before_optimization() -> None:
+    bad_payloads: dict[str, Any] = {
+        "msg_nan": {"answers": {"Ödeme": {"noul": float("nan")}, "Teknik Sorun": {"noul": 0.1}, "İptal Talebi": {"noul": 0.1}}},
+        "msg_inf": {"answers": {"Ödeme": {"noul": float("inf")}, "Teknik Sorun": {"noul": 0.1}, "İptal Talebi": {"noul": 0.1}}},
+        "msg_ninf": {"answers": {"Ödeme": {"noul": float("-inf")}, "Teknik Sorun": {"noul": 0.1}, "İptal Talebi": {"noul": 0.1}}},
+        "msg_neg": {"answers": {"Ödeme": {"noul": -0.1}, "Teknik Sorun": {"noul": 0.1}, "İptal Talebi": {"noul": 0.1}}},
+        "msg_gt1": {"answers": {"Ödeme": {"noul": 0.2}, "Teknik Sorun": {"noul": 0.1}, "İptal Talebi": {"noul": 1.1}}},
+        "msg_missing_noul": {"answers": {"Ödeme": {"noul": 0.2}, "Teknik Sorun": {"noul": 0.1}}},
+        "msg_missing_cat_prob": {
+            "answers": {
+                "category": {"choice": "Ödeme", "probabilities": {"Ödeme": 0.9}},
+                "cancellation_intent": {"noul": 0.1},
+            }
+        },
+        "msg_bool": {"answers": {"Ödeme": {"noul": True}, "Teknik Sorun": {"noul": 0.1}, "İptal Talebi": {"noul": 0.1}}},
+        "msg_ok": {"answers": {"Ödeme": {"noul": 0.85}, "Teknik Sorun": {"noul": 0.1}, "İptal Talebi": {"noul": 0.2}}},
+    }
+
+    class _MixedRawLayaAgent:
+        def predict(self, state: dict[str, str], questions: dict[str, Any]) -> dict[str, Any]:
+            return bad_payloads[state["body"]]
+
+        def predict_batch(self, states: list[dict[str, str]], questions: dict[str, Any], batch_size: int = 32) -> list[dict[str, Any]]:
+            return [self.predict(s, questions) for s in states]
+
+    clf = LayaSupportClassifier(agent=_MixedRawLayaAgent())
+    texts = [
+        "msg_nan",
+        "msg_inf",
+        "msg_ninf",
+        "msg_neg",
+        "msg_gt1",
+        "msg_missing_noul",
+        "msg_missing_cat_prob",
+        "msg_bool",
+        "msg_ok",
+        "",
+    ]
+    outs = clf.classify_batch(texts)
+    assert len(outs) == len(texts)
+    for idx in range(8):
+        assert outs[idx]["status"] == CLASSIFICATION_FAILED_STATUS
+        assert outs[idx]["category"] == UNDETERMINED_VALUE
+        assert outs[idx]["cancellation_intent"] == UNDETERMINED_VALUE
+        assert outs[idx]["laya_scores"] is None
+        assert outs[idx]["error"]
+
+    assert outs[8]["status"] == CLASSIFIED_STATUS
+    assert outs[8]["category"] == "Ödeme"
+    assert outs[8]["cancellation_intent"] == "Hayır"
+    assert outs[9]["status"] == NO_MESSAGE_STATUS
+    assert outs[9]["category"] is None
 
 
 def test_real_laya_classifier_integration() -> None:

@@ -6,6 +6,8 @@
 from __future__ import annotations
 
 import copy
+import math
+import numbers
 import os
 from pathlib import Path
 from typing import Any
@@ -51,6 +53,16 @@ SUPPORT_QUESTIONS: dict[str, Any] = {
 }
 
 
+def _validate_unit_score(value: Any, label: str) -> float:
+    """Ham skorun sonlu, sayısal (bool olmayan) ve [0, 1] aralığında olduğunu doğrular."""
+    if isinstance(value, bool) or not isinstance(value, numbers.Real):
+        raise ValueError(f"Geçersiz Laya skoru ({label}): sayısal değil ({value!r}).")
+    score = float(value)
+    if not math.isfinite(score) or not (0.0 <= score <= 1.0):
+        raise ValueError(f"Geçersiz Laya skoru ({label}): [0, 1] dışında veya sonlu değil ({score!r}).")
+    return score
+
+
 class LayaSupportClassifier:
     """Yerel Laya Multilingual modeliyle destek mesajlarını sınıflandırır."""
 
@@ -88,31 +100,51 @@ class LayaSupportClassifier:
         return self._agent
 
     def _format_success(self, raw_result: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(raw_result, dict) or not isinstance(raw_result.get("answers"), dict):
+            raise ValueError("Laya yanıt yapısı geçersiz: 'answers' sözlüğü bulunamadı.")
         answers = raw_result["answers"]
 
         if "category" in answers:
             cat_ans = answers["category"]
+            if not isinstance(cat_ans, dict) or "choice" not in cat_ans:
+                raise ValueError("Laya 'category' yanıtı eksik veya geçersiz.")
             category = str(cat_ans["choice"])
-            cat_probs = {k: round(float(v), 4) for k, v in cat_ans.get("probabilities", {}).items()}
+            raw_probs = cat_ans.get("probabilities")
+            if not isinstance(raw_probs, dict):
+                raise ValueError("Laya 'category.probabilities' sözlüğü eksik veya geçersiz.")
+            cat_probs: dict[str, float] = {}
+            for cat in MESSAGE_CATEGORIES:
+                if cat not in raw_probs:
+                    raise ValueError(f"Laya kategori olasılığı eksik: '{cat}'.")
+                cat_probs[cat] = round(_validate_unit_score(raw_probs[cat], cat), 4)
         else:
             primary_cats = ("Ödeme", "Teknik Sorun", "İptal Talebi")
-            cat_probs = {cat: round(float(answers[cat]["noul"]), 4) for cat in primary_cats}
+            raw_primary: dict[str, float] = {}
+            for cat in primary_cats:
+                ans = answers.get(cat)
+                if not isinstance(ans, dict) or "noul" not in ans:
+                    raise ValueError(f"Laya '{cat}' noul skoru eksik.")
+                raw_primary[cat] = _validate_unit_score(ans["noul"], cat)
+            cat_probs = {cat: round(raw_primary[cat], 4) for cat in primary_cats}
             scaled_scores = {
-                cat: (cat_probs[cat] - CATEGORY_THRESHOLDS[cat]) / (1.0 - CATEGORY_THRESHOLDS[cat])
+                cat: (raw_primary[cat] - CATEGORY_THRESHOLDS[cat]) / (1.0 - CATEGORY_THRESHOLDS[cat])
                 for cat in primary_cats
-                if cat_probs[cat] >= CATEGORY_THRESHOLDS[cat]
+                if raw_primary[cat] >= CATEGORY_THRESHOLDS[cat]
             }
             if scaled_scores:
                 category = max(scaled_scores, key=lambda c: scaled_scores[c])
             else:
                 category = "Diğer"
-            cat_probs["Diğer"] = round(max(0.0, 1.0 - max(cat_probs.values())), 4)
+            other_raw = max(0.0, 1.0 - max(raw_primary.values()))
+            cat_probs["Diğer"] = round(_validate_unit_score(other_raw, "Diğer"), 4)
 
         if category not in MESSAGE_CATEGORIES:
             raise ValueError(f"Beklenmeyen Laya kategorisi: {category}")
 
-        intent_ans = answers["cancellation_intent"] if "cancellation_intent" in answers else answers["İptal Talebi"]
-        intent_prob = float(intent_ans["noul"])
+        intent_ans = answers["cancellation_intent"] if "cancellation_intent" in answers else answers.get("İptal Talebi")
+        if not isinstance(intent_ans, dict) or "noul" not in intent_ans:
+            raise ValueError("Laya iptal niyeti noul skoru eksik.")
+        intent_prob = _validate_unit_score(intent_ans["noul"], "cancellation_intent")
         cancellation_intent = "Evet" if intent_prob >= self.cancellation_threshold else "Hayır"
 
         rationale = (
