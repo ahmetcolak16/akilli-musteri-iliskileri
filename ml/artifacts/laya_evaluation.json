@@ -2,9 +2,18 @@
   "model_id": "convaiinnovations/laya-multilingual",
   "revision": "1720e3e",
   "device": "cpu",
+  "thresholds": {
+    "categories": {
+      "Ödeme": 0.45,
+      "Teknik Sorun": 0.8,
+      "İptal Talebi": 0.72
+    },
+    "cancellation_intent": 0.5
+  },
   "eval_count": 120,
-  "elapsed_sec": 22.673,
-  "ms_per_message": 188.94,
+  "failed_count": 0,
+  "elapsed_sec": 18.629,
+  "ms_per_message": 155.24,
   "category_metrics": {
     "macro_f1": 0.8062,
     "accuracy": 0.8083,
@@ -67,7 +76,8 @@
         0,
         24
       ]
-    ]
+    ],
+    "confusion_matrix_total": 120
   },
   "cancellation_intent_metrics": {
     "macro_f1": 0.8965,
@@ -85,7 +95,8 @@
         6,
         65
       ]
-    ]
+    ],
+    "confusion_matrix_total": 120
   },
   "examples": [
     {
@@ -128,8 +139,9 @@
   "holdout_evaluation": {
     "dataset": "data/eval/support_messages_holdout_eval.csv",
     "eval_count": 120,
-    "elapsed_sec": 15.376,
-    "ms_per_message": 128.13,
+    "failed_count": 0,
+    "elapsed_sec": 13.032,
+    "ms_per_message": 108.6,
     "category_metrics": {
       "macro_f1": 0.7587,
       "accuracy": 0.7583,
@@ -192,7 +204,8 @@
           1,
           23
         ]
-      ]
+      ],
+      "confusion_matrix_total": 120
     },
     "cancellation_intent_metrics": {
       "macro_f1": 0.8875,
@@ -210,7 +223,8 @@
           6,
           65
         ]
-      ]
+      ],
+      "confusion_matrix_total": 120
     },
     "examples": [
       {

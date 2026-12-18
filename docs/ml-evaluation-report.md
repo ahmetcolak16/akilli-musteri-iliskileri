@@ -63,12 +63,17 @@ Doğrulama seti olasılık dağılımından belirlenen ve aynı analizdeki tüm 
 | **Orta** | 180 | %30,20 | **%32,78** |
 | **Yüksek** | 119 | %19,97 | **%75,63** |
 
-### 2.4 Ayrılmış Nihai Test Seti Sonucu (NFR-016)
+### 2.4 Ayrılmış Nihai Test Seti Sonucu ve Yeniden Üretim Kanıtı (`NFR-016`, `A7`)
 
-Model seçimi ve eşik belirleme tamamlandıktan sonra hiç dokunulmamış 585 satırlık (400 benzersiz aboneli) test setinde tek sefer ölçülen sonuçlar:
+Model seçimi ve eşik belirleme tamamlandıktan sonra hiç dokunulmamış 585 satırlık (400 benzersiz aboneli, eğitim/doğrulama ile **0** abone çakışmalı) test setinde tek sefer ölçülen sonuçlar:
+- **Model ve Sürüm:** `LogisticRegression` (untuned, `max_iter=1000`, `random_state=42`, ölçekleme açık), `version = "1.0.0"`
+- **Eşikler:** `low_max = 0,16`, `medium_max = 0,54`
+- **Yerel Model Dosyası SHA-256 (`ml/artifacts/churn_model.joblib`, git dışı):** `3671031492eb551e809c2db89af067b25197cec8ef8b8323408d332ced533c6e`
+- **Doğrulama Eşlik Kontrolü:** `ROC-AUC = 0,8966`, `PR-AUC = 0,7154`, `Brier = 0,1121`
 - **Test ROC-AUC:** **`0,8957`** (Hedef `>= 0,75` — **KARŞILANDI**)
 - **Test PR-AUC:** `0,7392`
 - **Test Brier Skoru:** **`0,1174`**
+- **Yeniden Üretim Komutları:** `python -m ml.train_churn`, `python -m ml.evaluate_laya`, `python -m ml.demo_pipeline`, `python -m ml.research_benchmark --seed 42`, `pytest -v`.
 
 ---
 
@@ -79,10 +84,10 @@ Model seçimi ve eşik belirleme tamamlandıktan sonra hiç dokunulmamış 585 s
 
 ### 3.1 Birincil Değerlendirme (`data/eval/support_messages_eval.csv` — 120 Mesaj)
 
-- **Çalışma Süresi (CPU):** **22,673 saniye** toplam (**188,94 ms / mesaj**)
+- **Çalışma Süresi (CPU):** **18,629 saniye** toplam (**155,24 ms / mesaj**), **`failed_count = 0`**
 - **Makro F1:** **`0,8062`** (Hedef `>= 0,70` — **KARŞILANDI**, önceki `0,7675`)
-- **Genel Doğruluk (Accuracy):** **`%80,83`**
-- **İptal Niyeti Makro F1:** **`0,8965`** (Doğruluk: `%90,00`, Hata Matrisi: `[[43, 6], [6, 65]]`)
+- **Genel Doğruluk (Accuracy):** **`%80,83`** (`confusion_matrix_total = 120`)
+- **İptal Niyeti Makro F1:** **`0,8965`** (Doğruluk: `%90,00`, Hata Matrisi: `[[43, 6], [6, 65]]`, `confusion_matrix_total = 120`)
 
 | Kategori | Precision | Recall | F1 Skoru | Destek |
 |---|---:|---:|---:|---:|
@@ -104,10 +109,10 @@ Model seçimi ve eşik belirleme tamamlandıktan sonra hiç dokunulmamış 585 s
 
 Geliştirme kümesiyle sıfır metin çakışması bulunan ayrı 120 mesajlık veri kümesinde eşik/yönerge değişikliği yapılmadan doğrudan ölçülen genelleme sonuçları:
 
-- **Çalışma Süresi (CPU):** **15,376 saniye** toplam (**128,13 ms / mesaj**)
+- **Çalışma Süresi (CPU):** **13,032 saniye** toplam (**108,60 ms / mesaj**), **`failed_count = 0`**
 - **Makro F1:** **`0,7587`** (Hedef `>= 0,70` — **KARŞILANDI**)
-- **Genel Doğruluk (Accuracy):** **`%75,83`**
-- **İptal Niyeti Makro F1:** **`0,8875`** (Doğruluk: `%89,17`, Hata Matrisi: `[[42, 7], [6, 65]]`)
+- **Genel Doğruluk (Accuracy):** **`%75,83`** (`confusion_matrix_total = 120`)
+- **İptal Niyeti Makro F1:** **`0,8875`** (Doğruluk: `%89,17`, Hata Matrisi: `[[42, 7], [6, 65]]`, `confusion_matrix_total = 120`)
 
 | Kategori | Precision | Recall | F1 Skoru | Destek |
 |---|---:|---:|---:|---:|
@@ -139,8 +144,8 @@ Geliştirme kümesiyle sıfır metin çakışması bulunan ayrı 120 mesajlık v
 ## 4. Uçtan Uca 1.000 Abone Performans Ölçümü (NFR-002)
 
 İki ayrı 1.000 abonelik senaryoda `SubscriberAnalyzer.analyze_batch` (Churn + Doğrulamalı 3 Sadakat Göstergesi + Laya + Çok Seçenekli Değer/Maliyet Müdahale Optimizasyonu) uçtan uca ölçülmüştür:
-- **Standart Demo CSV (`data/examples/subscribers_1000.csv` — 212 mesaj, 16 benzersiz):** **`2,532 saniye`** (524 müdahale önerisi, optimize edici katkısı **`18,364 ms`**, **NFR-002 `<= 60 saniye` KARŞILANDI**)
-- **Çeşitli Mesaj Stres Testi (1.000 abone, 212 tamamen benzersiz Türkçe destek mesajı — 3 ardışık koşu):** Gereksiz 4. Laya sorgusunun kaldırılmasının ardından `python -m ml.demo_pipeline` ile art arda **3 koşu** (`[27,016; 27,091; 27,094]` sn) ölçülmüştür; **medyan süre `27,091 saniye`**, **maksimum süre `27,094 saniye`** olarak gerçekleşmiştir (531 müdahale önerisi, `19.331,67 TL` beklenen net fayda, optimize edici katkısı **`21,051 ms`**). Hem medyan hem de maksimum süre **`<= 60 saniye` NFR-002 hedefini açık farkla karşılamıştır**.
+- **Standart Demo CSV (`data/examples/subscribers_1000.csv` — 212 mesaj, 16 benzersiz):** **`2,153 saniye`** (524 müdahale önerisi, optimize edici katkısı **`18,208 ms`**, **NFR-002 `<= 60 saniye` KARŞILANDI**)
+- **Çeşitli Mesaj Stres Testi (1.000 abone, 212 tamamen benzersiz Türkçe destek mesajı — 3 ardışık koşu):** Gereksiz 4. Laya sorgusunun kaldırılması ve `A4` ham skor doğrulamasının eklenmesinin ardından `python -m ml.demo_pipeline` ile art arda **3 koşu** (`[22,992; 22,922; 23,109]` sn) ölçülmüştür; **medyan süre `22,992 saniye`**, **maksimum süre `23,109 saniye`** olarak gerçekleşmiştir (531 müdahale önerisi, `19.331,67 TL` beklenen net fayda, optimize edici katkısı **`18,389 ms`**). Hem medyan hem de maksimum süre **`<= 60 saniye` NFR-002 hedefini açık farkla karşılamıştır**.
 
 ---
 
@@ -162,10 +167,10 @@ Eski tek seçenekli kural motoru (`legacy_risk_rule`) destek slotu dolduğunda k
 
 | Bütçe / Slot Rejimi | Yöntem | Kullanılan Bütçe (TL) | Kullanılan Slot | Öneri Sayısı | Toplam Beklenen Net Fayda (TL) | Negatif Faydalı Atama | Kısıt İhlali | Süre (ms) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `2.500 TL` / `15 Slot` | `legacy_risk_rule` | 807,60 | 15 | 615 | 14.169,80 | 91 | 0 | 7,77 |
-| `2.500 TL` / `15 Slot` | **`value_cost_greedy`** | **2.489,40** | 15 | 524 | **19.298,29** | **0** | 0 | 22,07 |
-| `5.000 TL` / `15 Slot` | `legacy_risk_rule` | 807,60 | 15 | 615 | 14.169,80 | 91 | 0 | 5,92 |
-| `5.000 TL` / `15 Slot` | **`value_cost_greedy`** | **4.990,80** | 15 | 524 | **20.907,83** | **0** | 0 | 14,92 |
+| `2.500 TL` / `15 Slot` | `legacy_risk_rule` | 807,60 | 15 | 615 | 14.169,80 | 91 | 0 | 6,69 |
+| `2.500 TL` / `15 Slot` | **`value_cost_greedy`** | **2.489,40** | 15 | 524 | **19.298,29** | **0** | 0 | 18,09 |
+| `5.000 TL` / `15 Slot` | `legacy_risk_rule` | 807,60 | 15 | 615 | 14.169,80 | 91 | 0 | 6,67 |
+| `5.000 TL` / `15 Slot` | **`value_cost_greedy`** | **4.990,80** | 15 | 524 | **20.907,83** | **0** | 0 | 20,39 |
 
 ### 5.3 Ar-Ge Optimizasyon Yöntemlerinin Karşılaştırması (`ml/artifacts/optimization_benchmark.json`)
 

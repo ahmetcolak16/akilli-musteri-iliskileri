@@ -52,7 +52,12 @@ result = analyzer.analyze_batch(validated_records)
 - **Geçersiz Paket Kontrolü:** Tanınmayan `subscription_plan` değerleri sessizce `199 TL` olarak fiyatlandırılmaz; geçersiz veri olarak reddedilir ve müdahale önerisi üretilmez.
 - **Senaryo Ekonomisi ve Sentetik Etkililik Ayarları (`ScenarioConstraints`):** `gross_contribution_margin=0.75`, `retention_horizon_months=3.0`, `support_slot_opportunity_cost_try=49.0`, `guided_reengagement_ops_cost_try=2.0` ve değiştirilebilir `effectiveness_priors` sözlüğü parametre olarak geçirilebilir.
 - **Sadakat Süresi Kuralı:** `subscription_started_at` yeniden abone olan müşterilerde mevcut kesintisiz ücretli abonelik döneminin başlangıcını gösterdiği için `ml/loyalty.py` bu tarihten itibaren süre hesaplar.
-- **Performans (NFR-002):** `subscribers_1000.csv` (1.000 abone, 212 mesaj / 16 benzersiz) CPU üzerinde **`2,532 saniye`** içinde tamamlanır; 212 tamamen benzersiz Türkçe destek mesajlı 1.000 abonelik stres testinde 3 ardışık koşuda **medyan `27,091 saniye`**, **maksimum `27,094 saniye`** ölçülmüştür (sınır: `<= 60 saniye`); değer/maliyet optimizasyonu adımı yalnızca **`~18–21 ms`** sürmektedir.
+- **Performans (NFR-002):** `subscribers_1000.csv` (1.000 abone, 212 mesaj / 16 benzersiz) CPU üzerinde **`2,153 saniye`** içinde tamamlanır; 212 tamamen benzersiz Türkçe destek mesajlı 1.000 abonelik stres testinde 3 ardışık koşuda **medyan `22,992 saniye`**, **maksimum `23,109 saniye`** ölçülmüştür (sınır: `<= 60 saniye`); değer/maliyet optimizasyonu adımı yalnızca **`~18 ms`** sürmektedir.
+- **Ödeme Düzeni Etiketi (`A1`):** `ml/loyalty.py` (`compute_payment_regularity`) kısmi gecikmede SQL sözlüğüyle uyumlu kanonik **`"Kısmen Düzenli"`** değerini üretir (`due=3, late=1` -> `"Kısmen Düzenli"`, puan `66,7`; `due=0` -> `"Veri yok"`, `score=null`; `due=3, late=3` -> `"Düzensiz"`, puan `0,0`). Eski `"Kısmen Gecikmeli"` etiketi demo, 1.000 kayıtlık CSV ve karma 9+1 CSV çıktılarında **0** kez üretilir.
+- **Ortak Doğrulayıcı (`A2` — `ml/schema.py`):** `CSV-01`..`CSV-14` kontrollerinin tamamı kapatılmıştır: sıkı `YYYY-MM-DD`, UTC taşma koruması, ASCII INT32 (`<= 2.147.483.647`, 5.000+ basamak taşması `int()` öncesi yakalanır), NUL (`\x00`) reddi, UTF-8 BOM (`utf-8-sig`), boş/yinelenen başlık (`empty_column_headers`, `duplicate_columns`), ortadaki boş satır reddi / sondaki boş satır yok sayma ve tipli `(subscriber_id, date)` benzersizlik anahtarı.
+- **Tahmin Güvenilirliği ve Karışık UTC (`A3`):** `ml/churn_service.py` yuvarlama öncesinde sonluluk ve `[0, 1]` aralığını satır bazında doğrular (`NaN`/`inf`/`<0`/`>1` -> `status="failed"`, puanlar `null`; gerçek `0.0` -> `completed`, `"Düşük"`). `ml/features.py` karışık ISO-8601 UTC biçimlerini (`Z` ve `.000Z`) birlikte destekler.
+- **Laya Ham Skor Doğrulaması (`A4`):** `ml/laya_classifier.py` eksik, `bool`, `NaN`, sonsuz, negatif ve `1` üstü ham skorları yuvarlama ve ölçeklemeden önce yakalayarak yalnızca ilgili mesajı `"Destek mesajı sınıflandırılamadı"` durumuna çevirir (`laya_scores=null`). Kategori ve iptal niyeti ayrı taşınır; optimizasyon çağrısı sonrasında API sınırında `Evet -> true`, `Hayır -> false`, `Belirlenemedi/null -> null` dönüşümü yapılır.
+- **Sonuç Hizalama Garantisi (`A5`):** `SubscriberAnalyzer.analyze_batch` birleştirme (`zip(..., strict=True)`) öncesinde `churn`, `loyalty`, `laya` ve `interventions` uzunluklarını açıkça doğrular; kısa liste sessizce kesilmez (`RuntimeError`). Churn veya sadakat başarısızsa o satırda `has_recommendation=false` zorunludur. `summary.model_info` alanında model adı, sürümü, Laya kimliği ve revizyonu taşınır.
 - **Benzersiz Abone ve Mükerrer Tarih Kuralı (`ml/optimizer.py`):** Aynı `subscriber_id` için farklı `snapshot_date` kayıtları geldiğinde tüm geçmiş kayıtlar çıktı dizisinde korunur (`has_recommendation=false`), ancak optimizasyona yalnızca en güncel `snapshot_date` kaydı alınarak abone başına en fazla bir müdahale atanır. Aynı `(subscriber_id, snapshot_date)` ikilisine sahip mükerrer kayıtlar ise kontrollü olarak reddedilir.
 - **Geri Kazanılan Kaynakla Elenme Gerekçesi:** Bir abonenin alternatif teklifi elendiğinde veya `constraint_impact` değerlendirildiğinde seçilen teklifin tükettiği bütçe ve destek slotu geri kazanılarak uygunluk kontrolü yapılır; dolayısıyla uygulanabilir olduğu hâlde daha düşük fayda/verimlilik nedeniyle elenen alternatiflere yanlış bütçe/kapasite yetersizliği gerekçesi verilmez.
 - **Kanonik Ar-Ge Kıyaslama Komutu:** `python -m ml.research_benchmark --cohorts 5 --n-rows 1000 --replications 15 --planning-scenarios 40 --budget 2500.0 --slots 15 --seed 42` (varsayılan `python -m ml.research_benchmark --seed 42`).
@@ -217,7 +222,35 @@ result = analyzer.analyze_batch(validated_records)
 }
 ```
 
-### 3.6 Müdahale Önerisi Olmayan Düşük Riskli Abone (`FR-032`)
+### 3.6 Müdahale Önerisi Olmayan Kayıt ve Aday Eşlemesi (`A6`, `FR-032`)
+
+**Örnek Seçilmiş Aday (`DEMO-003` — `value_cost_greedy` / `B3`):**
+
+```json
+{
+  "subscriber_id": "DEMO-003",
+  "offer_code": "flexible_payment_plan",
+  "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
+  "estimated_cost_try": 0.0,
+  "support_slots_required": 1,
+  "expected_economic_benefit_try": 223.18,
+  "total_economic_cost_try": 49.0,
+  "expected_net_benefit_try": 174.18,
+  "selected_candidate": {
+    "offer_code": "flexible_payment_plan",
+    "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
+    "estimated_cost_try": 0.0,
+    "support_slots_required": 1,
+    "estimated_retention_lift": 0.2842,
+    "expected_retention_gain": 0.2842,
+    "expected_economic_benefit_try": 223.18,
+    "total_economic_cost_try": 49.0,
+    "expected_net_benefit_try": 174.18
+  }
+}
+```
+
+**Örnek Önerisiz Kayıt (`DEMO-006`):**
 
 ```json
 "intervention_recommendation": {
@@ -228,18 +261,33 @@ result = analyzer.analyze_batch(validated_records)
   "support_slots_required": 0,
   "support_opportunity_cost_try": 0.0,
   "total_economic_cost_try": 0.0,
+  "expected_economic_benefit_try": 0.0,
   "expected_net_benefit_try": 0.0,
   "subscriber_economic_value_try": 1347.75,
   "based_on_signals": [],
-  "rationale": "Bu abone için müdahale önerisi bulunmuyor.",
+  "rationale": "Uygun alternatiflerin beklenen net ekonomik faydası pozitif olmadığı için müdahale önerilmedi.",
   "selection_method": "value_cost_greedy",
   "constraint_applied": false,
   "constraint_impact": null,
   "evaluated_alternatives": [],
   "eliminated_alternatives": [],
-  "message": "Bu abone için müdahale önerisi bulunmuyor."
+  "message": "Uygun alternatiflerin beklenen net ekonomik faydası pozitif olmadığı için müdahale önerilmedi."
 }
 ```
+
+> **Not:** `guided_reengagement` (`estimated_cost_try=0.0`, `support_slots_required=0`) bütçe/kapasite tüketmese de **`has_recommendation=true`** olan gerçek bir müdahale teklifidir ve onay/ret akışına tabidir.
+
+**V003 SQL Eşleme Özeti (`intervention_candidates` / `intervention_recommendations`):**
+
+| ML Alanı | SQL Sütunu | Anlam |
+|---|---|---|
+| `offer_code` / `offer_title` | `offer_code` / `offer_type` (katalog eşlemesi) | Kararlı kod ve görünen başlık |
+| `estimated_cost_try` | `estimated_cost_try` / `allocated_budget_try` | Doğrudan nakit bütçe maliyeti (TRY) |
+| `support_slots_required` | `support_slots_required` / `allocated_support_slots` | Destek kapasitesi |
+| `estimated_retention_lift` (`expected_retention_gain`) | `estimated_retention_lift` | Beklenen elde tutma artışı (`0–1`) |
+| `expected_economic_benefit_try` | `expected_economic_benefit_try` | **Brüt** beklenen ekonomik fayda (`round(delta_r * V, 2)`) |
+| `expected_net_benefit_try` | `expected_net_benefit_try` | **Net** fayda (`expected_economic_benefit_try - total_economic_cost_try`) |
+| `rationale` / `selection_method` / `constraint_applied` | `selection_rationale` / `selection_algorithm` / `constraint_affected` | Seçim açıklaması, algoritma (`value_cost_greedy`) ve kısıt etkisi |
 
 ### 3.7 Toplu Özet Alanları (`demo_small_summary.budget_and_capacity`)
 
@@ -261,7 +309,7 @@ result = analyzer.analyze_batch(validated_records)
   "constraint_violations": 0,
   "duplicate_subscriber_violation": 0,
   "negative_utility_assignments": 0,
-  "solve_ms": 1.131
+  "solve_ms": 0.98
 }
 ```
 
