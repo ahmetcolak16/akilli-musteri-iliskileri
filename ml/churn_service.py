@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+import math
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +10,7 @@ import joblib
 import pandas as pd
 
 from ml.features import STRUCTURED_INPUT_COLUMNS
-from ml.schema import validate_subscriber_row
+from ml.schema import _parse_iso_date, _parse_iso_timestamptz, validate_subscriber_row
 
 DEFAULT_MODEL_PATH = Path(__file__).resolve().parent / "artifacts" / "churn_model.joblib"
 
@@ -32,16 +32,19 @@ def _derive_risk_signals(record: dict[str, Any]) -> list[str]:
     elif logins_prev > 0 and logins_last < logins_prev:
         signals.append(f"Giriş sıklığında düşüş ({logins_prev} -> {logins_last})")
 
-    last_login_raw = str(record.get("last_login_at") or "").strip()
-    if not last_login_raw:
+    last_login_raw = record.get("last_login_at")
+    last_login_present = (
+        last_login_raw is not None and (not isinstance(last_login_raw, str) or bool(last_login_raw.strip()))
+    )
+    if not last_login_present:
         signals.append("Son giriş zamanı kaydı bulunmuyor")
     else:
-        snap_dt = date.fromisoformat(str(record["snapshot_date"]).strip())
-        login_str = last_login_raw[:-1] + "+00:00" if last_login_raw.endswith("Z") else last_login_raw
-        login_dt = datetime.fromisoformat(login_str).astimezone(timezone.utc).date()
-        days_ago = (snap_dt - login_dt).days
-        if days_ago >= 14:
-            signals.append(f"{days_ago} gündür aktif oturum yok")
+        snap_dt = _parse_iso_date(record["snapshot_date"])
+        login_dt = _parse_iso_timestamptz(last_login_raw)
+        if snap_dt is not None and login_dt is not None:
+            days_ago = (snap_dt - login_dt.date()).days
+            if days_ago >= 14:
+                signals.append(f"{days_ago} gündür aktif oturum yok")
 
     if usage_mins <= 30 and logins_last > 0:
         signals.append(f"Aylık kullanım süresi çok düşük ({usage_mins} dk)")
@@ -89,7 +92,18 @@ class ChurnPredictor:
         valid_rows: list[dict[str, Any]] = []
 
         for idx, rec in enumerate(records):
-            row_errors = validate_subscriber_row(rec, row_num=idx + 1, expect_label=False)
+            try:
+                row_errors = validate_subscriber_row(rec, row_num=idx + 1, expect_label=False)
+            except Exception as exc:
+                results[idx] = {
+                    "status": "failed",
+                    "churn_probability": None,
+                    "risk_level": None,
+                    "risk_signals": [],
+                    "primary_risk_signal": None,
+                    "error": f"Kayıt doğrulanamadı: {exc}",
+                }
+                continue
             if row_errors:
                 results[idx] = {
                     "status": "failed",
@@ -112,16 +126,43 @@ class ChurnPredictor:
                         f"Model çıktı sayısı ({len(probs)}) beklenen kayıt sayısı ({len(valid_indices)}) ile eşleşmiyor."
                     )
                 for pos, prob in zip(valid_indices, probs):
-                    prob_val = round(float(prob), 4)
-                    signals = _derive_risk_signals(records[pos])
-                    results[pos] = {
-                        "status": "completed",
-                        "churn_probability": prob_val,
-                        "risk_level": self.classify_risk_level(prob_val),
-                        "risk_signals": signals,
-                        "primary_risk_signal": signals[0],
-                        "error": None,
-                    }
+                    if isinstance(prob, bool):
+                        raw_prob = float("nan")
+                    else:
+                        try:
+                            raw_prob = float(prob)
+                        except (TypeError, ValueError):
+                            raw_prob = float("nan")
+                    if not math.isfinite(raw_prob) or not (0.0 <= raw_prob <= 1.0):
+                        results[pos] = {
+                            "status": "failed",
+                            "churn_probability": None,
+                            "risk_level": None,
+                            "risk_signals": [],
+                            "primary_risk_signal": None,
+                            "error": "Model geçersiz veya aralık dışı ayrılma olasılığı üretti.",
+                        }
+                        continue
+                    try:
+                        prob_val = round(raw_prob, 4)
+                        signals = _derive_risk_signals(records[pos])
+                        results[pos] = {
+                            "status": "completed",
+                            "churn_probability": prob_val,
+                            "risk_level": self.classify_risk_level(prob_val),
+                            "risk_signals": signals,
+                            "primary_risk_signal": signals[0],
+                            "error": None,
+                        }
+                    except Exception as row_exc:
+                        results[pos] = {
+                            "status": "failed",
+                            "churn_probability": None,
+                            "risk_level": None,
+                            "risk_signals": [],
+                            "primary_risk_signal": None,
+                            "error": f"Risk tahmini tamamlanamadı: {row_exc}",
+                        }
             except Exception as exc:
                 for pos in valid_indices:
                     results[pos] = {

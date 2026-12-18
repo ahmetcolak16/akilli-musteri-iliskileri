@@ -477,6 +477,63 @@ def test_payment_regularity_canonical_sql_labels_and_zero_legacy_label() -> None
             assert pay_status in allowed_statuses
 
 
+def test_churn_reliability_invalid_probs_isolation_and_mixed_utc_formats() -> None:
+    import numpy as np
+    import pandas as pd
+
+    from ml.features import STRUCTURED_INPUT_COLUMNS, SubscriberFeatureBuilder
+
+    class _StubProbaPipeline:
+        def predict_proba(self, df: Any) -> Any:
+            p = np.array([float("nan"), float("inf"), -0.1, 1.1, 0.0, 0.42], dtype=float)
+            return np.column_stack([1.0 - p, p])
+
+    predictor = ChurnPredictor()
+    predictor.pipeline = _StubProbaPipeline()
+    records = [_sample_record(subscriber_id=f"P-{i}") for i in range(6)]
+    outs = predictor.predict_batch(records)
+
+    assert len(outs) == 6
+    for i in range(4):
+        assert outs[i]["status"] == "failed"
+        assert outs[i]["churn_probability"] is None
+        assert outs[i]["risk_level"] is None
+        assert outs[i]["risk_signals"] == []
+        assert outs[i]["primary_risk_signal"] is None
+        assert outs[i]["error"]
+    assert outs[4]["status"] == "completed"
+    assert outs[4]["churn_probability"] == 0.0
+    assert outs[4]["risk_level"] == "Düşük"
+    assert outs[4]["error"] is None
+    assert outs[5]["status"] == "completed"
+    assert outs[5]["churn_probability"] == 0.42
+    assert outs[5]["risk_level"] == "Orta"
+    assert outs[5]["error"] is None
+
+    # Hatalı komşu ('²') geçerli komşuyu etkilememeli
+    real_predictor = ChurnPredictor()
+    mixed_outs = real_predictor.predict_batch(
+        [
+            _sample_record(subscriber_id="BAD-SUP", logins_last_30d="²"),
+            _sample_record(subscriber_id="OK-NBR"),
+        ]
+    )
+    assert mixed_outs[0]["status"] == "failed"
+    assert mixed_outs[0]["churn_probability"] is None
+    assert mixed_outs[1]["status"] == "completed"
+    assert mixed_outs[1]["churn_probability"] is not None
+
+    # Karışık geçerli ISO-8601 UTC biçimleri (Z ve .000Z) birlikte verildiğinde son giriş kaybolmamalı
+    rows_utc = [
+        _sample_record(subscriber_id="U1", last_login_at="2026-12-03T15:00:00Z"),
+        _sample_record(subscriber_id="U2", last_login_at="2026-12-03T15:00:00.000Z"),
+    ]
+    df_utc = pd.DataFrame([{c: r[c] for c in STRUCTURED_INPUT_COLUMNS} for r in rows_utc])
+    transformed = SubscriberFeatureBuilder().transform(df_utc)
+    assert transformed["has_last_login"].tolist() == [1.0, 1.0]
+    assert transformed["days_since_last_login"].tolist() == [4.0, 4.0]
+
+
 def test_real_laya_classifier_integration() -> None:
     clf = LayaSupportClassifier()
     inputs = [
