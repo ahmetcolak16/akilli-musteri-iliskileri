@@ -441,6 +441,42 @@ def test_sample_outputs_consistency_and_diverse_benchmark() -> None:
     assert diverse_bench["nfr_002_passed"] is True
 
 
+def test_payment_regularity_canonical_sql_labels_and_zero_legacy_label() -> None:
+    p_partial = compute_payment_regularity(3, 1)
+    assert p_partial["status"] == "Kısmen Düzenli"
+    assert p_partial["score"] == 66.7
+    assert p_partial["has_data"] is True
+
+    p_none = compute_payment_regularity(0, 0)
+    assert p_none["status"] == "Veri yok"
+    assert p_none["score"] is None
+    assert p_none["has_data"] is False
+
+    p_all_late = compute_payment_regularity(3, 3)
+    assert p_all_late["status"] == "Düzensiz"
+    assert p_all_late["score"] == 0.0
+
+    p_regular = compute_payment_regularity(3, 0)
+    assert p_regular["status"] == "Düzenli"
+    assert p_regular["score"] == 100.0
+
+    allowed_statuses = {"Düzenli", "Kısmen Düzenli", "Düzensiz", "Veri yok"}
+    for rel_path in (
+        "data/examples/demo_subscribers_small.csv",
+        "data/examples/subscribers_1000.csv",
+    ):
+        csv_path = PROJECT_ROOT / rel_path
+        with csv_path.open("r", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        assert len(rows) > 0
+        for row in rows:
+            loy = compute_loyalty_indicators(row)
+            assert loy["status"] == "completed"
+            pay_status = loy["payment_regularity"]["status"]
+            assert pay_status != "Kısmen Gecikmeli"
+            assert pay_status in allowed_statuses
+
+
 def test_real_laya_classifier_integration() -> None:
     clf = LayaSupportClassifier()
     inputs = [

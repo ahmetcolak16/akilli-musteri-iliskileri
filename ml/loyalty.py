@@ -181,7 +181,7 @@ def compute_payment_regularity(
     if late_payments_last_90d == 0:
         status = "Düzenli"
     elif on_time_rate >= 0.5:
-        status = "Kısmen Gecikmeli"
+        status = "Kısmen Düzenli"
     else:
         status = "Düzensiz"
 
