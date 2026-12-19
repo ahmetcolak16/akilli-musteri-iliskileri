@@ -16,6 +16,7 @@ metne çevrilir.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import date
 from typing import Any, Protocol
 
@@ -32,7 +33,22 @@ _PAYMENT_WORDS = ("ödeme", "fatura", "ücret", "kart")
 _TECH_WORDS = ("hata", "açılmıyor", "çalışmıyor", "donuyor", "yavaş", "bağlan")
 
 
+@dataclass(frozen=True)
+class AnalyzerInfo:
+    """Analiz açılırken `analysis_runs` tablosuna yazılan model ve algoritma bilgisi."""
+
+    churn_model_name: str
+    churn_model_version: str
+    laya_model_version: str | None
+    selection_algorithm_name: str
+    """`analysis_runs` kısıtındaki adlardan biri olmalıdır (ör. value_cost_greedy)."""
+    selection_algorithm_version: str
+
+
 class Analyzer(Protocol):
+    @property
+    def info(self) -> AnalyzerInfo: ...
+
     def analyze_batch(self, records: list[dict[str, str]]) -> dict[str, Any]: ...
 
 
@@ -172,6 +188,15 @@ def _analyze_one(row: dict[str, str]) -> dict[str, Any]:
 
 class FakeAnalyzer:
     """Gerçek model gelene kadar kullanılan, belirlenimci sahte analizör."""
+
+    # Önerileri yalnız risk düzeyine baktığı için seçim yöntemi `legacy_risk_rule` olur.
+    info = AnalyzerInfo(
+        churn_model_name="fake",
+        churn_model_version="0",
+        laya_model_version=None,
+        selection_algorithm_name="legacy_risk_rule",
+        selection_algorithm_version="0",
+    )
 
     def analyze_batch(self, records: list[dict[str, str]]) -> dict[str, Any]:
         subscribers = [_analyze_one(row) for row in records]

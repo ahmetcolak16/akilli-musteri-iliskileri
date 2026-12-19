@@ -22,7 +22,7 @@ from fastapi import APIRouter, Depends
 from app.api.errors import ApiError, error_responses
 from app.api.schemas import AnalysisIdPath, AnalysisOut, ResourcesOut
 from app.dependencies import get_analysis_job_store
-from app.repositories.analysis_jobs import InMemoryAnalysisJobStore
+from app.repositories.base import AnalysisStore
 
 router = APIRouter(prefix="/api", tags=["analiz"])
 
@@ -35,7 +35,7 @@ router = APIRouter(prefix="/api", tags=["analiz"])
 )
 def get_analysis(
     analysis_id: AnalysisIdPath,
-    store: InMemoryAnalysisJobStore = Depends(get_analysis_job_store),
+    store: AnalysisStore = Depends(get_analysis_job_store),
 ) -> AnalysisOut:
     job = store.get(analysis_id)
     if job is None:

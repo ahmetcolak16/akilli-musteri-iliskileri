@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import os
+
+# `app` yüklenmeden önce: testler backend/.env dosyasındaki asıl veritabanına hiç bağlanmaz.
+os.environ["DATABASE_URL"] = ""
+
 from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.dependencies import get_analysis_job_store, get_subscriber_repository
+from app.dependencies import get_subscriber_repository
 from app.main import app
 from app.repositories.analysis_jobs import InMemoryAnalysisJobStore
 from app.repositories.memory import InMemorySubscriberRepository
@@ -22,11 +27,8 @@ def repo() -> Iterator[InMemorySubscriberRepository]:
 
 
 @pytest.fixture
-def jobs() -> Iterator[InMemoryAnalysisJobStore]:
-    store = InMemoryAnalysisJobStore()
-    app.dependency_overrides[get_analysis_job_store] = lambda: store
-    yield store
-    app.dependency_overrides.clear()
+def jobs(repo: InMemorySubscriberRepository) -> InMemoryAnalysisJobStore:
+    return repo.analyses
 
 
 @pytest.fixture

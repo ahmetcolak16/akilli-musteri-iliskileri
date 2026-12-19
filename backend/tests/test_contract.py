@@ -22,6 +22,8 @@ ANALYSIS_PATH = "/api/analyses/{analysis_id}"
 class OneComponentFails:
     """İlk kayıtta tek bir bileşeni başarısız gösterir."""
 
+    info = FakeAnalyzer.info
+
     def __init__(self, component: str, value: dict[str, Any]) -> None:
         self.component, self.value = component, value
 
@@ -164,7 +166,7 @@ def test_unknown_analysis_id_is_404(client: TestClient, missing_id: str) -> None
 
 def test_unexpected_error_hides_details_and_is_readable_by_the_browser(client: TestClient) -> None:
     class Broken:
-        def save_many(self, records: Any) -> Any:
+        def save_import(self, records: Any, run: Any) -> Any:
             raise ValueError("gizli-ayrinti: postgres://kullanici")
 
     app.dependency_overrides[get_subscriber_repository] = lambda: Broken()

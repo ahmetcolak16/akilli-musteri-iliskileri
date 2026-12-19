@@ -1,5 +1,9 @@
 """Akıllı Müşteri İlişkileri FastAPI uygulamasının giriş noktası."""
 
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -8,12 +12,28 @@ from app.api.errors import InternalErrorMiddleware, install_error_handlers
 from app.api.health import router as health_router
 from app.api.imports import router as imports_router
 from app.config import Settings, get_settings
+from app.db import describe, get_pool
+from app.dependencies import get_subscriber_repository
+
+logger = logging.getLogger("uvicorn.error")  # sunucu penceresinde görünür
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
 
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        get_subscriber_repository()  # havuz ilk isteği beklemeden açılır
+        if settings.database_url:
+            logger.info("Kayıtlar PostgreSQL'e yazılıyor: %s", describe(settings.database_url))
+        else:
+            logger.warning("DATABASE_URL tanımlı değil; kayıtlar bellekte, sunucu kapanınca silinir.")
+        yield
+        if settings.database_url:
+            get_pool(settings.database_url).close()
+
     application = FastAPI(
+        lifespan=lifespan,
         title="Akıllı Müşteri İlişkileri API",
         version="0.1.0",
         description="Sentetik abone verilerini içe aktaran ve analiz sonuçlarını sunan arka uç.",

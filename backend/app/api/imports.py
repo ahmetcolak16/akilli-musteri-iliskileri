@@ -5,7 +5,7 @@ Yanıtlar ortak sözleşmeye (1.2 taslağı, `tests/contract/`) uyar:
 | Durum                                   | HTTP | Gövde                                         |
 |-----------------------------------------|------|-----------------------------------------------|
 | Dosya işlendi                           | 200  | imported_count, rejected_count, errors        |
-| ... ve en az bir kayıt yazıldı          | 200  | analysis_id = "41" (analiz arka planda başladı) |
+| ... ve en az bir kayıt yazıldı          | 200  | analysis_id = "41" (analiz kaydı açıldı)     |
 | ... ama hiç kayıt yazılmadı             | 200  | analysis_id = null (analiz başlamaz)          |
 | Zorunlu sütun eksik                     | 422  | code=missing_required_columns, missing_columns|
 | Aynı sütun başlığı birden fazla kez var | 422  | code=duplicate_columns, duplicate_columns     |
@@ -27,7 +27,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, UploadFile
 
 from app.api.errors import ApiError, error_responses
 from app.api.schemas import ImportOut, RowErrorOut
-from app.dependencies import get_analysis_job_store, get_analyzer, get_subscriber_repository
+from app.dependencies import get_analyzer, get_subscriber_repository
 from app.repositories.analysis_jobs import InMemoryAnalysisJobStore
 from app.repositories.base import RepositoryError, SubscriberRepository
 from app.services.analysis_jobs import run_analysis_job
@@ -69,11 +69,10 @@ def _api_error(error: FileError) -> ApiError:
     summary="Sentetik abone CSV dosyasını içe aktar",
     responses=error_responses(413, 422, 500, 503),
 )
-async def import_subscribers(
+def import_subscribers(
     background_tasks: BackgroundTasks,
     file: UploadFile | None = File(default=None, description="UTF-8, virgülle ayrılmış .csv dosyası"),
     repository: SubscriberRepository = Depends(get_subscriber_repository),
-    job_store: InMemoryAnalysisJobStore = Depends(get_analysis_job_store),
     analyzer: Analyzer = Depends(get_analyzer),
 ) -> ImportOut:
     if file is None:
@@ -88,10 +87,10 @@ async def import_subscribers(
         )
 
     # Sınırın bir bayt fazlası okunur; böylece sınırı aşan dosya tamamen belleğe alınmadan anlaşılır.
-    data = await file.read(MAX_CSV_BYTES + 1)
+    data = file.file.read(MAX_CSV_BYTES + 1)
 
     try:
-        outcome = run_import(data, repository)
+        outcome = run_import(data, repository, analyzer.info)
     except RepositoryError as exc:
         raise _api_error(
             FileError(
@@ -104,18 +103,20 @@ async def import_subscribers(
         raise _api_error(outcome.file_error)
 
     # Geçerli kayıt yazılmadıysa analiz başlamaz (Görev Planı §4).
-    analysis_id = None
-    if outcome.saved_records:
-        job = job_store.create(len(outcome.saved_records))
-        analysis_id = job.analysis_id
+    # PostgreSQL'deki analiz şimdilik `pending` kalır; sonuç yazma B3 ile eklenecek.
+    if outcome.analysis_id and isinstance(repository.analyses, InMemoryAnalysisJobStore):
         # Yanıt gönderildikten sonra çalışır; yükleme analizi beklemez.
         background_tasks.add_task(
-            run_analysis_job, analysis_id, outcome.saved_records, analyzer, job_store
+            run_analysis_job,
+            outcome.analysis_id,
+            outcome.saved_records,
+            analyzer,
+            repository.analyses,
         )
 
     return ImportOut(
         imported_count=outcome.imported_count,
         rejected_count=outcome.rejected_count,
         errors=[RowErrorOut(row=e.row, message=e.message) for e in outcome.errors],
-        analysis_id=analysis_id,
+        analysis_id=outcome.analysis_id,
     )

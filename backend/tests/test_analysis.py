@@ -31,7 +31,7 @@ def records(*lines: str) -> list[SubscriberRecord]:
     return parse_and_validate(build_csv(*lines)).valid_records
 
 
-class ExplodingAnalyzer:
+class ExplodingAnalyzer(FakeAnalyzer):
     def analyze_batch(self, rows: list[dict[str, str]]) -> dict[str, Any]:
         raise RuntimeError("model dosyası okunamadı")
 

@@ -3,7 +3,7 @@
 Sorumlu: Abdulsamet Pamuk · Görev Planı §4 · İsterler §4.1–4.2 (FR-001–FR-007, FR-014, FR-016, FR-052), NFR-011, NFR-014, NFR-015
 
 Bu klasör şu an iki uç nokta içerir:
-- `POST /api/imports`: CSV içe aktarma. En az bir kayıt yazılırsa analiz arka planda başlar.
+- `POST /api/imports`: CSV içe aktarma. En az bir kayıt yazılırsa analiz kaydı açılır.
 - `GET /api/analyses/{analysis_id}`: analizin durumu (`pending | running | completed | completed_with_errors | failed`).
 
 Yanıtlar ortak ekip sözleşmesine (1.2 taslağı, `tests/contract/hedef_openapi.json`) uyar.
@@ -12,8 +12,14 @@ Analiz şimdilik **sahte analizörle** (`FakeAnalyzer`) yapılır; sonuçlar ger
 çıktısı değildir. Alp Eren'in `feat/ml-analysis` dalı main'e birleşince
 gerçek `SubscriberAnalyzer` bağlanacak.
 
-Kayıtlar ve analiz işleri şimdilik **bellekte** tutulur (Görev Planı §4 adım 4'teki test bileşeni).
-Sunucu yeniden başlatılınca kayıtlar silinir. PostgreSQL bağlantısı Talha'nın şeması hazır olunca eklenecek.
+Kayıtların nereye yazıldığını `backend/.env` içindeki `DATABASE_URL` belirler:
+
+| `DATABASE_URL` | Kayıtlar | Analiz |
+|---|---|---|
+| Tanımlı | PostgreSQL'de kalıcı. Aboneler, analiz ve aralarındaki bağlantılar tek işlemde yazılır | Şimdilik `pending` kalır; sonuçların yazılması B3 ile eklenecek |
+| Tanımlı değil | Bellekte; sunucu kapanınca silinir | Sahte analizörle arka planda tamamlanır |
+
+Sunucu açılırken hangisini kullandığını pencereye yazar.
 
 CSV kuralları Alp Eren'in `ml/schema.py` modülünden alınır. Kurallar tek yerde tutulur.
 
@@ -27,8 +33,18 @@ PowerShell'de depo kök klasöründen:
 cd backend
 py -3.14 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-Copy-Item .env.example .env      # isteğe bağlı; varsayılanlar zaten çalışır
+Copy-Item .env.example .env      # isteğe bağlı; PostgreSQL olmadan da çalışır
 ```
+
+### PostgreSQL bağlantısı
+
+1. Talha'nın `database/README.md` adımlarıyla şemayı kurun (`01_schema.sql`, `02_app_role.sql`, `V001`–`V005`).
+2. `akilli_musteri_app` parolasını `%APPDATA%\postgresql\pgpass.conf` dosyasına ekleyin:
+   `127.0.0.1:5432:*:akilli_musteri_app:PAROLA`. Parola `.env` dosyasına ya da Git'e yazılmaz.
+3. `.env` içindeki `DATABASE_URL` satırının başındaki `#` işaretini kaldırın.
+
+Backend `PGPASSWORD` ortam değişkenini kullanmaz; başka projeden kalan değer bağlantıyı bozmaz.
+Veritabanı kapalıysa sunucu yine açılır, yükleme 5 saniye sonra 503 `storage_error` döner.
 
 ## Çalıştırma
 
@@ -50,6 +66,10 @@ cd backend
 .venv\Scripts\python -m pytest -q
 ```
 
+`tests/db/` gerçek PostgreSQL ister ve `.env` içindeki `TEST_DATABASE_URL` ile çalışır. Adres tanımlı
+değilse bu testler atlanır (`skipped`). Veritabanı adı `_test` ile bitmiyorsa çalışmayı reddeder. Bu testler
+kayıt silmez; her çalıştırma test veritabanına kendine özgü kimliklerle yeni kayıt ekler.
+
 Doğrulama servisi arayüz ve HTTP olmadan da denenebilir (NFR-018):
 
 ```powershell
@@ -61,10 +81,11 @@ Doğrulama servisi arayüz ve HTTP olmadan da denenebilir (NFR-018):
 - İstek: `multipart/form-data`, dosya alanının adı **`file`**, uzantı `.csv`, UTF-8, en fazla 10.000.000 bayt.
 - Satır numaraları dosyadaki fiziksel satırdır: başlık **1**, ilk veri satırı **2**.
 - `imported_count` yalnızca depoya başarıyla yazılan satırları sayar. Dosya bütünüyle reddedilirse hiçbir kayıt oluşmaz.
-- En az bir kayıt yazıldıysa **`analysis_id`** sayı metni olarak döner (ör. `"1"`) ve analiz arka planda başlar. Yanıt analizin bitmesini beklemez. Hiç kayıt yazılmadıysa (tamamı hatalı ya da tamamı yinelenen) değer **`null`** olur ve analiz başlamaz. Analiz yalnızca bu yüklemede yeni yazılan kayıtları kapsar.
+- En az bir kayıt yazıldıysa **`analysis_id`** sayı metni olarak döner (ör. `"1"`) ve analiz kaydı açılır. Yanıt analizin bitmesini beklemez. Hiç kayıt yazılmadıysa (tamamı hatalı ya da tamamı yinelenen) değer **`null`** olur ve analiz başlamaz. Analiz yalnızca bu yüklemede yeni yazılan kayıtları kapsar.
 - Aynı `subscriber_id` + `snapshot_date` daha önce yüklendiyse önceki kayıt korunur, yeni satır reddedilir.
 - Sayaç sütunları (`logins_last_30d` vb.) yalnızca ASCII rakamlardan oluşan, 0 ile 2.147.483.647 (PostgreSQL INTEGER) arasındaki tam sayılardır. ASCII dışı rakam (`²`, `١٢`), aşırı uzun sayı veya taşan tarih yalnızca o satırı reddeder; sunucu 500 dönmez.
 - Baştaki sıfırlar atılır (`0005` → 5); binlerce sıfırla başlayan değer de böyle doğrulanır.
+- `subscriber_id` en fazla 255 karakterdir. Veritabanındaki benzersizlik dizini çok uzun kimliği alamaz ve tek satır bütün yüklemeyi düşürürdü.
 - Herhangi bir hücrede NUL (`\x00`) karakteri varsa satır reddedilir, çünkü PostgreSQL metin alanları bu karakteri saklayamaz.
 - Başlık satırında adı boş ya da yalnızca boşluktan oluşan sütun varsa dosya bütünüyle reddedilir.
 - Bütün hücreleri boş olan satırlar (ör. `,,,,`) ve veri satırları arasındaki boş satırlar hatalı satır olarak bildirilir. Yalnızca dosya sonundaki boş satırlar yok sayılır.
@@ -175,7 +196,7 @@ bir çağırır, `status` artık `pending` ya da `running` değilse izlemeyi bı
 | `failed` | Analiz yarıda kaldı. **Hiçbir sonuç saklanmaz**, nedeni `error_message` verir. Yüklenen kayıtlar silinmez (NFR-015). |
 
 `resources` analizin bütçe ve destek kapasitesidir: kalan = başlangıç - ayrılan - tüketilen.
-Bellek deposu kaynak ayırmaz; gerçek değerler PostgreSQL bağlanınca gelecek.
+PostgreSQL'de bu sayaçları yalnız Talha'nın tetikleyicileri değiştirir. Bellek deposu kaynak ayırmaz.
 
 ```powershell
 curl.exe -s http://127.0.0.1:8000/api/analyses/1
@@ -208,8 +229,8 @@ HTTP 404  {"code": "analysis_not_found", "message": "İstenen analiz bulunamadı
 HTTP 422  {"code": "validation_error", "message": "Gönderilen alanlar geçersiz."}
 ```
 
-Kimlik sayı değilse 422, sayı ama böyle bir analiz yoksa 404 döner. Bellek deposu sunucu yeniden
-başlayınca boşalır ve numaralar yeniden 1'den başlar.
+Kimlik sayı değilse 422, sayı ama böyle bir analiz yoksa 404 döner. PostgreSQL'de numaralar
+sunucu kapansa da sürer; bellek deposunda yeniden 1'den başlar.
 
 ## Klasör yapısı
 
@@ -219,6 +240,7 @@ backend/
     main.py               uygulama ve CORS ayarı
     config.py             .env / ortam değişkenleri (NFR-022)
     dependencies.py       depo, analiz kaydı ve analizör bağımlılıkları
+    db.py                 PostgreSQL bağlantı havuzu
     api/                  HTTP uç noktaları (health, imports, analyses)
       schemas.py          sözleşmedeki yanıt modelleri
       errors.py           ortak hata biçimi
@@ -229,9 +251,12 @@ backend/
       analysis_jobs.py    analiz işini çalıştırma ve sonucu doğrulama
     repositories/
       base.py             depo arayüzü
+      postgres_imports.py yüklemeyi PostgreSQL'e tek işlemde yazar
+      postgres_analyses.py analiz durumunu okur
       memory.py           bellek içi abone deposu
       analysis_jobs.py    bellek içi analiz iş kaydı
   tests/
+    db/                   gerçek PostgreSQL testleri
     contract/             ortak ekip sözleşmesi (paketten kopya)
     fixtures/             senaryo CSV'leri ve üretim betiği
 ```
