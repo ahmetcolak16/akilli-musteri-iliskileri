@@ -19,8 +19,7 @@ from app.services.security import hash_password
 from app.services.sessions import SessionStore
 from scripts import set_password
 from tests.contract_schema import assert_contract
-from tests.db.test_postgres_analyses import HIGH_RISK, LOW_RISK, Rows, prefixed, rows  # noqa: F401
-from tests.db.test_postgres_results import MIXED_CSV
+from tests.db.test_postgres_analyses import HIGH_RISK, LOW_RISK, Rows, rows  # noqa: F401
 from tests.test_csv_import_service import build_csv, valid_line
 from tests.test_imports_api import upload
 from tests.test_security import FAST, Clock
@@ -320,20 +319,6 @@ def test_review_of_unknown_or_malformed_result(new_client: NewClient, new_user: 
     for missing in ("999999999", "9" * 40):
         assert code(review(client, missing)) == (404, "result_not_found")
     assert code(review(client, "abc")) == (422, "validation_error")
-
-
-def test_shared_goal_from_login_to_review(new_client: NewClient, new_user: NewUser, uid: str) -> None:
-    """İlk ortak hedef: giriş → karma CSV → 9 sonuç → detay → inceleme."""
-    client = new_client()
-    login(client, new_user())
-    body = upload(client, prefixed(MIXED_CSV, uid)).json()
-    assert (body["imported_count"], [e["row"] for e in body["errors"]]) == (9, [7])
-    url = f"/api/analyses/{body['analysis_id']}/subscribers"
-    assert client.get(url).json()["total"] == 9
-    result_id = first_result(client, body["analysis_id"])
-    assert client.get(f"/api/results/{result_id}").json()["review_status"] == "unreviewed"
-    assert review(client, result_id).status_code == 200
-    assert client.get(url, params={"review_status": "reviewed"}).json()["total"] == 1
 
 
 # --- Parola belirleme betiği --------------------------------------------------

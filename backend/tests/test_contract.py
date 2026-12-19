@@ -12,7 +12,7 @@ from app.dependencies import get_analyzer, get_subscriber_repository
 from app.main import app
 from app.repositories.analysis_jobs import InMemoryAnalysisJobStore
 from app.services.analyzer import FakeAnalyzer
-from tests.contract_schema import assert_contract, contract, examples, schema_errors
+from tests.contract_schema import assert_contract, examples, schema_errors
 from tests.test_csv_import_service import build_csv, valid_line
 from tests.test_imports_api import upload
 
@@ -182,31 +182,6 @@ def test_unexpected_error_hides_details_and_is_readable_by_the_browser(client: T
 
 def test_health_matches_contract(client: TestClient) -> None:
     assert_contract(client.get("/api/health"), "get", "/api/health")
-
-
-def test_documented_responses_use_contract_codes(client: TestClient) -> None:
-    generated = client.get("/openapi.json").json()["paths"]
-    for path, operations in generated.items():
-        for method, operation in operations.items():
-            target = contract()["paths"][path][method]
-            assert set(operation["responses"]) == set(target["responses"]), (method, path)
-            open_to_all = target.get("security") == []
-            assert open_to_all or operation["security"] == [{"session": []}], (method, path)
-
-
-@pytest.mark.parametrize(
-    "path", ["/api/analyses/{analysis_id}/subscribers", "/api/results/{analysis_result_id}"]
-)
-def test_parameters_match_the_contract(client: TestClient, path: str) -> None:
-    def allowed(parameter: dict[str, Any]) -> tuple[Any, ...]:
-        schemas = [parameter["schema"], *parameter["schema"].get("anyOf", [])]
-        limits = [s.get(k) for k in ("minimum", "maximum", "pattern") for s in schemas if s.get(k) is not None]
-        return (*sorted(v for s in schemas for v in s.get("enum", [])), *limits)
-
-    def by_name(document: dict[str, Any]) -> dict[str, tuple[Any, ...]]:
-        return {p["name"]: allowed(p) for p in document["paths"][path]["get"]["parameters"]}
-
-    assert by_name(client.get("/openapi.json").json()) == by_name(contract())
 
 
 @pytest.mark.parametrize("url", ["/api/analyses/1/subscribers", "/api/results/1"])

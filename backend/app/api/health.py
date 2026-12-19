@@ -3,10 +3,11 @@
 from fastapi import APIRouter
 
 from app.api.errors import error_responses
+from app.api.schemas import HealthOut
 
 router = APIRouter(prefix="/api", tags=["sistem"])
 
 
-@router.get("/health", responses=error_responses(500))
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+@router.get("/health", response_model=HealthOut, responses=error_responses(500))
+def health() -> HealthOut:
+    return HealthOut(status="ok")

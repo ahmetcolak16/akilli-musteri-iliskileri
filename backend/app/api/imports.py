@@ -67,6 +67,8 @@ def _api_error(error: FileError) -> ApiError:
     response_model=ImportOut,
     summary="Sentetik abone CSV dosyasını içe aktar",
     responses=error_responses(401, 403, 413, 422, 500, 503),
+    # Dosya belgede zorunludur; eksikse FastAPI yerine biz `file_required` döneriz.
+    openapi_extra={"requestBody": {"required": True}},
 )
 def import_subscribers(
     background_tasks: BackgroundTasks,

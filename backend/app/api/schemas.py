@@ -43,6 +43,10 @@ class ErrorOut(ContractModel):
     )
 
 
+class HealthOut(ContractModel):
+    status: Literal["ok"]
+
+
 class RowErrorOut(ContractModel):
     row: int = Field(description="Dosyadaki fiziksel satır numarası (başlık = 1).")
     message: str

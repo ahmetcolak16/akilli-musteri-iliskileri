@@ -12,7 +12,7 @@ parolayla girene söylenir.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
 
 from app.api.errors import ApiError, error_responses
 from app.api.schemas import LoginIn, LogoutOut, UserOut
@@ -38,10 +38,10 @@ _COOKIE = {"key": SESSION_COOKIE, "httponly": True, "secure": True, "samesite": 
 )
 def login(
     body: LoginIn,
+    request: Request,
     response: Response,
     users: UserStore = Depends(get_user_store),
     sessions: SessionStore = Depends(get_session_store),
-    old_token: str | None = Depends(session_token),
 ) -> UserOut:
     user = users.find(body.username)
     if user is None:
@@ -50,7 +50,7 @@ def login(
         raise ApiError(401, "invalid_credentials", "Kullanıcı adı veya parola hatalı.")
     if user.status != "active":
         raise ApiError(403, "account_inactive", "Hesap etkin değil.")
-    if old_token:
+    if old_token := request.cookies.get(SESSION_COOKIE):
         sessions.remove(old_token)
     response.set_cookie(value=sessions.create(user.user_id, user.password_hash), **_COOKIE)
     return UserOut.from_account(user)

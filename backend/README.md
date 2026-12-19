@@ -96,10 +96,24 @@ cd backend
 ```
 
 - Sunucu yalnızca bu bilgisayardan erişilebilir: `http://127.0.0.1:8000`
-- Etkileşimli API belgesi: http://127.0.0.1:8000/docs. **POST /api/imports** → *Try it out* ile dosya yüklenebilir.
+- Etkileşimli API belgesi: http://localhost:8000/docs. Önce **POST /api/session** ile giriş yapılır; sayfadaki sonraki istekler çerezi kendiliğinden gönderir.
 - Sağlık kontrolü: `GET /api/health` → `{"status":"ok"}`
 - React geliştirme sunucusu (`npm run dev`, port 5173) ve önizleme modu (`npm run preview`, port 4173) için CORS izni açıktır (`localhost` ve `127.0.0.1`). Farklı adres gerekirse `.env` içindeki `CORS_ORIGINS` değiştirilir.
 - Durdurmak için: `Ctrl+C`
+
+### Baştan sona deneme
+
+`/docs` sayfasında, `yetkili` hesabıyla. Kimlikler her veritabanında farklıdır; bir önceki yanıttan alınır.
+
+1. `POST /api/session` → giriş.
+2. `POST /api/imports`, `tests/fixtures/mixed_9_valid_1_invalid.csv` → 9 kabul, 1 ret (satır 7) ve `analysis_id`.
+3. `GET /api/analyses/{analysis_id}` → `completed` olana kadar yinelenir.
+4. `GET /api/analyses/{analysis_id}/subscribers` → 9 abone; birinin `analysis_result_id` değeri alınır.
+5. `GET /api/results/{analysis_result_id}` → ayrıntı ve öneri. `PUT .../review` → "incelendi".
+6. `has_recommendation: true` ise `POST /api/recommendations/{recommendation_id}/decision` → 201.
+7. `GET /api/analyses/{analysis_id}/outcomes` → onaylanan kayıt "Sonuç bekliyor" durumundadır.
+
+Aynı CSV aynı veritabanına ikinci kez yüklenirse 0 kabul döner ve analiz başlamaz.
 
 ## Testler
 
@@ -114,6 +128,10 @@ kayıt silmez; her çalıştırma test veritabanına kendine özgü kimliklerle 
 
 Testler sahte analizörle çalışır. `tests/ml/` gerçek modeli dener; model, ML paketleri ya da Laya
 bilgisayarda yoksa atlanır. Test sırasında model indirilmez.
+
+`test_openapi_contract.py`, üretilen API belgesini 15 işlem için hedef sözleşmeyle karşılaştırır.
+`db/test_contract_end_to_end.py` iş akışını baştan sona çalıştırır ve sözleşmedeki 25 hata kodunun hepsini üretir.
+Son sonuçlar: [docs/test-records/backend_test_records.md](../docs/test-records/backend_test_records.md).
 
 Doğrulama servisi arayüz ve HTTP olmadan da denenebilir (NFR-018):
 
@@ -178,14 +196,19 @@ Proxy kullanılmazsa API adresi `http://localhost:8000` yazılmalı ve her `fetc
 
 Senaryo dosyaları `tests/fixtures/` klasöründedir; ayrıntılar [fixtures/README.md](tests/fixtures/README.md) dosyasında.
 Aşağıdaki komutlar `backend` klasöründe, sunucu açıkken ikinci bir PowerShell penceresinde çalıştırılır.
-İşlemler oturum istediği için en kolayı http://localhost:8000/docs sayfasında önce `POST /api/session` ile
-giriş yapmaktır; sayfadaki sonraki istekler çerezi kendiliğinden gönderir. `curl.exe` ile denenecekse
-önce giriş yapılır (`-c cerez.txt`), sonraki komutlara `-b cerez.txt` eklenir ve adres `localhost` yazılır.
+Önce giriş yapılır; oturum çerezi geçici bir dosyada tutulur ve sonraki komutlar onu gönderir:
+
+```powershell
+curl.exe -s -c $env:TEMP\cerez.txt -H "Content-Type: application/json" -d '{\"username\":\"yetkili\",\"password\":\"PAROLANIZ\"}' http://localhost:8000/api/session
+```
+
+Adres `localhost` olmalıdır; `curl` `Secure` çerezi `http://127.0.0.1` adresine göndermez. Yanıtta Türkçe harfler
+bozuk görünürse önce `chcp 65001` çalıştırılır; veri doğrudur.
 
 **1. Tamamen geçerli dosya**
 
 ```powershell
-curl.exe -s -F "file=@tests\fixtures\valid_10.csv" http://127.0.0.1:8000/api/imports
+curl.exe -s -b $env:TEMP\cerez.txt -F "file=@tests\fixtures\valid_10.csv" http://localhost:8000/api/imports
 ```
 
 ```json
@@ -198,7 +221,7 @@ HTTP 200
 **2. Zorunlu sütunu eksik dosya**
 
 ```powershell
-curl.exe -s -F "file=@tests\fixtures\missing_column.csv" http://127.0.0.1:8000/api/imports
+curl.exe -s -b $env:TEMP\cerez.txt -F "file=@tests\fixtures\missing_column.csv" http://localhost:8000/api/imports
 ```
 
 ```json
@@ -213,7 +236,7 @@ HTTP 422
 **3. 9 geçerli + 1 hatalı satır**
 
 ```powershell
-curl.exe -s -F "file=@tests\fixtures\mixed_9_valid_1_invalid.csv" http://127.0.0.1:8000/api/imports
+curl.exe -s -b $env:TEMP\cerez.txt -F "file=@tests\fixtures\mixed_9_valid_1_invalid.csv" http://localhost:8000/api/imports
 ```
 
 ```json
@@ -271,7 +294,7 @@ bir çağırır, `status` artık `pending` ya da `running` değilse izlemeyi bı
 PostgreSQL'de bu sayaçları yalnız Talha'nın tetikleyicileri değiştirir. Bellek deposu kaynak ayırmaz.
 
 ```powershell
-curl.exe -s http://127.0.0.1:8000/api/analyses/1
+curl.exe -s -b $env:TEMP\cerez.txt http://localhost:8000/api/analyses/1
 ```
 
 ```json
@@ -322,7 +345,7 @@ Biten analizin abonelerini listeler. Filtreler birlikte uygulanır, sayfalamadan
 | `sort` | `risk_desc`, `risk_asc`, `name_asc`, `last_login_desc` | Yazılmazsa `risk_desc`. Değeri olmayan kayıt hep sondadır |
 
 ```powershell
-curl.exe -s "http://127.0.0.1:8000/api/analyses/1/subscribers?page_size=5&sort=risk_desc"
+curl.exe -s -b $env:TEMP\cerez.txt "http://localhost:8000/api/analyses/1/subscribers?page_size=5&sort=risk_desc"
 ```
 
 | Durum | HTTP | `code` |
