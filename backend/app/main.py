@@ -13,7 +13,7 @@ from app.api.health import router as health_router
 from app.api.imports import router as imports_router
 from app.config import Settings, get_settings
 from app.db import describe, get_pool
-from app.dependencies import get_subscriber_repository
+from app.dependencies import get_analyzer, get_subscriber_repository
 from app.repositories.base import RepositoryError
 
 logger = logging.getLogger("uvicorn.error")  # sunucu penceresinde görünür
@@ -36,6 +36,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         else:
             if interrupted:
                 logger.warning("Yarıda kalan %d analiz başarısız olarak işaretlendi.", interrupted)
+        get_analyzer()  # model ilk yüklemeyi beklemeden hazırlanır
+        if settings.analyzer == "fake":
+            logger.warning("ANALYZER=fake: analiz sonuçları örnektir, gerçek model çıktısı değildir.")
         yield
         repository.analyses.close()
         if settings.database_url:

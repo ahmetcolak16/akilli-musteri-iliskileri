@@ -6,6 +6,8 @@ import os
 
 # `app` yüklenmeden önce: testler backend/.env dosyasındaki asıl veritabanına hiç bağlanmaz.
 os.environ["DATABASE_URL"] = ""
+# Testler modeli beklemeden sahte analizörle çalışır; gerçek model testleri tests/ml/ klasöründedir.
+os.environ["ANALYZER"] = "fake"
 
 from collections.abc import Iterator
 

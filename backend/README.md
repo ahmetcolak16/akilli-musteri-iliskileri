@@ -8,9 +8,8 @@ Bu klasör şu an iki uç nokta içerir:
 
 Yanıtlar ortak ekip sözleşmesine (1.2 taslağı, `tests/contract/hedef_openapi.json`) uyar.
 
-Analiz şimdilik **sahte analizörle** (`FakeAnalyzer`) yapılır; sonuçlar gerçek model
-çıktısı değildir. Alp Eren'in `feat/ml-analysis` dalı main'e birleşince
-gerçek `SubscriberAnalyzer` bağlanacak.
+Analizi Alp Eren'in `ml.analyzer.SubscriberAnalyzer` sınıfı yapar (churn, sadakat, Laya, öneri).
+Kurulumu aşağıda, "Gerçek analiz modeli" başlığındadır.
 
 Kayıtların nereye yazıldığını `backend/.env` içindeki `DATABASE_URL` belirler:
 
@@ -47,6 +46,30 @@ Copy-Item .env.example .env      # isteğe bağlı; PostgreSQL olmadan da çalı
 Backend `PGPASSWORD` ortam değişkenini kullanmaz; başka projeden kalan değer bağlantıyı bozmaz.
 Veritabanı kapalıysa sunucu yine açılır, yükleme 5 saniye sonra 503 `storage_error` döner.
 
+### Gerçek analiz modeli
+
+`ml/analyzer.py` Alp'in `feat/ml-analysis` dalındadır; bu dal birleşmeden gerçek analiz çalışmaz.
+Churn model dosyası Git'te tutulmaz, her bilgisayarda bir kez eğitilir. Depo kök klasöründen:
+
+```powershell
+backend\.venv\Scripts\python -m pip install -r ml\requirements.txt   # yaklaşık 1,3 GB
+backend\.venv\Scripts\python -m ml.generate_data --seed 42
+backend\.venv\Scripts\python -m ml.train_churn
+```
+
+Laya modeli (yaklaşık 680 MB) ilk destek mesajında Hugging Face'ten indirilir. Sonraki
+analizlerde internet gerekmez. Sunucu açıldıktan sonraki ilk analiz, Laya belleğe yüklendiği
+için birkaç saniye uzun sürer.
+
+Analizörü `.env` içindeki `ANALYZER` seçer:
+
+| `ANALYZER` | Davranış |
+|---|---|
+| `real` (varsayılan) | Gerçek model. Yüklenemezse **sahteye geçilmez**: sunucu açılır, kayıtlar saklanır, yeni analizler `failed` olur. Nedeni sunucu penceresinde yazar. |
+| `fake` | Model gerektirmeyen örnek sonuçlar; yalnız geliştirme içindir. Sunucu açılırken uyarı verir. |
+
+Yalnız Laya çalışmazsa churn, sadakat ve öneriler yine kaydedilir; durum `completed_with_errors` olur.
+
 ## Çalıştırma
 
 ```powershell
@@ -70,6 +93,9 @@ cd backend
 `tests/db/` gerçek PostgreSQL ister ve `.env` içindeki `TEST_DATABASE_URL` ile çalışır. Adres tanımlı
 değilse bu testler atlanır (`skipped`). Veritabanı adı `_test` ile bitmiyorsa çalışmayı reddeder. Bu testler
 kayıt silmez; her çalıştırma test veritabanına kendine özgü kimliklerle yeni kayıt ekler.
+
+Testler sahte analizörle çalışır. `tests/ml/` gerçek modeli dener; model, ML paketleri ya da Laya
+bilgisayarda yoksa atlanır. Test sırasında model indirilmez.
 
 Doğrulama servisi arayüz ve HTTP olmadan da denenebilir (NFR-018):
 
@@ -248,7 +274,8 @@ backend/
     services/
       csv_import.py       dosya ve satır doğrulama, tipli kayda dönüşüm
       importer.py         doğrula → kaydet → özetle akışı
-      analyzer.py         Analyzer arayüzü ve geçici FakeAnalyzer
+      analyzer.py         Analyzer arayüzü ve FakeAnalyzer
+      real_analyzer.py    Alp'in SubscriberAnalyzer sınıfını yükler ve bağlar
       analysis_jobs.py    analiz işini çalıştırma ve sonucu doğrulama
       mapping.py          analizör çıktısını tablo alanlarına çevirme
     repositories/
@@ -259,6 +286,7 @@ backend/
       analysis_jobs.py    bellek içi analiz iş kaydı
   tests/
     db/                   gerçek PostgreSQL testleri
+    ml/                   eğitilmiş model ve Laya ile uçtan uca testler
     contract/             ortak ekip sözleşmesi (paketten kopya)
     fixtures/             senaryo CSV'leri, üretim betiği ve Alp'in örnek çıktıları
 ```

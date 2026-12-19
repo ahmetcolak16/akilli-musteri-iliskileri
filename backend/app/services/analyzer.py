@@ -1,8 +1,7 @@
-"""Analiz bileşeni arayüzü ve geçici sahte uygulama.
+"""Analiz bileşeni arayüzü ve testlerde kullanılan sahte uygulama.
 
-Gerçek analiz Alp Eren'in `ml.analyzer.SubscriberAnalyzer` sınıfıdır (`feat/ml-analysis`).
-O dal main'e birleşene kadar arka uç `FakeAnalyzer` ile çalışır.
-İkisi aynı sözleşmeye uyar:
+Gerçek analiz Alp Eren'in `ml.analyzer.SubscriberAnalyzer` sınıfıdır; `real_analyzer.py` bağlar.
+`FakeAnalyzer` yalnız `ANALYZER=fake` seçilirse kullanılır. İkisi aynı sözleşmeye uyar:
 
     analyze_batch(records: list[dict[str, str]]) -> {"summary": {...}, "subscribers": [...]}
 
@@ -46,6 +45,10 @@ class AnalyzerInfo:
     selection_algorithm_name: str
     """`analysis_runs` kısıtındaki adlardan biri olmalıdır (ör. value_cost_greedy)."""
     selection_algorithm_version: str
+
+
+class AnalyzerUnavailable(Exception):
+    """Analiz modeli yüklenemedi. Mesaj kullanıcıya gösterilebilir."""
 
 
 class Analyzer(Protocol):
@@ -308,7 +311,7 @@ def _recommend(results: list[dict[str, Any]]) -> None:
 
 
 class FakeAnalyzer:
-    """Gerçek model gelene kadar kullanılan, belirlenimci sahte analizör."""
+    """Model kurulmadan çalışan, belirlenimci sahte analizör."""
 
     # Önerileri yalnız risk düzeyine baktığı için seçim yöntemi `legacy_risk_rule` olur.
     info = AnalyzerInfo(

@@ -21,6 +21,7 @@ from app.services.analyzer import (
     CLASSIFIED_STATUS,
     NO_MESSAGE_STATUS,
     Analyzer,
+    AnalyzerUnavailable,
     record_to_analyzer_input,
 )
 from app.services.mapping import InvalidAnalysisOutput
@@ -88,6 +89,9 @@ def run_analysis_job(analysis_id: str, analyzer: Analyzer, store: AnalysisStore)
             return
         except InvalidAnalysisOutput as exc:
             logger.error("Analiz %s geçersiz sonuç döndürdü: %s", analysis_id, exc)
+            reason = str(exc)
+        except AnalyzerUnavailable as exc:
+            logger.error("Analiz %s çalıştırılamadı: %s", analysis_id, exc)
             reason = str(exc)
         except RepositoryError:
             logger.exception("Analiz %s veritabanı hatasıyla durdu", analysis_id)
