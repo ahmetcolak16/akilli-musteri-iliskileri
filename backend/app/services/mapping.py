@@ -183,3 +183,116 @@ def to_recommendation_row(ml: dict[str, Any]) -> dict[str, Any]:
             _need(recommendation, "expected_net_benefit_try") if has_offer(ml) else 0
         ),
     }
+
+
+# --- SQL satırı → API yanıtı ----------------------------------------------------
+
+# Veritabanındaki hata metni teknik ayrıntı içerebilir; kullanıcıya yalnız bunlar gösterilir.
+CHURN_ERROR = "Ayrılma riski hesaplanamadı."
+LOYALTY_ERROR = "Sadakat göstergeleri hesaplanamadı."
+SUPPORT_ERROR = "Destek mesajı sınıflandırılamadı."
+NO_OFFER_RATIONALE = "Bu kayıt için müdahale önerilmedi."
+
+_INTENT = {"Evet": True, "Hayır": False}
+
+
+def _usage_summary(last: int, previous: int, minutes: int) -> str:
+    """Alp'in `ml/loyalty.py` cümlesi; tabloda sütunu olmadığı için abone kaydından kurulur."""
+    if last == 0:
+        return f"Son 30 günde giriş yok (önceki 30 gün: {previous} giriş)."
+    change = round((last - previous) / previous * 100.0, 1) if previous else 100.0
+    return (
+        f"Son 30 günde {last} giriş / {minutes} dk "
+        f"(önceki 30 gün: {previous} giriş, değişim: %{change:+.1f})."
+    )
+
+
+def to_list_item(row: dict[str, Any]) -> dict[str, Any]:
+    churn_ok = row["churn_status"] == "completed"
+    unclassified = row["support_analysis_status"] == UNCLASSIFIED_STATUS
+    return {
+        "analysis_id": str(row["analysis_run_id"]),
+        "analysis_result_id": str(row["analysis_result_id"]),
+        "subscriber_id": row["subscriber_id"],
+        "full_name": row["full_name"],
+        "snapshot_date": row["snapshot_date"],
+        "subscription_plan": row["subscription_plan"],
+        "last_login_at": row["last_login_at"],
+        "review_status": row["review_status"],
+        "decision": row["decision"],
+        "churn": {
+            "status": row["churn_status"],
+            "churn_probability": row["churn_probability"],
+            "risk_level": row["risk_level"],
+            "risk_signals": row["risk_signals"],
+            "primary_risk_signal": row["primary_risk_signal"],
+            "error": None if churn_ok else CHURN_ERROR,
+        },
+        "support_message_analysis": {
+            "status": row["support_analysis_status"],
+            "category": row["support_message_category"],
+            "cancellation_intent": _INTENT.get(row["cancellation_intent"]),
+            "error": SUPPORT_ERROR if unclassified else None,
+        },
+    }
+
+
+def _loyalty_out(row: dict[str, Any]) -> dict[str, Any]:
+    if row["loyalty_status"] != "completed":
+        return {
+            "status": "failed",
+            "usage_continuity": None,
+            "subscription_tenure": None,
+            "payment_regularity": None,
+            "combined_loyalty_score": None,
+            "error": LOYALTY_ERROR,
+        }
+    days = row["subscription_tenure_days"]
+    return {
+        "status": "completed",
+        "usage_continuity": {
+            "score": row["usage_continuity_score"],
+            "level": row["usage_continuity_level"],
+            "trend": row["usage_trend"],
+            "summary": _usage_summary(
+                row["logins_last_30d"], row["logins_prev_30d"], row["usage_minutes_last_30d"]
+            ),
+        },
+        "subscription_tenure": {
+            "days": days,
+            "months": round(days / 30.4375, 1),
+            "level": row["subscription_tenure_level"],
+        },
+        "payment_regularity": {
+            "status": row["payment_regularity_status"],
+            "score": row["payment_regularity_score"],
+        },
+        "combined_loyalty_score": row["combined_loyalty_score"],
+        "error": None,
+    }
+
+
+def _recommendation_out(row: dict[str, Any]) -> dict[str, Any]:
+    rationale = row["rationale"] or NO_OFFER_RATIONALE
+    if row["offer_code"] is None:
+        return {"has_recommendation": False, "rationale": rationale}
+    return {
+        "has_recommendation": True,
+        "recommendation_id": str(row["recommendation_id"]),
+        "is_current": row["is_current"],
+        "offer_code": row["offer_code"],
+        "offer_title": row["offer_type"],
+        "rationale": rationale,
+        "resource_status": row["resource_status"],
+    }
+
+
+def to_detail(row: dict[str, Any]) -> dict[str, Any]:
+    return {
+        **to_list_item(row),
+        "latest_support_message": row["latest_support_message"],
+        "payments_due_last_90d": row["payments_due_last_90d"],
+        "late_payments_last_90d": row["late_payments_last_90d"],
+        "loyalty": _loyalty_out(row),
+        "intervention_recommendation": _recommendation_out(row),
+    }

@@ -24,6 +24,8 @@ class SaveResult:
 
 
 class InMemorySubscriberRepository:
+    results = None  # abone listesi ve detayı yalnız PostgreSQL ile çalışır
+
     def __init__(self) -> None:
         self.analyses = InMemoryAnalysisJobStore()
         self._records: dict[tuple[str, date], SubscriberRecord] = {}

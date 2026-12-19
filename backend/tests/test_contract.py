@@ -186,7 +186,34 @@ def test_health_matches_contract(client: TestClient) -> None:
 
 def test_documented_responses_use_contract_codes(client: TestClient) -> None:
     generated = client.get("/openapi.json").json()["paths"]
-    for path, method in (("/api/imports", "post"), (ANALYSIS_PATH, "get")):
+    for path, method in (
+        ("/api/imports", "post"),
+        (ANALYSIS_PATH, "get"),
+        ("/api/analyses/{analysis_id}/subscribers", "get"),
+        ("/api/results/{analysis_result_id}", "get"),
+    ):
         ours = set(generated[path][method]["responses"])
         target = set(contract()["paths"][path][method]["responses"])
         assert ours == target - {"401", "403"}, path  # oturum Adım 15'te eklenir
+
+
+@pytest.mark.parametrize(
+    "path", ["/api/analyses/{analysis_id}/subscribers", "/api/results/{analysis_result_id}"]
+)
+def test_parameters_match_the_contract(client: TestClient, path: str) -> None:
+    def allowed(parameter: dict[str, Any]) -> tuple[Any, ...]:
+        schemas = [parameter["schema"], *parameter["schema"].get("anyOf", [])]
+        limits = [s.get(k) for k in ("minimum", "maximum", "pattern") for s in schemas if s.get(k) is not None]
+        return (*sorted(v for s in schemas for v in s.get("enum", [])), *limits)
+
+    def by_name(document: dict[str, Any]) -> dict[str, tuple[Any, ...]]:
+        return {p["name"]: allowed(p) for p in document["paths"][path]["get"]["parameters"]}
+
+    assert by_name(client.get("/openapi.json").json()) == by_name(contract())
+
+
+@pytest.mark.parametrize("url", ["/api/analyses/1/subscribers", "/api/results/1"])
+def test_lists_explain_that_they_need_postgresql(client: TestClient, url: str) -> None:
+    response = client.get(url)
+    assert (response.status_code, response.json()["code"]) == (500, "internal_error")
+    assert "DATABASE_URL" in response.json()["message"]

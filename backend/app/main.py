@@ -11,6 +11,7 @@ from app.api.analyses import router as analyses_router
 from app.api.errors import InternalErrorMiddleware, install_error_handlers
 from app.api.health import router as health_router
 from app.api.imports import router as imports_router
+from app.api.results import router as results_router
 from app.config import Settings, get_settings
 from app.db import describe, get_pool
 from app.dependencies import get_analyzer, get_subscriber_repository
@@ -67,6 +68,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health_router)
     application.include_router(imports_router)
     application.include_router(analyses_router)
+    application.include_router(results_router)
     return application
 
 

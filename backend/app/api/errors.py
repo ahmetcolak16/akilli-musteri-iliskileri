@@ -33,6 +33,7 @@ def error_responses(*statuses: int) -> dict[int | str, dict[str, Any]]:
     """Uç noktanın OpenAPI belgesine ortak hata gövdesini ekler."""
     descriptions = {
         404: "Kayıt bulunamadı.",
+        409: "Kaydın durumu bu işleme uygun değil.",
         413: "Dosya 10 MB sınırını aşıyor.",
         422: "Geçersiz girdi.",
         500: "Beklenmeyen hata.",

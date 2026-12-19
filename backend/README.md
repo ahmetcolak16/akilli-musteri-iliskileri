@@ -2,9 +2,11 @@
 
 Sorumlu: Abdulsamet Pamuk · Görev Planı §4 · İsterler §4.1–4.2 (FR-001–FR-007, FR-014, FR-016, FR-052), NFR-011, NFR-014, NFR-015
 
-Bu klasör şu an iki uç nokta içerir:
+Bu klasör şu an dört uç nokta içerir:
 - `POST /api/imports`: CSV içe aktarma. En az bir kayıt yazılırsa analiz arka planda başlar.
 - `GET /api/analyses/{analysis_id}`: analizin durumu (`pending | running | completed | completed_with_errors | failed`).
+- `GET /api/analyses/{analysis_id}/subscribers`: analizdeki aboneler; arama, filtre, sıralama ve sayfalama.
+- `GET /api/results/{analysis_result_id}`: tek abonenin ayrıntısı.
 
 Yanıtlar ortak ekip sözleşmesine (1.2 taslağı, `tests/contract/hedef_openapi.json`) uyar.
 
@@ -16,7 +18,7 @@ Kayıtların nereye yazıldığını `backend/.env` içindeki `DATABASE_URL` bel
 | `DATABASE_URL` | Kayıtlar | Analiz |
 |---|---|---|
 | Tanımlı | PostgreSQL'de kalıcı. Aboneler, analiz ve aralarındaki bağlantılar tek işlemde yazılır | Sonuçlar, değerlendirilen seçenekler ve öneriler tek işlemde yazılır |
-| Tanımlı değil | Bellekte; sunucu kapanınca silinir | Yalnız analizin durumu tutulur |
+| Tanımlı değil | Bellekte; sunucu kapanınca silinir | Yalnız analizin durumu tutulur; abone listesi ve detayı 500 döner |
 
 Sunucu açılırken hangisini kullandığını pencereye yazar. Önceki kapanışta yarıda kalan analizleri de
 `failed` yapar; aynı veritabanını kullanan başka bir sunucu açıksa bu temizliği atlar.
@@ -259,6 +261,42 @@ HTTP 422  {"code": "validation_error", "message": "Gönderilen alanlar geçersiz
 Kimlik sayı değilse 422, sayı ama böyle bir analiz yoksa 404 döner. PostgreSQL'de numaralar
 sunucu kapansa da sürer; bellek deposunda yeniden 1'den başlar.
 
+## GET /api/analyses/{analysis_id}/subscribers
+
+Biten analizin abonelerini listeler. Filtreler birlikte uygulanır, sayfalamadan önce bütün kümede
+çalışır. `total`, filtreye uyan bütün kayıtların sayısıdır. PostgreSQL gerekir.
+
+| Parametre | Değer | Not |
+|---|---|---|
+| `page`, `page_size` | 1'den başlar; en çok 100 | Yazılmazsa 1 ve 20. Son sayfadan sonrası boş `items` döner |
+| `q` | Metin | Ad ve ana risk sinyalinde arar. Türkçe büyük/küçük harf farkı yoktur (`IŞIK` = `ışık`) |
+| `risk_level` | `Düşük`, `Orta`, `Yüksek` | |
+| `review_status` | `reviewed`, `unreviewed` | |
+| `decision` | `approved`, `rejected`, `undecided` | `undecided` kararı olmayan herkestir; teklif çıkmayan aboneler de buna girer |
+| `category` | `Ödeme`, `Teknik Sorun`, `İptal Talebi`, `Diğer` | |
+| `cancellation_intent` | `true`, `false` | `false` yalnız "Hayır" sonucudur; mesajı olmayan ya da sınıflandırılamayan gelmez |
+| `last_login_window` | `day0`, `last7`, `last30` | Kayıt gününe göre 0, 0–6, 0–29 gün (UTC). Girişi bilinmeyen gelmez |
+| `sort` | `risk_desc`, `risk_asc`, `name_asc`, `last_login_desc` | Yazılmazsa `risk_desc`. Değeri olmayan kayıt hep sondadır |
+
+```powershell
+curl.exe -s "http://127.0.0.1:8000/api/analyses/1/subscribers?page_size=5&sort=risk_desc"
+```
+
+| Durum | HTTP | `code` |
+|---|---|---|
+| Analiz yok | 404 | `analysis_not_found` |
+| Analiz sürüyor ya da `failed` | 409 | `analysis_not_ready` |
+| Geçersiz filtre, sayfa ya da sıralama | 422 | `validation_error` |
+
+## GET /api/results/{analysis_result_id}
+
+Listedeki `analysis_result_id` ile abonenin ayrıntısını verir: listedeki alanlar, destek mesajı,
+ödeme sayıları, sadakat göstergeleri ve öneri. Olmayan kimlik 404 `result_not_found` döner.
+
+- Okumak inceleme kaydı **oluşturmaz**; `review_status` değişmez.
+- Bir bileşen sonuç üretemediyse `error` kısa bir Türkçe metindir. Teknik ayrıntı veritabanında kalır.
+- `is_current: false`, aynı abone için daha yeni bir analizin bu önerinin yerini aldığını gösterir.
+
 ## Klasör yapısı
 
 ```text
@@ -268,7 +306,7 @@ backend/
     config.py             .env / ortam değişkenleri (NFR-022)
     dependencies.py       depo, analiz kaydı ve analizör bağımlılıkları
     db.py                 PostgreSQL bağlantı havuzu
-    api/                  HTTP uç noktaları (health, imports, analyses)
+    api/                  HTTP uç noktaları (health, imports, analyses, results)
       schemas.py          sözleşmedeki yanıt modelleri
       errors.py           ortak hata biçimi
     services/
@@ -277,11 +315,12 @@ backend/
       analyzer.py         Analyzer arayüzü ve FakeAnalyzer
       real_analyzer.py    Alp'in SubscriberAnalyzer sınıfını yükler ve bağlar
       analysis_jobs.py    analiz işini çalıştırma ve sonucu doğrulama
-      mapping.py          analizör çıktısını tablo alanlarına çevirme
+      mapping.py          analizör çıktısı → tablo alanları → API yanıtı dönüşümleri
     repositories/
       base.py             depo arayüzü
       postgres_imports.py yüklemeyi PostgreSQL'e tek işlemde yazar
       postgres_analyses.py analiz durumunu okur, sonuçları tek işlemde yazar
+      postgres_results.py abone listesi ve detay sorguları (yalnız okur)
       memory.py           bellek içi abone deposu
       analysis_jobs.py    bellek içi analiz iş kaydı
   tests/

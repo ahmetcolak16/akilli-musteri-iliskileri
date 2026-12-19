@@ -99,10 +99,47 @@ class AnalysisStore(Protocol):
         ...
 
 
+@dataclass(frozen=True)
+class ResultQuery:
+    """Abone listesinin filtreleri. None olan filtre uygulanmaz."""
+
+    page: int = 1
+    page_size: int = 20
+    sort: str = "risk_desc"
+    search: str | None = None
+    risk_level: str | None = None
+    review_status: str | None = None
+    decision: str | None = None
+    """`undecided`: karar yok. Teklif çıkmayan aboneler de buna girer."""
+    category: str | None = None
+    cancellation_intent: bool | None = None
+    last_login_days: int | None = None
+    """Son giriş, kayıt gününden en çok bu kadar gün önce olmalıdır."""
+
+
+@dataclass(frozen=True)
+class ResultPage:
+    rows: list[dict[str, Any]]
+    total: int
+
+
+class ResultStore(Protocol):
+    """Tamamlanmış analizlerin sonuçları; yalnız okur."""
+
+    def list_results(self, analysis_id: str, query: ResultQuery) -> ResultPage: ...
+
+    def get_result(self, result_id: str) -> dict[str, Any] | None: ...
+
+
 class SubscriberRepository(Protocol):
     @property
     def analyses(self) -> AnalysisStore:
         """Bu deponun açtığı analizlerin durumu."""
+        ...
+
+    @property
+    def results(self) -> ResultStore | None:
+        """Bellek deposu sonuçları tutmaz; orada None olur."""
         ...
 
     def save_import(self, records: Sequence[SubscriberRecord], run: NewRun) -> ImportSaveResult: ...

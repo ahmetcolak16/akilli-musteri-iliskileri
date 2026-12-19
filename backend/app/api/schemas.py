@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-from typing import Annotated
+from datetime import date, datetime
+from typing import Annotated, Literal
 
 from fastapi import Path
 from pydantic import BaseModel, ConfigDict, Field
@@ -12,6 +12,9 @@ from app.repositories.analysis_jobs import AnalysisStatus
 
 ID_PATTERN = "^[1-9][0-9]*$"
 AnalysisIdPath = Annotated[str, Path(pattern=ID_PATTERN, description="POST /api/imports yanıtındaki kimlik.")]
+ResultIdPath = Annotated[
+    str, Path(pattern=ID_PATTERN, description="Abone listesindeki analysis_result_id.")
+]
 
 
 class ContractModel(BaseModel):
@@ -71,3 +74,90 @@ class AnalysisOut(ContractModel):
     analyzed_subscriber_count: int = Field(description="Sonucu kaydedilen abone kaydı sayısı.")
     error_message: str | None = Field(description="Kullanıcıya gösterilebilecek Türkçe hata metni.")
     resources: ResourcesOut
+
+
+class ChurnOut(ContractModel):
+    status: Literal["completed", "failed"]
+    churn_probability: float | None
+    risk_level: str | None
+    risk_signals: list[str]
+    primary_risk_signal: str | None
+    error: str | None
+
+
+class SupportMessageOut(ContractModel):
+    status: str
+    category: str | None
+    cancellation_intent: bool | None = Field(description="Belirlenemediyse ya da mesaj yoksa null.")
+    error: str | None
+
+
+class SubscriberOut(ContractModel):
+    analysis_id: str
+    analysis_result_id: str
+    subscriber_id: str
+    full_name: str
+    snapshot_date: date
+    subscription_plan: str
+    last_login_at: datetime | None
+    review_status: Literal["reviewed", "unreviewed"]
+    decision: Literal["approved", "rejected"] | None
+    churn: ChurnOut
+    support_message_analysis: SupportMessageOut
+
+
+class SubscriberListOut(ContractModel):
+    items: list[SubscriberOut]
+    page: int
+    page_size: int
+    total: int = Field(description="Filtreye uyan bütün kayıtların sayısı.")
+
+
+class UsageContinuityOut(ContractModel):
+    score: float
+    level: str
+    trend: str
+    summary: str
+
+
+class SubscriptionTenureOut(ContractModel):
+    days: int
+    months: float
+    level: str
+
+
+class PaymentRegularityOut(ContractModel):
+    status: str
+    score: float | None
+
+
+class LoyaltyOut(ContractModel):
+    status: Literal["completed", "failed"]
+    usage_continuity: UsageContinuityOut | None
+    subscription_tenure: SubscriptionTenureOut | None
+    payment_regularity: PaymentRegularityOut | None
+    combined_loyalty_score: float | None
+    error: str | None
+
+
+class NoOfferOut(ContractModel):
+    has_recommendation: Literal[False]
+    rationale: str
+
+
+class OfferOut(ContractModel):
+    has_recommendation: Literal[True]
+    recommendation_id: str
+    is_current: bool = Field(description="false: daha yeni bir analiz bu önerinin yerini aldı.")
+    offer_code: str
+    offer_title: str
+    rationale: str
+    resource_status: Literal["none", "reserved", "consumed", "released"]
+
+
+class ResultDetailOut(SubscriberOut):
+    latest_support_message: str | None
+    payments_due_last_90d: int
+    late_payments_last_90d: int
+    loyalty: LoyaltyOut
+    intervention_recommendation: NoOfferOut | OfferOut

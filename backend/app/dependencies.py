@@ -11,9 +11,10 @@ from functools import lru_cache
 
 from fastapi import Depends
 
+from app.api.errors import ApiError
 from app.config import get_settings
 from app.db import get_pool
-from app.repositories.base import AnalysisStore, SubscriberRepository
+from app.repositories.base import AnalysisStore, ResultStore, SubscriberRepository
 from app.repositories.memory import InMemorySubscriberRepository
 from app.repositories.postgres_imports import PostgresSubscriberRepository
 from app.services.analyzer import Analyzer, FakeAnalyzer
@@ -42,6 +43,16 @@ def get_analysis_job_store(
     repository: SubscriberRepository = Depends(get_subscriber_repository),
 ) -> AnalysisStore:
     return repository.analyses
+
+
+def get_result_store(
+    repository: SubscriberRepository = Depends(get_subscriber_repository),
+) -> ResultStore:
+    if repository.results is None:
+        raise ApiError(
+            500, "internal_error", "Abone sonuçları için PostgreSQL gerekir (DATABASE_URL tanımlı değil)."
+        )
+    return repository.results
 
 
 def get_analyzer() -> Analyzer:
