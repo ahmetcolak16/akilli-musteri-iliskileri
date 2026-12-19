@@ -9,6 +9,8 @@ Sağlık kontrolü ve giriş dışındaki bütün işlemler oturum ister. Uç no
 - `GET /api/analyses/{analysis_id}/subscribers`: analizdeki aboneler; arama, filtre, sıralama ve sayfalama.
 - `GET /api/results/{analysis_result_id}`: tek abonenin ayrıntısı.
 - `PUT /api/results/{analysis_result_id}/review`: aboneyi "incelendi" yapar.
+- `GET /api/users`, `PATCH /api/users/{user_id}/status`: hesap listesi ve hesabı pasife alma (yalnız Sistem Yöneticisi).
+- `GET`, `PUT /api/settings`: oturum süresi ve bildirim ayarı (yalnız Sistem Yöneticisi).
 
 Yanıtlar ortak ekip sözleşmesine (1.2 taslağı, `tests/contract/hedef_openapi.json`) uyar.
 
@@ -346,6 +348,23 @@ yeni analizdeki sonucu yeniden `unreviewed` başlar.
 HTTP 200  {"review_status": "reviewed", "reviewed_at": "2026-12-19T12:40:11.250000Z", "reviewed_by_user_id": "2"}
 ```
 
+## Kullanıcılar ve ayarlar: /api/users, /api/settings
+
+Yalnız Sistem Yöneticisi kullanabilir; Müşteri İlişkileri Yetkilisi 403 `forbidden` alır.
+
+| İstek | Başarılı | Hata |
+|---|---|---|
+| `GET /api/users?page=1&page_size=20` | 200, kimliğe göre sıralı hesaplar ve `total` | 422 |
+| `PATCH /api/users/{user_id}/status` `{"status": "inactive"}` | 200, hesabın son hali | 404 `user_not_found`, 409 `protected_account`, 422 |
+| `GET /api/settings` | 200 | |
+| `PUT /api/settings` `{"session_timeout_minutes": 45, "notifications_enabled": true}` | 200, kaydedilen değerler | 422 |
+
+- Parola özeti hiçbir yanıtta yoktur.
+- Korumalı hesaba (`admin`) gönderilen her durum isteği 409 alır, aynı durum gönderilse bile.
+- Pasife alınan kullanıcının sonraki isteği 401 alır. Yeni oturum süresi açık oturumlara da hemen uygulanır.
+- Süre 5–120 arası tam sayıdır. İki ayar birlikte gönderilir; `"45"` metni, eksik ya da fazla alan 422 alır ve eski ayar kalır.
+- Bütçe modu ve kaynak sayaçları bu işlemlerle değişmez.
+
 ## Klasör yapısı
 
 ```text
@@ -355,7 +374,7 @@ backend/
     config.py             .env / ortam değişkenleri (NFR-022)
     dependencies.py       depo, analiz kaydı ve analizör bağımlılıkları
     db.py                 PostgreSQL bağlantı havuzu
-    api/                  HTTP uç noktaları (health, session, imports, analyses, results)
+    api/                  HTTP uç noktaları (health, session, imports, analyses, results, admin)
       schemas.py          sözleşmedeki yanıt modelleri
       errors.py           ortak hata biçimi
     services/
@@ -372,7 +391,7 @@ backend/
       postgres_imports.py yüklemeyi PostgreSQL'e tek işlemde yazar
       postgres_analyses.py analiz durumunu okur, sonuçları tek işlemde yazar
       postgres_results.py abone listesi, detay ve inceleme kaydı
-      postgres_users.py   kullanıcı hesapları
+      postgres_users.py   kullanıcı hesapları ve sistem ayarları
       memory.py           bellek içi abone deposu
       analysis_jobs.py    bellek içi analiz iş kaydı
   scripts/

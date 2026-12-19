@@ -33,17 +33,6 @@ router = APIRouter(prefix="/api", tags=["oturum"])
 _COOKIE = {"key": SESSION_COOKIE, "httponly": True, "secure": True, "samesite": "lax", "path": "/"}
 
 
-def _user_out(user: UserAccount) -> UserOut:
-    return UserOut(
-        user_id=str(user.user_id),
-        username=user.username,
-        display_name=user.display_name,
-        role=user.role,
-        status=user.status,
-        is_protected=user.is_protected,
-    )
-
-
 @router.post(
     "/session", response_model=UserOut, summary="Oturum aç", responses=error_responses(401, 403, 422, 500)
 )
@@ -64,14 +53,14 @@ def login(
     if old_token:
         sessions.remove(old_token)
     response.set_cookie(value=sessions.create(user.user_id, user.password_hash), **_COOKIE)
-    return _user_out(user)
+    return UserOut.from_account(user)
 
 
 @router.get(
     "/session", response_model=UserOut, summary="Aktif kullanıcı", responses=error_responses(401, 403, 500)
 )
 def me(user: UserAccount = Depends(current_user)) -> UserOut:
-    return _user_out(user)
+    return UserOut.from_account(user)
 
 
 @router.delete(

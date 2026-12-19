@@ -138,6 +138,9 @@ class ResultStore(Protocol):
         ...
 
 
+ADMIN_ROLE = "Sistem Yöneticisi"
+
+
 @dataclass(frozen=True)
 class UserAccount:
     user_id: int
@@ -150,6 +153,8 @@ class UserAccount:
 
 
 class UserStore(Protocol):
+    """Hesaplar ve `system_settings` içindeki yönetici ayarları."""
+
     def find(self, username: str) -> UserAccount | None: ...
 
     def load_for_session(self, user_id: int) -> tuple[UserAccount, int] | None:
@@ -157,6 +162,20 @@ class UserStore(Protocol):
         ...
 
     def set_password(self, username: str, password_hash: str) -> bool: ...
+
+    def list_users(self, page: int, page_size: int) -> tuple[list[UserAccount], int]:
+        """Sayfadaki hesaplar ve toplam hesap sayısı."""
+        ...
+
+    def set_status(self, user_id: str, status: str) -> UserAccount | None:
+        """Hesabın son hali. Korumalı hesap değiştirilmeden döner; hesap yoksa None."""
+        ...
+
+    def read_settings(self) -> dict[str, Any]: ...
+
+    def save_settings(
+        self, session_timeout_minutes: int, notifications_enabled: bool, user_id: int
+    ) -> dict[str, Any]: ...
 
 
 class SubscriberRepository(Protocol):

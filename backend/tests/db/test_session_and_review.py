@@ -232,7 +232,7 @@ def test_everything_except_health_and_login_needs_a_session(new_client: NewClien
                 assert_contract(response, method, path)
                 assert code(response) == (401, "session_invalid"), (method, path)
             checked.append((method, path))
-    assert len(checked) >= 7
+    assert len(checked) >= 11
 
 
 def test_run_remembers_who_started_it_and_ignores_client_claims(

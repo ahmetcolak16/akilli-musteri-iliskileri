@@ -9,12 +9,14 @@ from fastapi import Path
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.repositories.analysis_jobs import AnalysisStatus
+from app.repositories.base import UserAccount
 
 ID_PATTERN = "^[1-9][0-9]*$"
 AnalysisIdPath = Annotated[str, Path(pattern=ID_PATTERN, description="POST /api/imports yanıtındaki kimlik.")]
 ResultIdPath = Annotated[
     str, Path(pattern=ID_PATTERN, description="Abone listesindeki analysis_result_id.")
 ]
+UserIdPath = Annotated[str, Path(pattern=ID_PATTERN, description="Hesap listesindeki user_id.")]
 
 
 class ContractModel(BaseModel):
@@ -185,3 +187,33 @@ class UserOut(ContractModel):
     role: Literal["Sistem Yöneticisi", "Müşteri İlişkileri Yetkilisi"]
     status: Literal["active", "inactive"]
     is_protected: bool
+
+    @classmethod
+    def from_account(cls, account: UserAccount) -> UserOut:
+        """Parola özeti burada ayıklanır; yanıta hiç girmez."""
+        return cls(
+            user_id=str(account.user_id),
+            username=account.username,
+            display_name=account.display_name,
+            role=account.role,
+            status=account.status,
+            is_protected=account.is_protected,
+        )
+
+
+class UserListOut(ContractModel):
+    items: list[UserOut]
+    page: int
+    page_size: int
+    total: int
+
+
+class UserStatusIn(ContractModel):
+    status: Literal["active", "inactive"]
+
+
+class SystemSettings(ContractModel):
+    """Hem istek hem yanıt. `"45"` ya da `1` gibi benzer değerler dönüştürülmez, reddedilir."""
+
+    session_timeout_minutes: int = Field(strict=True, ge=5, le=120)
+    notifications_enabled: bool = Field(strict=True)

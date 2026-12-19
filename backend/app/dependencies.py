@@ -8,6 +8,7 @@ Oturum isteyen işlemler `current_user` bağımlılığını kullanır; kullanı
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from functools import lru_cache
 
 from fastapi import Depends
@@ -102,6 +103,16 @@ def current_user(
                 return user
         sessions.remove(token)
     raise ApiError(401, "session_invalid", "Oturum geçersiz veya süresi doldu.")
+
+
+def require_role(role: str) -> Callable[..., None]:
+    """Yalnız bu roldeki kullanıcıya izin veren bağımlılık; diğerleri 403 alır."""
+
+    def check(user: UserAccount = Depends(current_user)) -> None:
+        if user.role != role:
+            raise ApiError(403, "forbidden", "Bu işlem için yetkiniz yok.")
+
+    return check
 
 
 def get_analyzer() -> Analyzer:
