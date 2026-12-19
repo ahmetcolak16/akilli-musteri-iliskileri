@@ -139,6 +139,7 @@ class ResultStore(Protocol):
 
 
 ADMIN_ROLE = "Sistem Yöneticisi"
+OFFICER_ROLE = "Müşteri İlişkileri Yetkilisi"
 
 
 @dataclass(frozen=True)
@@ -178,6 +179,20 @@ class UserStore(Protocol):
     ) -> dict[str, Any]: ...
 
 
+class DecisionRefused(Exception):
+    """Öneri karara uygun değil. `code`, ortak sözleşmedeki hata kodudur."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+class DecisionStore(Protocol):
+    def decide(self, recommendation_id: str, user_id: int, decision: str) -> dict[str, Any]:
+        """Kararı ve onayda takibi birlikte yazar. Öneri uygun değilse `DecisionRefused`."""
+        ...
+
+
 class SubscriberRepository(Protocol):
     @property
     def analyses(self) -> AnalysisStore:
@@ -192,6 +207,11 @@ class SubscriberRepository(Protocol):
     @property
     def users(self) -> UserStore | None:
         """Bellek deposunda hesap yoktur; orada None olur."""
+        ...
+
+    @property
+    def decisions(self) -> DecisionStore | None:
+        """Bellek deposunda öneri kaydı yoktur; orada None olur."""
         ...
 
     def save_import(self, records: Sequence[SubscriberRecord], run: NewRun) -> ImportSaveResult: ...

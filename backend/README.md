@@ -9,6 +9,7 @@ Sağlık kontrolü ve giriş dışındaki bütün işlemler oturum ister. Uç no
 - `GET /api/analyses/{analysis_id}/subscribers`: analizdeki aboneler; arama, filtre, sıralama ve sayfalama.
 - `GET /api/results/{analysis_result_id}`: tek abonenin ayrıntısı.
 - `PUT /api/results/{analysis_result_id}/review`: aboneyi "incelendi" yapar.
+- `POST /api/recommendations/{recommendation_id}/decision`: öneriyi onaylama ya da reddetme (yalnız Müşteri İlişkileri Yetkilisi).
 - `GET /api/users`, `PATCH /api/users/{user_id}/status`: hesap listesi ve hesabı pasife alma (yalnız Sistem Yöneticisi).
 - `GET`, `PUT /api/settings`: oturum süresi ve bildirim ayarı (yalnız Sistem Yöneticisi).
 
@@ -348,6 +349,33 @@ yeni analizdeki sonucu yeniden `unreviewed` başlar.
 HTTP 200  {"review_status": "reviewed", "reviewed_at": "2026-12-19T12:40:11.250000Z", "reviewed_by_user_id": "2"}
 ```
 
+## POST /api/recommendations/{recommendation_id}/decision
+
+Gövde `{"decision": "approved"}` ya da `{"decision": "rejected"}`. Yalnız Müşteri İlişkileri Yetkilisi karar
+verebilir; Sistem Yöneticisi 403 alır. `recommendation_id`, abone ayrıntısındaki öneriden gelir.
+
+```json
+HTTP 201  {"decision_id": "90", "recommendation_id": "82", "decision": "approved", "decided_at": "2026-12-19T14:02:00Z", "resource_status": "consumed", "outcome_status": "Sonuç bekliyor"}
+```
+
+| Karar | Ayrılan bütçe ve destek hakkı | Takip |
+|---|---|---|
+| Onay | Harcanır (`consumed`) | "Sonuç bekliyor" kaydı açılır, bitiş tarihi boştur |
+| Ret | Serbest kalır (`released`) | Açılmaz, yeni teklif de üretilmez |
+
+Kaynak gerektirmeyen kullanım rehberinde `resource_status` iki kararda da `none` kalır.
+
+| Hata | Anlamı |
+|---|---|
+| 404 `recommendation_not_found` | Böyle bir öneri yok |
+| 409 `no_actionable_offer` | Kayıtta uygulanacak teklif yok |
+| 409 `decision_already_recorded` | Karar daha önce verildi; aynı kararı yeniden göndermek de bu yanıtı alır |
+| 409 `recommendation_superseded` | Daha yeni bir analiz bu önerinin yerini aldı |
+| 503 `decision_storage_error` | Kayıt yazılamadı; karar, takip ve kaynak birlikte geri alınır |
+
+- Karar kesindir, geri alınamaz. Aynı anda gelen iki istekten yalnız biri kaydedilir, kaynak bir kez hareket eder.
+- Yeni bir analiz önerileri yazarken gelen karar kısa süre bekler; ikisi birbirini düşürmez.
+
 ## Kullanıcılar ve ayarlar: /api/users, /api/settings
 
 Yalnız Sistem Yöneticisi kullanabilir; Müşteri İlişkileri Yetkilisi 403 `forbidden` alır.
@@ -374,7 +402,7 @@ backend/
     config.py             .env / ortam değişkenleri (NFR-022)
     dependencies.py       depo, analiz kaydı ve analizör bağımlılıkları
     db.py                 PostgreSQL bağlantı havuzu
-    api/                  HTTP uç noktaları (health, session, imports, analyses, results, admin)
+    api/                  HTTP uç noktaları (health, session, imports, analyses, results, decisions, admin)
       schemas.py          sözleşmedeki yanıt modelleri
       errors.py           ortak hata biçimi
     services/
@@ -391,6 +419,7 @@ backend/
       postgres_imports.py yüklemeyi PostgreSQL'e tek işlemde yazar
       postgres_analyses.py analiz durumunu okur, sonuçları tek işlemde yazar
       postgres_results.py abone listesi, detay ve inceleme kaydı
+      postgres_decisions.py onay/ret kararı ve takip kaydı
       postgres_users.py   kullanıcı hesapları ve sistem ayarları
       memory.py           bellek içi abone deposu
       analysis_jobs.py    bellek içi analiz iş kaydı

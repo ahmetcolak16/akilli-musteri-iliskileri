@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.admin import router as admin_router
 from app.api.analyses import router as analyses_router
+from app.api.decisions import router as decisions_router
 from app.api.errors import InternalErrorMiddleware, install_error_handlers
 from app.api.health import router as health_router
 from app.api.imports import router as imports_router
@@ -70,7 +71,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health_router)
     application.include_router(session_router)
     # Sağlık ve giriş dışındaki her işlem oturum ister.
-    for protected in (imports_router, analyses_router, results_router, admin_router):
+    for protected in (
+        imports_router,
+        analyses_router,
+        results_router,
+        decisions_router,
+        admin_router,
+    ):
         application.include_router(protected, dependencies=[Depends(current_user)])
     return application
 

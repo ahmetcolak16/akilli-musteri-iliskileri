@@ -38,6 +38,9 @@ logger = logging.getLogger(__name__)
 
 # Çalışan sunucunun tuttuğu PostgreSQL danışma kilidi; bağlantı kapanınca kendiliğinden bırakılır.
 _SERVER_LOCK_ID = 31512
+# Yeni analiz eski önerileri kapatırken kararlar bekler. İkisi öneri, analiz ve ayar satırlarını
+# farklı sırada kilitler; bu kilit olmazsa PostgreSQL birini düşürür ve analiz `failed` olabilir.
+OFFERS_LOCK_ID = 31513
 
 # numeric: bigint sınırını aşan kimlik hata vermez, yalnızca bulunamaz.
 _SELECT_RUN = """
@@ -187,6 +190,7 @@ class PostgresAnalysisStore:
                 (run_id,),
             )
             candidate_ids = {(r["subscriber_record_id"], r["offer_code"]): r["id"] for r in cursor}
+            cursor.execute("SELECT pg_advisory_xact_lock(%s)", (OFFERS_LOCK_ID,))
             _insert_many(
                 cursor,
                 "intervention_recommendations",

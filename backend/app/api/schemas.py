@@ -16,6 +16,9 @@ AnalysisIdPath = Annotated[str, Path(pattern=ID_PATTERN, description="POST /api/
 ResultIdPath = Annotated[
     str, Path(pattern=ID_PATTERN, description="Abone listesindeki analysis_result_id.")
 ]
+RecommendationIdPath = Annotated[
+    str, Path(pattern=ID_PATTERN, description="Abone ayrıntısındaki recommendation_id.")
+]
 UserIdPath = Annotated[str, Path(pattern=ID_PATTERN, description="Hesap listesindeki user_id.")]
 
 
@@ -169,6 +172,19 @@ class ReviewOut(ContractModel):
     review_status: Literal["reviewed"]
     reviewed_at: datetime
     reviewed_by_user_id: str
+
+
+class DecisionIn(ContractModel):
+    decision: Literal["approved", "rejected"]
+
+
+class DecisionOut(ContractModel):
+    decision_id: str
+    recommendation_id: str
+    decision: Literal["approved", "rejected"]
+    decided_at: datetime
+    resource_status: Literal["none", "consumed", "released"]
+    outcome_status: Literal["Sonuç bekliyor"] | None = Field(description="Rette null; takip açılmaz.")
 
 
 class LoginIn(ContractModel):

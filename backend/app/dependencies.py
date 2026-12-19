@@ -19,6 +19,7 @@ from app.config import get_settings
 from app.db import get_pool
 from app.repositories.base import (
     AnalysisStore,
+    DecisionStore,
     ResultStore,
     SubscriberRepository,
     UserAccount,
@@ -80,6 +81,14 @@ def get_user_store(
     if repository.users is None:
         raise _needs_postgresql()
     return repository.users
+
+
+def get_decision_store(
+    repository: SubscriberRepository = Depends(get_subscriber_repository),
+) -> DecisionStore:
+    if repository.decisions is None:
+        raise _needs_postgresql()
+    return repository.decisions
 
 
 @lru_cache
