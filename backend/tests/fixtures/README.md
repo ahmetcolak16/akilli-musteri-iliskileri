@@ -29,3 +29,5 @@ Dosyaları yeniden üretmek için (backend klasöründe):
 ```powershell
 .venv\Scripts\python tests\fixtures\generate_fixtures.py
 ```
+
+`ml_examples.json`: Alp Eren'in `feat/ml-analysis` dalındaki (`6e3b481`) `ml/artifacts/sample_outputs.json` dosyasından alınan örnek analiz çıktıları. Sentetik veridir; tablo alanlarına dönüşümü sınamak için kullanılır.

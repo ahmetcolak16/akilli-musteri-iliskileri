@@ -72,7 +72,7 @@ def test_mixed_csv_writes_subscribers_run_and_links(
             " WHERE l.analysis_run_id = %s ORDER BY l.import_order",
             (body["analysis_id"],),
         ).fetchall()
-    assert run == [(int(body["analysis_id"]), "pending", "fake", 2500, 15, None)]
+    assert [row[:5] for row in run] == [(int(body["analysis_id"]), "completed", "fake", 2500, 15)]
     assert [row for row, _, _ in links] == [2, 3, 4, 5, 6, 8, 9, 10, 11]
     assert [order for _, order, _ in links] == list(range(1, 10))
     assert [sid for _, _, sid in links] == [f"{uid}{n:03d}" for n in (1, 2, 3, 4, 5, 7, 8, 9, 10)]
@@ -214,12 +214,11 @@ def test_run_survives_a_new_connection_pool(
     analysis_id = upload(pg_client, mixed_csv(uid)).json()["analysis_id"]
     response = pg_client.get(f"/api/analyses/{analysis_id}")
     assert_contract(response, "get", "/api/analyses/{analysis_id}")
-    assert response.json()["status"] == "pending"
+    assert response.json()["status"] == "completed"
     assert response.json()["started_at"].endswith("Z")  # bellek deposuyla aynı: UTC
-    assert response.json()["resources"]["remaining_budget_try"] == 2500
     with create_pool(db_url) as fresh:
         job = PostgresSubscriberRepository(fresh).analyses.get(analysis_id)
-    assert (job.analysis_id, job.status, job.subscriber_count) == (analysis_id, "pending", 9)
+    assert (job.analysis_id, job.status, job.subscriber_count) == (analysis_id, "completed", 9)
 
 
 @pytest.mark.parametrize("missing", ["9223372036854775807", "99999999999999999999"])

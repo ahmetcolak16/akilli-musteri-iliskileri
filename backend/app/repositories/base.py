@@ -16,12 +16,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Protocol, Sequence
+from typing import Any, Protocol, Sequence
 
 from app.repositories.analysis_jobs import (
     DEFAULT_BUDGET_TRY,
     DEFAULT_SUPPORT_SLOTS,
     AnalysisJob,
+    SavedRecord,
 )
 from app.services.analyzer import AnalyzerInfo
 from app.services.csv_import import SubscriberRecord
@@ -59,13 +60,6 @@ class NewRun:
 
 
 @dataclass(frozen=True)
-class SavedRecord:
-    record_id: int
-    """`subscribers.id`; aynı abonenin her tarihi ayrı kayıttır."""
-    record: SubscriberRecord
-
-
-@dataclass(frozen=True)
 class ImportSaveResult:
     saved: list[SavedRecord] = field(default_factory=list)
     conflicts: list[SubscriberRecord] = field(default_factory=list)
@@ -74,6 +68,35 @@ class ImportSaveResult:
 
 class AnalysisStore(Protocol):
     def get(self, analysis_id: str) -> AnalysisJob | None: ...
+
+    def load_scope(self, analysis_id: str) -> list[SavedRecord]:
+        """Analizin kapsadığı kayıtlar, dosyadaki sırayla."""
+        ...
+
+    def mark_running(self, analysis_id: str) -> object: ...
+
+    def mark_completed(
+        self,
+        analysis_id: str,
+        *,
+        scope: Sequence[SavedRecord],
+        results: Sequence[dict[str, Any]],
+        summary: dict[str, Any],
+        error_count: int,
+        elapsed_ms: int,
+    ) -> object:
+        """`results`, `scope` ile aynı sıradadır. Sonuçlar ve bitiş durumu birlikte yazılır."""
+        ...
+
+    def mark_failed(self, analysis_id: str, reason: str) -> object: ...
+
+    def fail_interrupted_runs(self) -> int:
+        """Sunucu kapanınca yarıda kalan analizleri `failed` yapar; sayısını döndürür."""
+        ...
+
+    def close(self) -> None:
+        """Sunucu kapanırken çağrılır."""
+        ...
 
 
 class SubscriberRepository(Protocol):

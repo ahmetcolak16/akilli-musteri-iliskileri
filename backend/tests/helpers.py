@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any
 
 import httpx
 
+from app.repositories.base import SavedRecord
+from app.services.csv_import import SubscriberRecord
 from tests.contract_schema import assert_contract
+
+
+def as_scope(records: Sequence[SubscriberRecord]) -> list[SavedRecord]:
+    return [SavedRecord(i, record) for i, record in enumerate(records, start=1)]
 
 
 def import_summary(response: httpx.Response) -> dict[str, Any]:

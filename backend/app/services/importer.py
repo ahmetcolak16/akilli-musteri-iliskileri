@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from app.repositories.base import NewRun, SubscriberRepository
 from app.services.analyzer import AnalyzerInfo
-from app.services.csv_import import FileError, RowError, SubscriberRecord, parse_and_validate
+from app.services.csv_import import FileError, RowError, parse_and_validate
 
 
 @dataclass(frozen=True)
@@ -21,8 +21,6 @@ class ImportOutcome:
     imported_count: int = 0
     rejected_count: int = 0
     errors: list[RowError] = field(default_factory=list)
-    saved_records: list[SubscriberRecord] = field(default_factory=list)
-    """Bu yüklemede depoya yazılan kayıtlar; analiz yalnızca bunlar için başlar."""
     analysis_id: str | None = None
     """Kayıtlarla birlikte açılan analiz; kayıt yazılmadıysa None."""
 
@@ -36,13 +34,13 @@ def run_import(
 
     errors = list(validation.errors)
     rejected_count = validation.rejected_count
-    saved_records: list[SubscriberRecord] = []
+    imported_count = 0
     analysis_id: str | None = None
 
     if validation.valid_records:
         run = NewRun.for_analyzer(hashlib.sha256(data).hexdigest(), analyzer_info)
         result = repository.save_import(validation.valid_records, run)
-        saved_records = [s.record for s in result.saved]
+        imported_count = len(result.saved)
         analysis_id = result.analysis_id
         rejected_count += len(result.conflicts)
         errors.extend(
@@ -57,9 +55,8 @@ def run_import(
 
     errors.sort(key=lambda e: e.row)
     return ImportOutcome(
-        imported_count=len(saved_records),
+        imported_count=imported_count,
         rejected_count=rejected_count,
         errors=errors,
-        saved_records=saved_records,
         analysis_id=analysis_id,
     )

@@ -25,6 +25,9 @@ from app.services.csv_import import SubscriberRecord
 # Alp Eren'in doğrulama verisinden seçtiği eşikler (ml/artifacts/sample_outputs.json).
 FAKE_RISK_THRESHOLDS = {"low_max": 0.16, "medium_max": 0.54}
 
+# Alp Eren'in senaryo varsayımındaki aylık fiyatlar (TL).
+PLAN_PRICES = {"Basic": 199.0, "Standard": 349.0, "Premium": 599.0}
+
 NO_MESSAGE_STATUS = "Destek mesajı yok"
 CLASSIFIED_STATUS = "Sınıflandırıldı"
 
@@ -107,8 +110,67 @@ def _classify_message(message: str) -> dict[str, Any]:
         "category": category,
         "cancellation_intent": intent,
         "rationale": f"Mesaj '{category}' kategorisinde sınıflandırıldı; iptal niyeti '{intent}' olarak işaretlendi.",
-        "laya_scores": None,
+        "laya_scores": {
+            "category_probabilities": {
+                name: 0.9 if name == category else 0.1
+                for name in ("Ödeme", "Teknik Sorun", "İptal Talebi", "Diğer")
+            },
+            "cancellation_intent_probability": 0.9 if wants_cancel else 0.1,
+        },
         "error": None,
+    }
+
+
+def _usage(last: int, prev: int, minutes: int) -> dict[str, Any]:
+    score = round(min(100.0, last * 5 + minutes / 10), 1)
+    if last == 0:
+        trend = "Hareketsiz"
+    elif prev > 0 and last <= prev * 0.70:
+        trend = "Düşüş"
+    elif prev > 0 and last >= prev * 1.15:
+        trend = "Artış"
+    else:
+        trend = "İstikrarlı"
+    return {
+        "score": score,
+        "level": "Yüksek" if score >= 65 else "Orta" if score >= 35 else "Düşük",
+        "trend": trend,
+        "summary": f"Son 30 günde {last} giriş / {minutes} dk (önceki 30 gün: {prev} giriş).",
+    }
+
+
+def _tenure(days: int) -> dict[str, Any]:
+    if days < 60:
+        level = "Yeni"
+    elif days < 180:
+        level = "Gelişen"
+    elif days < 365:
+        level = "Yerleşik"
+    else:
+        level = "Uzun Süreli"
+    return {"days": days, "months": round(days / 30.4375, 1), "level": level}
+
+
+def _payment(due: int, late: int) -> dict[str, Any]:
+    if due == 0:
+        return {"has_data": False, "status": "Veri yok", "score": None, "on_time_rate": None}
+    rate = round((due - late) / due, 4)
+    status = "Düzenli" if late == 0 else "Kısmen Düzenli" if rate >= 0.5 else "Düzensiz"
+    return {"has_data": True, "status": status, "score": round(rate * 100, 1), "on_time_rate": rate}
+
+
+def _option(
+    code: str, title: str, *, cost: float, slots: int, gain: float, plan_price: float
+) -> dict[str, Any]:
+    benefit = round(plan_price * 2.25 * gain, 2)  # brüt katkı payı 0,75 × 3 ay
+    return {
+        "offer_code": code,
+        "offer_title": title,
+        "estimated_cost_try": cost,
+        "support_slots_required": slots,
+        "expected_retention_gain": round(gain, 4),
+        "expected_economic_benefit_try": benefit,
+        "expected_net_benefit_try": round(benefit - cost - 49.0 * slots, 2),
     }
 
 
@@ -144,12 +206,6 @@ def _analyze_one(row: dict[str, str]) -> dict[str, Any]:
     probability = round(min(probability, 0.95), 4)
     risk_level = _risk_level(probability)
 
-    on_time_rate = round((due - late) / due, 4) if due else None
-    tenure_days = (snapshot - started).days
-    usage_score = round(min(100.0, last * 5 + usage / 10), 1)
-    loyalty_score = round(100 * (1 - probability), 1)
-
-    has_offer = risk_level != "Düşük"
     return {
         "subscriber_id": row["subscriber_id"],
         "full_name": row["full_name"],
@@ -166,24 +222,89 @@ def _analyze_one(row: dict[str, str]) -> dict[str, Any]:
         "loyalty": {
             "status": "completed",
             "error": None,
-            "usage_continuity": {"score": usage_score, "logins_last_30d": last, "logins_prev_30d": prev},
-            "subscription_tenure": {"days": tenure_days},
-            "payment_regularity": {"has_data": due > 0, "on_time_rate": on_time_rate},
-            "combined_loyalty_score": loyalty_score,
+            "usage_continuity": _usage(last, prev, usage),
+            "subscription_tenure": _tenure((snapshot - started).days),
+            "payment_regularity": _payment(due, late),
+            "combined_loyalty_score": round(100 * (1 - probability), 1),
         },
         "support_message_analysis": message,
-        "intervention_recommendation": {
-            "has_recommendation": has_offer,
-            "offer_code": "fake_retention_call" if has_offer else None,
-            "offer_title": "Müşteri temsilcisi araması (örnek öneri)" if has_offer else None,
-            "based_on_signals": signals,
-            "rationale": (
-                f"{risk_level} ayrılma riski nedeniyle örnek öneri üretildi."
-                if has_offer
-                else "Düşük risk; müdahale önerilmedi."
-            ),
-        },
     }
+
+
+def _recommend(results: list[dict[str, Any]]) -> None:
+    """Her abonenin en güncel kaydına risk düzeyine göre öneri ekler.
+
+    Yüksek riskli Premium abone, bütçe ve destek hakkı yettiği sürece VIP paketini; diğer orta
+    ve yüksek riskli aboneler kaynak gerektirmeyen rehberi alır.
+    """
+    budget, slots = 2500.0, 15
+    newest: dict[str, str] = {}
+    for item in results:
+        key = item["subscriber_id"]
+        newest[key] = max(newest.get(key, ""), item["snapshot_date"])
+
+    for item in results:
+        risk = item["churn"]["risk_level"]
+        recommendation: dict[str, Any] = {
+            "has_recommendation": False,
+            "offer_code": None,
+            "offer_title": None,
+            "expected_net_benefit_try": 0.0,
+            "based_on_signals": item["churn"]["risk_signals"],
+            "rationale": "Düşük risk; müdahale önerilmedi.",
+            "selection_method": FakeAnalyzer.info.selection_algorithm_name,
+            "constraint_applied": False,
+            "evaluated_alternatives": [],
+        }
+        item["intervention_recommendation"] = recommendation
+        if item["snapshot_date"] != newest[item["subscriber_id"]]:
+            recommendation["rationale"] = "Öneri yalnız abonenin en güncel kaydı için üretilir."
+            continue
+        if risk == "Düşük":
+            continue
+
+        price = PLAN_PRICES[item["subscription_plan"]]
+        probability = item["churn"]["churn_probability"]
+        options = [
+            _option(
+                "guided_reengagement",
+                "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+                cost=0.0,
+                slots=0,
+                gain=probability * 0.08,
+                plan_price=price,
+            )
+        ]
+        chosen = options[0]
+        if risk == "Yüksek" and item["subscription_plan"] == "Premium":
+            vip = _option(
+                "vip_retention_bundle",
+                "Özel Müşteri Temsilcisi Görüşmesi + %15 İndirim",
+                cost=round(price * 0.15, 2),
+                slots=1,
+                gain=probability * 0.47,
+                plan_price=price,
+            )
+            options.append(vip)
+            if vip["estimated_cost_try"] <= budget and slots >= 1:
+                chosen = vip
+                budget -= vip["estimated_cost_try"]
+                slots -= 1
+            else:
+                recommendation["constraint_applied"] = True
+        for option in options:
+            option["selected"] = option is chosen
+            option["elimination_reason"] = (
+                None if option is chosen else "Sahte analizörün risk kuralı başka seçeneği seçti."
+            )
+        recommendation.update(
+            has_recommendation=True,
+            offer_code=chosen["offer_code"],
+            offer_title=chosen["offer_title"],
+            expected_net_benefit_try=chosen["expected_net_benefit_try"],
+            rationale=f"{risk} ayrılma riski nedeniyle örnek öneri üretildi.",
+            evaluated_alternatives=options,
+        )
 
 
 class FakeAnalyzer:
@@ -200,6 +321,7 @@ class FakeAnalyzer:
 
     def analyze_batch(self, records: list[dict[str, str]]) -> dict[str, Any]:
         subscribers = [_analyze_one(row) for row in records]
+        _recommend(subscribers)
         messages = [s["support_message_analysis"]["status"] for s in subscribers]
         return {
             "summary": {

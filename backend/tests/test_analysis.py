@@ -16,6 +16,7 @@ from app.services.analysis_jobs import run_analysis_job
 from app.services.analyzer import FakeAnalyzer, record_to_analyzer_input
 from app.services.csv_import import SubscriberRecord, parse_and_validate
 from ml.schema import validate_subscriber_row
+from tests.helpers import as_scope
 from tests.test_csv_import_service import build_csv, valid_line
 from tests.test_imports_api import upload
 from tests.test_repository_and_importer import FailingRepository
@@ -105,16 +106,15 @@ def test_fake_analyzer_is_deterministic_and_marks_missing_message() -> None:
 
 def test_new_job_is_pending() -> None:
     store = InMemoryAnalysisJobStore()
-    job = store.create(3)
+    job = store.create(as_scope(demo_records()[:3]))
     assert job.status is AnalysisStatus.PENDING
     assert job.completed_at is None and job.summary is None
 
 
 def test_successful_job_completes_with_summary_and_results() -> None:
     store = InMemoryAnalysisJobStore()
-    recs = demo_records()
-    job = store.create(len(recs))
-    run_analysis_job(job.analysis_id, recs, FakeAnalyzer(), store)
+    job = store.create(as_scope(demo_records()))
+    run_analysis_job(job.analysis_id, FakeAnalyzer(), store)
     done = store.get(job.analysis_id)
     assert done.status is AnalysisStatus.COMPLETED
     assert done.analyzed_subscriber_count == 18
@@ -133,8 +133,8 @@ def test_job_is_running_while_analyzer_works() -> None:
             seen.append(store.get(job.analysis_id).status)
             return FakeAnalyzer().analyze_batch(rows)
 
-    job = store.create(1)
-    run_analysis_job(job.analysis_id, records(valid_line()), Spy(), store)
+    job = store.create(as_scope(records(valid_line())))
+    run_analysis_job(job.analysis_id, Spy(), store)
     assert seen == [AnalysisStatus.RUNNING]
 
 
@@ -147,8 +147,8 @@ def test_job_is_running_while_analyzer_works() -> None:
 )
 def test_failed_or_partial_analysis_keeps_no_results(analyzer: Any, reason: str) -> None:
     store = InMemoryAnalysisJobStore()
-    job = store.create(2)
-    run_analysis_job(job.analysis_id, records(valid_line("A1"), valid_line("A2")), analyzer, store)
+    job = store.create(as_scope(records(valid_line("A1"), valid_line("A2"))))
+    run_analysis_job(job.analysis_id, analyzer, store)
     failed = store.get(job.analysis_id)
     assert failed.status is AnalysisStatus.FAILED
     assert failed.results == [] and failed.summary is None
@@ -163,17 +163,15 @@ def test_malformed_output_fails_job() -> None:
             return ["beklenmeyen"]
 
     store = InMemoryAnalysisJobStore()
-    job = store.create(1)
-    run_analysis_job(job.analysis_id, records(valid_line()), Garbage(), store)
+    job = store.create(as_scope(records(valid_line())))
+    run_analysis_job(job.analysis_id, Garbage(), store)
     assert store.get(job.analysis_id).status is AnalysisStatus.FAILED
 
 
 def test_per_subscriber_churn_failure_is_counted_not_hidden() -> None:
     store = InMemoryAnalysisJobStore()
-    job = store.create(2)
-    run_analysis_job(
-        job.analysis_id, records(valid_line("C1"), valid_line("C2")), OneChurnFailureAnalyzer(), store
-    )
+    job = store.create(as_scope(records(valid_line("C1"), valid_line("C2"))))
+    run_analysis_job(job.analysis_id, OneChurnFailureAnalyzer(), store)
     done = store.get(job.analysis_id)
     assert done.status is AnalysisStatus.COMPLETED_WITH_ERRORS
     assert done.analyzed_subscriber_count == 2

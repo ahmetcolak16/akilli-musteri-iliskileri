@@ -119,7 +119,7 @@ def test_completed_analysis_has_exactly_the_contract_fields(client: TestClient) 
 
 
 def test_pending_analysis_matches_contract(client: TestClient, jobs: InMemoryAnalysisJobStore) -> None:
-    job = jobs.create(5)
+    job = jobs.create([])
     response = client.get(f"/api/analyses/{job.analysis_id}")
     assert_contract(response, "get", ANALYSIS_PATH)
     body = response.json()

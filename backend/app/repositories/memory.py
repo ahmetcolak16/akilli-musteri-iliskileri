@@ -34,13 +34,11 @@ class InMemorySubscriberRepository:
         # Ortak paketteki entegrasyon betiği `save_many` yöntemini genişletir; yükleme
         # bu yüzden onun üzerinden geçer.
         result = self.save_many(records)
-        analysis_id = None
-        if result.saved:
-            analysis_id = self.analyses.create(len(result.saved)).analysis_id
+        saved = [SavedRecord(self._record_ids[r.key], r) for r in result.saved]
         return ImportSaveResult(
-            saved=[SavedRecord(self._record_ids[r.key], r) for r in result.saved],
+            saved=saved,
             conflicts=result.conflicts,
-            analysis_id=analysis_id,
+            analysis_id=self.analyses.create(saved).analysis_id if saved else None,
         )
 
     def save_many(self, records: Sequence[SubscriberRecord]) -> SaveResult:

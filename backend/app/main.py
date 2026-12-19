@@ -14,6 +14,7 @@ from app.api.imports import router as imports_router
 from app.config import Settings, get_settings
 from app.db import describe, get_pool
 from app.dependencies import get_subscriber_repository
+from app.repositories.base import RepositoryError
 
 logger = logging.getLogger("uvicorn.error")  # sunucu penceresinde görünür
 
@@ -23,12 +24,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        get_subscriber_repository()  # havuz ilk isteği beklemeden açılır
+        repository = get_subscriber_repository()  # havuz ilk isteği beklemeden açılır
         if settings.database_url:
             logger.info("Kayıtlar PostgreSQL'e yazılıyor: %s", describe(settings.database_url))
         else:
             logger.warning("DATABASE_URL tanımlı değil; kayıtlar bellekte, sunucu kapanınca silinir.")
+        try:
+            interrupted = repository.analyses.fail_interrupted_runs()
+        except RepositoryError:
+            logger.warning("Veritabanına ulaşılamadı; yarıda kalan analizler denetlenemedi.")
+        else:
+            if interrupted:
+                logger.warning("Yarıda kalan %d analiz başarısız olarak işaretlendi.", interrupted)
         yield
+        repository.analyses.close()
         if settings.database_url:
             get_pool(settings.database_url).close()
 

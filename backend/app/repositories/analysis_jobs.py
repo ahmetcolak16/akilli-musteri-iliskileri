@@ -13,14 +13,35 @@ from __future__ import annotations
 
 import itertools
 import threading
+from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any
 
+from app.services.csv_import import SubscriberRecord
+
 DEFAULT_BUDGET_TRY = Decimal("2500.00")
 DEFAULT_SUPPORT_SLOTS = 15
+
+
+@dataclass(frozen=True)
+class SavedRecord:
+    record_id: int
+    """`subscribers.id`; aynı abonenin her tarihi ayrı kayıttır."""
+    record: SubscriberRecord
+
+
+def component_error_message(error_count: int) -> str | None:
+    """`error_count`: en az bir analiz bileşeni başarısız olan abone kaydı sayısı."""
+    if not error_count:
+        return None
+    return f"{error_count} abonenin analizinde bazı bileşenler sonuç üretemedi."
+
+
+def failure_message(reason: str) -> str:
+    return f"Analiz tamamlanamadı; hiçbir analiz sonucu kaydedilmedi. Neden: {reason}"
 
 
 class AnalysisStatus(StrEnum):
@@ -74,19 +95,25 @@ def _now() -> datetime:
 class InMemoryAnalysisJobStore:
     def __init__(self) -> None:
         self._jobs: dict[str, AnalysisJob] = {}
+        self._scopes: dict[str, list[SavedRecord]] = {}
         self._ids = itertools.count(1)
         self._lock = threading.Lock()
 
-    def create(self, subscriber_count: int) -> AnalysisJob:
+    def create(self, scope: Sequence[SavedRecord]) -> AnalysisJob:
         with self._lock:
             job = AnalysisJob(
                 analysis_id=str(next(self._ids)),
                 status=AnalysisStatus.PENDING,
-                subscriber_count=subscriber_count,
+                subscriber_count=len(scope),
                 started_at=_now(),
             )
             self._jobs[job.analysis_id] = job
+            self._scopes[job.analysis_id] = list(scope)
             return job
+
+    def load_scope(self, analysis_id: str) -> list[SavedRecord]:
+        with self._lock:
+            return list(self._scopes[analysis_id])
 
     def get(self, analysis_id: str) -> AnalysisJob | None:
         with self._lock:
@@ -105,11 +132,12 @@ class InMemoryAnalysisJobStore:
         self,
         analysis_id: str,
         *,
+        scope: Sequence[SavedRecord],
+        results: Sequence[dict[str, Any]],
         summary: dict[str, Any],
-        results: list[dict[str, Any]],
-        error_count: int = 0,
+        error_count: int,
+        elapsed_ms: int,
     ) -> AnalysisJob:
-        """`error_count`: en az bir analiz bileşeni başarısız olan abone kaydı sayısı."""
         return self._update(
             analysis_id,
             status=(
@@ -119,11 +147,7 @@ class InMemoryAnalysisJobStore:
             summary=summary,
             results=list(results),
             analyzed_subscriber_count=len(results),
-            error_message=(
-                f"{error_count} abonenin analizinde bazı bileşenler sonuç üretemedi."
-                if error_count
-                else None
-            ),
+            error_message=component_error_message(error_count),
         )
 
     def mark_failed(self, analysis_id: str, reason: str) -> AnalysisJob:
@@ -134,8 +158,14 @@ class InMemoryAnalysisJobStore:
             summary=None,
             results=[],
             analyzed_subscriber_count=0,
-            error_message=f"Analiz tamamlanamadı; hiçbir analiz sonucu kaydedilmedi. Neden: {reason}",
+            error_message=failure_message(reason),
         )
+
+    def fail_interrupted_runs(self) -> int:
+        return 0  # bellekteki analizler sunucuyla birlikte silinir
+
+    def close(self) -> None:
+        pass
 
     def count(self) -> int:
         with self._lock:
