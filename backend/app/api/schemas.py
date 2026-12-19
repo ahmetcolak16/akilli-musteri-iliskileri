@@ -187,6 +187,44 @@ class DecisionOut(ContractModel):
     outcome_status: Literal["Sonuç bekliyor"] | None = Field(description="Rette null; takip açılmaz.")
 
 
+OutcomeStatus = Literal["Sonuç bekliyor", "Geri döndü", "Dönmedi"]
+
+
+class OutcomeOut(ContractModel):
+    outcome_id: str
+    subscriber_id: str
+    recommendation_id: str
+    decision: Literal["approved"] = "approved"
+    offer_title: str
+    outcome_status: OutcomeStatus
+    is_simulated_scenario: bool = Field(description="true: ekranda sentetik senaryo etiketi gösterilir.")
+    followup_started_at: datetime
+    followup_ends_at: datetime | None = Field(description="Takip süresi kararlaşmadığı için şimdilik null.")
+    resolved_at: datetime | None
+    resubscribed_in_followup: bool | None
+    followup_window_logins: int | None
+    full_name: str
+    subscription_plan: str
+    last_login_at: datetime | None
+    snapshot_date: date
+
+
+class OutcomeSummaryOut(ContractModel):
+    """Analizdeki bütün onaylı takipler; filtre ve sayfa bu sayıları değiştirmez."""
+
+    returned_count: int
+    not_returned_count: int
+    pending_count: int
+
+
+class OutcomeListOut(ContractModel):
+    items: list[OutcomeOut]
+    page: int
+    page_size: int
+    total: int = Field(description="Filtreye uyan bütün takiplerin sayısı.")
+    summary: OutcomeSummaryOut
+
+
 class LoginIn(ContractModel):
     username: str = Field(min_length=1)
     password: str = Field(min_length=1, repr=False)

@@ -192,6 +192,15 @@ class DecisionStore(Protocol):
         """Kararı ve onayda takibi birlikte yazar. Öneri uygun değilse `DecisionRefused`."""
         ...
 
+    def list_outcomes(
+        self, analysis_id: str, status: str | None, page: int, page_size: int
+    ) -> tuple[list[dict[str, Any]], dict[str, int]]:
+        """Onaylı takiplerin istenen sayfası ve duruma göre sayıları.
+
+        Sayılar filtreden ve sayfadan bağımsızdır; üç durum da her zaman bulunur.
+        """
+        ...
+
 
 class SubscriberRepository(Protocol):
     @property

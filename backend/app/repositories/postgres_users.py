@@ -11,13 +11,13 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
+from app.db import page_offset, record_id
 from app.repositories.base import RepositoryError, UserAccount
 
 logger = logging.getLogger(__name__)
 
 _COLUMNS = "id AS user_id, username, display_name, role, status, is_protected, password_hash"
 _SETTINGS = "session_timeout_minutes, notifications_enabled"
-_MAX_OFFSET = 2**63 - 1  # PostgreSQL OFFSET sınırı
 
 
 class PostgresUserStore:
@@ -68,7 +68,7 @@ class PostgresUserStore:
             total = cursor.execute("SELECT count(*) AS n FROM user_accounts").fetchone()["n"]
             rows = cursor.execute(
                 f"SELECT {_COLUMNS} FROM user_accounts ORDER BY id LIMIT %s OFFSET %s",
-                (page_size, min((page - 1) * page_size, _MAX_OFFSET)),
+                (page_size, page_offset(page, page_size)),
             ).fetchall()
         return [UserAccount(**row) for row in rows], total
 
@@ -76,12 +76,12 @@ class PostgresUserStore:
         with self._cursor("hesap durumu kaydedilemedi") as cursor:
             row = cursor.execute(
                 "UPDATE user_accounts SET status = %s, updated_at = clock_timestamp()"
-                f" WHERE id = %s::numeric AND NOT is_protected RETURNING {_COLUMNS}",
-                (status, user_id),
+                f" WHERE id = %s AND NOT is_protected RETURNING {_COLUMNS}",
+                (status, record_id(user_id)),
             ).fetchone()
             if row is None:  # hesap korumalı ya da yok
                 row = cursor.execute(
-                    f"SELECT {_COLUMNS} FROM user_accounts WHERE id = %s::numeric", (user_id,)
+                    f"SELECT {_COLUMNS} FROM user_accounts WHERE id = %s", (record_id(user_id),)
                 ).fetchone()
         return UserAccount(**row) if row else None
 

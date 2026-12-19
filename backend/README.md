@@ -10,6 +10,7 @@ Sağlık kontrolü ve giriş dışındaki bütün işlemler oturum ister. Uç no
 - `GET /api/results/{analysis_result_id}`: tek abonenin ayrıntısı.
 - `PUT /api/results/{analysis_result_id}/review`: aboneyi "incelendi" yapar.
 - `POST /api/recommendations/{recommendation_id}/decision`: öneriyi onaylama ya da reddetme (yalnız Müşteri İlişkileri Yetkilisi).
+- `GET /api/analyses/{analysis_id}/outcomes`: onaylanan önerilerin takip listesi ve özeti.
 - `GET /api/users`, `PATCH /api/users/{user_id}/status`: hesap listesi ve hesabı pasife alma (yalnız Sistem Yöneticisi).
 - `GET`, `PUT /api/settings`: oturum süresi ve bildirim ayarı (yalnız Sistem Yöneticisi).
 
@@ -376,6 +377,19 @@ Kaynak gerektirmeyen kullanım rehberinde `resource_status` iki kararda da `none
 - Karar kesindir, geri alınamaz. Aynı anda gelen iki istekten yalnız biri kaydedilir, kaynak bir kez hareket eder.
 - Yeni bir analiz önerileri yazarken gelen karar kısa süre bekler; ikisi birbirini düşürmez.
 
+## GET /api/analyses/{analysis_id}/outcomes
+
+Yalnız onaylanan teklifleri listeler, son onaylanan en üsttedir. Reddedilen, karar verilmeyen ve teklif çıkmayan
+aboneler girmez. Parametreler: `page` (1), `page_size` (20, en çok 100), `outcome_status`
+(`Sonuç bekliyor | Geri döndü | Dönmedi`). İki rol de görebilir. Analiz yoksa 404 `analysis_not_found`;
+bitmemiş analizde liste boştur.
+
+- `summary` (`returned_count`, `not_returned_count`, `pending_count`) bütün onaylı takipleri sayar; filtre ve sayfa
+  değiştirmez. `total` ise filtreye uyanların sayısıdır.
+- Takip süresi ekipçe kararlaşmadığı için `followup_ends_at` boştur. Sonucu değiştiren bir işlem sözleşmede yoktur;
+  API sonuç üretmez, kayıtlar "Sonuç bekliyor" kalır.
+- `is_simulated_scenario: true` olan kayıtta ekran sentetik senaryo etiketi göstermelidir.
+
 ## Kullanıcılar ve ayarlar: /api/users, /api/settings
 
 Yalnız Sistem Yöneticisi kullanabilir; Müşteri İlişkileri Yetkilisi 403 `forbidden` alır.
@@ -419,7 +433,7 @@ backend/
       postgres_imports.py yüklemeyi PostgreSQL'e tek işlemde yazar
       postgres_analyses.py analiz durumunu okur, sonuçları tek işlemde yazar
       postgres_results.py abone listesi, detay ve inceleme kaydı
-      postgres_decisions.py onay/ret kararı ve takip kaydı
+      postgres_decisions.py onay/ret kararı, takip kaydı ve takip listesi
       postgres_users.py   kullanıcı hesapları ve sistem ayarları
       memory.py           bellek içi abone deposu
       analysis_jobs.py    bellek içi analiz iş kaydı

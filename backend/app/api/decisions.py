@@ -1,4 +1,6 @@
-"""Onay/ret kararı (B7). Yalnız Müşteri İlişkileri Yetkilisi karar verebilir.
+"""Onay/ret kararı ve onaylananların takip listesi (B7).
+
+Kararı yalnız Müşteri İlişkileri Yetkilisi verebilir; takip listesini iki rol de görür.
 
 POST /api/recommendations/{recommendation_id}/decision → 201. Kayıtlı karar kesindir: geri alınamaz,
 değiştirilemez ve aynı kararı tekrar göndermek de 409 döner.
@@ -10,16 +12,36 @@ değiştirilemez ve aynı kararı tekrar göndermek de 409 döner.
 | decision_already_recorded     | 409   | Karar daha önce verildi                          |
 | recommendation_superseded     | 409   | Daha yeni bir analiz bu önerinin yerini aldı     |
 | decision_storage_error        | 503   | Kayıt yazılamadı; karar, takip ve kaynak değişmedi |
+
+GET /api/analyses/{analysis_id}/outcomes → 200 ya da 404 analysis_not_found. Bitmemiş analizde liste boştur.
 """
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query
 
 from app.api.errors import ApiError, error_responses
-from app.api.schemas import DecisionIn, DecisionOut, RecommendationIdPath
-from app.dependencies import current_user, get_decision_store, require_role
-from app.repositories.base import OFFICER_ROLE, DecisionRefused, DecisionStore, RepositoryError, UserAccount
+from app.api.schemas import (
+    AnalysisIdPath,
+    DecisionIn,
+    DecisionOut,
+    OutcomeListOut,
+    OutcomeOut,
+    OutcomeStatus,
+    OutcomeSummaryOut,
+    RecommendationIdPath,
+)
+from app.dependencies import current_user, get_analysis_job_store, get_decision_store, require_role
+from app.repositories.base import (
+    OFFICER_ROLE,
+    AnalysisStore,
+    DecisionRefused,
+    DecisionStore,
+    RepositoryError,
+    UserAccount,
+)
 
 router = APIRouter(prefix="/api", tags=["kararlar"])
 
@@ -57,3 +79,34 @@ def decide(
             "decision_storage_error",
             "Karar kaydı doğrulanamadı. Sayfayı yenileyip kararın kaydedilip kaydedilmediğine bakın.",
         ) from exc
+
+
+@router.get(
+    "/analyses/{analysis_id}/outcomes",
+    response_model=OutcomeListOut,
+    summary="Aktif onaylı takipleri listele",
+    responses=error_responses(401, 403, 404, 422, 500),
+)
+def list_outcomes(
+    analysis_id: AnalysisIdPath,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+    outcome_status: OutcomeStatus | None = None,
+    analyses: AnalysisStore = Depends(get_analysis_job_store),
+    decisions: DecisionStore = Depends(get_decision_store),
+) -> OutcomeListOut:
+    """Son onaylanan en üsttedir. Reddedilen ve teklif çıkmayan aboneler listede yoktur."""
+    if analyses.get(analysis_id) is None:
+        raise ApiError(404, "analysis_not_found", "İstenen analiz bulunamadı.")
+    rows, counts = decisions.list_outcomes(analysis_id, outcome_status, page, page_size)
+    return OutcomeListOut(
+        items=[OutcomeOut(**row) for row in rows],
+        page=page,
+        page_size=page_size,
+        total=counts[outcome_status] if outcome_status else sum(counts.values()),
+        summary=OutcomeSummaryOut(
+            returned_count=counts["Geri döndü"],
+            not_returned_count=counts["Dönmedi"],
+            pending_count=counts["Sonuç bekliyor"],
+        ),
+    )

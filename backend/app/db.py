@@ -37,6 +37,23 @@ def create_pool(database_url: str, *, timeout: float = POOL_TIMEOUT_SECONDS) -> 
     )
 
 
+_BIGINT_MAX = 2**63 - 1
+
+
+def record_id(text: str) -> int:
+    """Adresten gelen rakam dizisini kimliğe çevirir.
+
+    `bigint` sınırını aşan değer, hiç kullanılmayan en büyük kimliğe iner: sorgu hata vermez,
+    kayıt bulunamaz. Sorguda `::numeric` kullanılmaz, çünkü o zaman dizin devre dışı kalır.
+    """
+    return min(int(text[:20]), _BIGINT_MAX)
+
+
+def page_offset(page: int, page_size: int) -> int:
+    """Çok büyük sayfa numarası hata vermez; PostgreSQL sınırında kalır ve boş sayfa döner."""
+    return min((page - 1) * page_size, _BIGINT_MAX)
+
+
 @lru_cache
 def get_pool(database_url: str) -> ConnectionPool:
     return create_pool(database_url)

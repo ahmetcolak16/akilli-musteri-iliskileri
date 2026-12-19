@@ -17,11 +17,11 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
+from app.db import page_offset, record_id
 from app.repositories.base import RepositoryError, ResultPage, ResultQuery
 
 logger = logging.getLogger(__name__)
 
-_MAX_OFFSET = 2**63 - 1  # PostgreSQL OFFSET sınırı
 _TURKISH = 'COLLATE "tr-x-icu"'
 
 _FROM = """
@@ -57,7 +57,7 @@ LEFT JOIN intervention_candidates chosen
 LEFT JOIN intervention_candidates none
        ON none.analysis_run_id = r.analysis_run_id
       AND none.subscriber_record_id = r.subscriber_record_id AND none.is_no_intervention
-WHERE r.id = %s::numeric
+WHERE r.id = %s
 """
 
 _LOGIN_DAYS = "s.snapshot_date - (s.last_login_at AT TIME ZONE 'UTC')::date"
@@ -92,7 +92,7 @@ _REVIEW = """
 UPDATE analysis_results
 SET reviewed_at = COALESCE(reviewed_at, clock_timestamp()),
     reviewed_by_user_id = COALESCE(reviewed_by_user_id, %s)
-WHERE id = %s::numeric
+WHERE id = %s
 RETURNING review_status, reviewed_at, reviewed_by_user_id
 """
 
@@ -113,14 +113,14 @@ class PostgresResultStore:
     def list_results(self, analysis_id: str, query: ResultQuery) -> ResultPage:
         filters = {name: getattr(query, name) for name in _CONDITIONS}
         where = " AND ".join(
-            ["r.analysis_run_id = %(analysis_id)s::numeric"]
+            ["r.analysis_run_id = %(analysis_id)s"]
             + [condition for name, condition in _CONDITIONS.items() if filters[name] is not None]
         )
         params = {
             **filters,
-            "analysis_id": analysis_id,
+            "analysis_id": record_id(analysis_id),
             "limit": query.page_size,
-            "offset": min((query.page - 1) * query.page_size, _MAX_OFFSET),
+            "offset": page_offset(query.page, query.page_size),
         }
         with self._cursor("abone listesi okunamadı") as cursor:
             total = cursor.execute(f"SELECT count(*) AS n {_FROM} WHERE {where}", params).fetchone()["n"]
@@ -133,8 +133,8 @@ class PostgresResultStore:
 
     def get_result(self, result_id: str) -> dict[str, Any] | None:
         with self._cursor("abone detayı okunamadı") as cursor:
-            return cursor.execute(_SELECT_DETAIL, (result_id,)).fetchone()
+            return cursor.execute(_SELECT_DETAIL, (record_id(result_id),)).fetchone()
 
     def mark_reviewed(self, result_id: str, user_id: int) -> dict[str, Any] | None:
         with self._cursor("inceleme kaydedilemedi") as cursor:
-            return cursor.execute(_REVIEW, (user_id, result_id)).fetchone()
+            return cursor.execute(_REVIEW, (user_id, record_id(result_id))).fetchone()
