@@ -4,10 +4,12 @@ Sorumlu: Abdulsamet Pamuk · Görev Planı §4 · İsterler §4.1–4.2 (FR-001�
 
 Bu klasör şu an iki uç nokta içerir:
 - `POST /api/imports`: CSV içe aktarma. En az bir kayıt yazılırsa analiz arka planda başlar.
-- `GET /api/analyses/{analysis_id}`: analizin durumu (`pending | running | completed | failed`).
+- `GET /api/analyses/{analysis_id}`: analizin durumu (`pending | running | completed | completed_with_errors | failed`).
 
-Analiz şimdilik **sahte analizörle** (`FakeAnalyzer`) yapılır; sonuçlar gerçek model çıktısı değildir ve
-`summary.analyzer: "fake"` ile işaretlenir. Alp Eren'in `feat/ml-analysis` dalı main'e birleşince
+Yanıtlar ortak ekip sözleşmesine (1.2 taslağı, `tests/contract/hedef_openapi.json`) uyar.
+
+Analiz şimdilik **sahte analizörle** (`FakeAnalyzer`) yapılır; sonuçlar gerçek model
+çıktısı değildir. Alp Eren'in `feat/ml-analysis` dalı main'e birleşince
 gerçek `SubscriberAnalyzer` bağlanacak.
 
 Kayıtlar ve analiz işleri şimdilik **bellekte** tutulur (Görev Planı §4 adım 4'teki test bileşeni).
@@ -59,7 +61,7 @@ Doğrulama servisi arayüz ve HTTP olmadan da denenebilir (NFR-018):
 - İstek: `multipart/form-data`, dosya alanının adı **`file`**, uzantı `.csv`, UTF-8, en fazla 10.000.000 bayt.
 - Satır numaraları dosyadaki fiziksel satırdır: başlık **1**, ilk veri satırı **2**.
 - `imported_count` yalnızca depoya başarıyla yazılan satırları sayar. Dosya bütünüyle reddedilirse hiçbir kayıt oluşmaz.
-- En az bir kayıt yazıldıysa yanıta **`analysis_id`** eklenir ve analiz arka planda başlar. Yanıt analizin bitmesini beklemez. Hiç kayıt yazılmadıysa (tamamı hatalı, tamamı yinelenen ya da dosya reddedildi) `analysis_id` alanı yanıtta **yer almaz** ve analiz başlamaz. Analiz yalnızca bu yüklemede yeni yazılan kayıtları kapsar.
+- En az bir kayıt yazıldıysa **`analysis_id`** sayı metni olarak döner (ör. `"1"`) ve analiz arka planda başlar. Yanıt analizin bitmesini beklemez. Hiç kayıt yazılmadıysa (tamamı hatalı ya da tamamı yinelenen) değer **`null`** olur ve analiz başlamaz. Analiz yalnızca bu yüklemede yeni yazılan kayıtları kapsar.
 - Aynı `subscriber_id` + `snapshot_date` daha önce yüklendiyse önceki kayıt korunur, yeni satır reddedilir.
 - Sayaç sütunları (`logins_last_30d` vb.) yalnızca ASCII rakamlardan oluşan, 0 ile 2.147.483.647 (PostgreSQL INTEGER) arasındaki tam sayılardır. ASCII dışı rakam (`²`, `١٢`), aşırı uzun sayı veya taşan tarih yalnızca o satırı reddeder; sunucu 500 dönmez.
 - Baştaki sıfırlar atılır (`0005` → 5); binlerce sıfırla başlayan değer de böyle doğrulanır.
@@ -77,8 +79,10 @@ Doğrulama servisi arayüz ve HTTP olmadan da denenebilir (NFR-018):
 | UTF-8 değil, CSV olarak okunamıyor veya `.csv` değil | 422 | `invalid_csv` |
 | Eğitim etiketi `churned_next_30d` sütunu var | 422 | `unexpected_label_column` |
 | `file` alanı gönderilmedi | 422 | `file_required` |
+| `file` alanında dosya yerine metin var ya da istek gövdesi okunamadı | 422 | `validation_error` |
 | 10 MB sınırı aşıldı | 413 | `file_too_large` |
 | Kayıtlar depoya yazılamadı | 503 | `storage_error` |
+| Beklenmeyen hata (ayrıntı yalnızca sunucu günlüğünde) | 500 | `internal_error` |
 
 ### Örnek istekler ve yanıtlar
 
@@ -93,10 +97,10 @@ curl.exe -s -F "file=@tests\fixtures\valid_10.csv" http://127.0.0.1:8000/api/imp
 
 ```json
 HTTP 200
-{"imported_count": 10, "rejected_count": 0, "errors": [], "analysis_id": "9f2c4e7a1b8d4c03a5e6f7081920a3b4"}
+{"imported_count": 10, "rejected_count": 0, "errors": [], "analysis_id": "1"}
 ```
 
-`analysis_id` her yüklemede farklıdır (32 karakterlik onaltılık metin).
+`analysis_id` her yüklemede farklıdır. Metin olarak taşınır; React'te sayıya çevrilmemelidir.
 
 **2. Zorunlu sütunu eksik dosya**
 
@@ -127,7 +131,7 @@ HTTP 200
   "errors": [
     {"row": 7, "message": "Geciken ödeme sayısı toplam ödeme sayısını aşamaz."}
   ],
-  "analysis_id": "931157bcb94b49ef938ef5a47f51559d"
+  "analysis_id": "2"
 }
 ```
 
@@ -139,6 +143,7 @@ HTTP 422  {"code": "empty_column_headers", "message": "CSV başlık satırında 
 HTTP 422  {"code": "empty_csv", "message": "CSV dosyasında içe aktarılabilecek veri satırı bulunmuyor."}
 HTTP 422  {"code": "invalid_csv", "message": "CSV dosyası UTF-8 kodlamasıyla okunamadı. Dosyayı UTF-8 olarak kaydedip tekrar deneyin."}
 HTTP 422  {"code": "file_required", "message": "Yüklenecek bir CSV dosyası seçin (form alanı: file)."}
+HTTP 422  {"code": "validation_error", "message": "Gönderilen alanlar geçersiz."}
 HTTP 413  {"code": "file_too_large", "message": "CSV dosyası en fazla 10 MB olabilir."}
 ```
 
@@ -151,67 +156,60 @@ HTTP 200
   "rejected_count": 10,
   "errors": [
     {"row": 2, "message": "Yinelenen kayıt: VAL-001 abonesinin 2026-12-07 tarihli kaydı sistemde zaten var. Önceki kayıt korundu."}
-  ]
+  ],
+  "analysis_id": null
 }
 ```
 
 ## GET /api/analyses/{analysis_id}
 
 Yükleme yanıtındaki `analysis_id` ile analizin durumu sorgulanır. Ön yüz bu adresi birkaç saniyede
-bir çağırır, `status` `completed` ya da `failed` olunca izlemeyi bırakır (NFR-014).
+bir çağırır, `status` artık `pending` ya da `running` değilse izlemeyi bırakır (NFR-014).
 
 | `status` | Anlamı |
 |---|---|
-| `pending` | İş oluşturuldu, henüz başlamadı. `started_at` ve `summary` null. |
-| `running` | Analiz sürüyor. `summary` null. |
-| `completed` | Bütün kayıtlar için sonuç üretildi. `summary` dolu. Risk tahmini yapılamayan abone varsa `failed_count` ile ve mesajda bildirilir. |
-| `failed` | Analiz yarıda kaldı. **Hiçbir sonuç saklanmaz**, `summary` null, `message` nedeni verir. Yüklenen kayıtlar silinmez (NFR-015). |
+| `pending` | İş oluşturuldu, henüz başlamadı. |
+| `running` | Analiz sürüyor. |
+| `completed` | Bütün kayıtlar için sonuç üretildi. |
+| `completed_with_errors` | Bütün kayıtlar işlendi, bazılarında churn, sadakat ya da Laya sonuç üretemedi. Kaç abone olduğu `error_message` içinde yazar. Destek mesajının olmaması hata sayılmaz. |
+| `failed` | Analiz yarıda kaldı. **Hiçbir sonuç saklanmaz**, nedeni `error_message` verir. Yüklenen kayıtlar silinmez (NFR-015). |
+
+`resources` analizin bütçe ve destek kapasitesidir: kalan = başlangıç - ayrılan - tüketilen.
+Bellek deposu kaynak ayırmaz; gerçek değerler PostgreSQL bağlanınca gelecek.
 
 ```powershell
-curl.exe -s http://127.0.0.1:8000/api/analyses/931157bcb94b49ef938ef5a47f51559d
+curl.exe -s http://127.0.0.1:8000/api/analyses/1
 ```
 
 ```json
 HTTP 200
 {
-  "analysis_id": "931157bcb94b49ef938ef5a47f51559d",
+  "analysis_id": "1",
   "status": "completed",
-  "message": "Analiz tamamlandı: 9 abone analiz edildi.",
-  "subscriber_count": 9,
-  "analyzed_count": 9,
-  "failed_count": 0,
-  "created_at": "2026-12-17T11:15:22.223984Z",
-  "started_at": "2026-12-17T11:15:22.224566Z",
-  "finished_at": "2026-12-17T11:15:22.224780Z",
-  "summary": {
-    "analyzer": "fake",
-    "total_subscribers": 9,
-    "churn_completed": 9,
-    "churn_failed": 0,
-    "loyalty_completed": 9,
-    "loyalty_failed": 0,
-    "laya_classified": 6,
-    "laya_no_message": 3,
-    "laya_failed": 0,
-    "recommendations_created": 6,
-    "risk_thresholds": {"low_max": 0.16, "medium_max": 0.54}
+  "started_at": "2026-12-19T11:20:15.223984Z",
+  "completed_at": "2026-12-19T11:20:15.224780Z",
+  "analyzed_subscriber_count": 9,
+  "error_message": null,
+  "resources": {
+    "initial_budget_try": 2500.0,
+    "initial_support_slots": 15,
+    "reserved_budget_try": 0.0,
+    "reserved_support_slots": 0,
+    "consumed_budget_try": 0.0,
+    "consumed_support_slots": 0,
+    "remaining_budget_try": 2500.0,
+    "remaining_support_slots": 15
   }
 }
 ```
 
-Başarısız analiz örneği:
-
 ```json
-HTTP 200
-{"analysis_id": "...", "status": "failed", "message": "Analiz tamamlanamadı; hiçbir analiz sonucu kaydedilmedi. Neden: Analiz bileşeni beklenmeyen bir hata verdi.", "analyzed_count": 0, "failed_count": 0, "summary": null, "...": "..."}
+HTTP 404  {"code": "analysis_not_found", "message": "İstenen analiz bulunamadı."}
+HTTP 422  {"code": "validation_error", "message": "Gönderilen alanlar geçersiz."}
 ```
 
-Bilinmeyen kimlik (ör. sunucu yeniden başlatıldıktan sonra):
-
-```json
-HTTP 404
-{"code": "analysis_not_found", "message": "Bu kimlikle bir analiz bulunamadı. Sunucu yeniden başlatıldıysa analiz kaydı silinmiş olabilir."}
-```
+Kimlik sayı değilse 422, sayı ama böyle bir analiz yoksa 404 döner. Bellek deposu sunucu yeniden
+başlayınca boşalır ve numaralar yeniden 1'den başlar.
 
 ## Klasör yapısı
 
@@ -222,6 +220,8 @@ backend/
     config.py             .env / ortam değişkenleri (NFR-022)
     dependencies.py       depo, analiz kaydı ve analizör bağımlılıkları
     api/                  HTTP uç noktaları (health, imports, analyses)
+      schemas.py          sözleşmedeki yanıt modelleri
+      errors.py           ortak hata biçimi
     services/
       csv_import.py       dosya ve satır doğrulama, tipli kayda dönüşüm
       importer.py         doğrula → kaydet → özetle akışı
@@ -232,5 +232,6 @@ backend/
       memory.py           bellek içi abone deposu
       analysis_jobs.py    bellek içi analiz iş kaydı
   tests/
+    contract/             ortak ekip sözleşmesi (paketten kopya)
     fixtures/             senaryo CSV'leri ve üretim betiği
 ```

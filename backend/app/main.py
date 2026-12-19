@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.analyses import router as analyses_router
+from app.api.errors import InternalErrorMiddleware, install_error_handlers
 from app.api.health import router as health_router
 from app.api.imports import router as imports_router
 from app.config import Settings, get_settings
@@ -17,6 +18,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version="0.1.0",
         description="Sentetik abone verilerini içe aktaran ve analiz sonuçlarını sunan arka uç.",
     )
+
+    install_error_handlers(application)
+    # CORS'tan önce eklenir ki 500 yanıtları da CORS başlıklarını taşısın.
+    application.add_middleware(InternalErrorMiddleware)
 
     # Yalnızca yerel React geliştirme sunucusundan gelen tarayıcı isteklerine izin verilir.
     application.add_middleware(

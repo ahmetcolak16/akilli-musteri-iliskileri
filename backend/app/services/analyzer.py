@@ -1,7 +1,7 @@
 """Analiz bileşeni arayüzü ve geçici sahte uygulama.
 
 Gerçek analiz Alp Eren'in `ml.analyzer.SubscriberAnalyzer` sınıfıdır (`feat/ml-analysis`).
-O dal main'e birleşene kadar arka uç `FakeAnalyzer` ile çalışır (Adım plan Faz D, Adım 17).
+O dal main'e birleşene kadar arka uç `FakeAnalyzer` ile çalışır.
 İkisi aynı sözleşmeye uyar:
 
     analyze_batch(records: list[dict[str, str]]) -> {"summary": {...}, "subscribers": [...]}
@@ -11,7 +11,7 @@ Girdi, Alp Eren'in demo akışında olduğu gibi CSV'den okunmuş metin satırla
 metne çevrilir.
 
 `FakeAnalyzer` basit ve belirlenimci kurallarla çıktı üretir. Sonuçları gerçek model
-çıktısı değildir ve `summary.analyzer == "fake"` alanıyla işaretlenir.
+çıktısı değildir; API yanıtında sonuçların kendisi yer almaz, yalnız analizin durumu döner.
 """
 
 from __future__ import annotations

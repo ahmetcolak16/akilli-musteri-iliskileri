@@ -1,7 +1,7 @@
 """FastAPI bağımlılıkları.
 
 Uç noktalar depoyu, analiz iş kaydını ve analizörü `Depends(...)` ile alır. Testlerde
-`app.dependency_overrides` ile değiştirilir. Faz C'de depolar PostgreSQL'e, Faz D'de
+`app.dependency_overrides` ile değiştirilir. Depolar PostgreSQL'e,
 `FakeAnalyzer` Alp Eren'in `SubscriberAnalyzer` sınıfına geçer.
 """
 
@@ -27,7 +27,7 @@ def _analysis_job_store() -> InMemoryAnalysisJobStore:
 
 @lru_cache
 def _analyzer() -> Analyzer:
-    # Model uygulama ömrü boyunca bir kez oluşturulur (Adım 17'de gerçek model buraya gelir).
+    # Model uygulama ömrü boyunca bir kez oluşturulur (gerçek model de buraya gelir).
     return FakeAnalyzer()
 
 

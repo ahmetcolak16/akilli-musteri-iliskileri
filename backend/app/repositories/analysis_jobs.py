@@ -1,28 +1,54 @@
 """Analiz işlerinin durum kaydı (bellek içi).
 
-Her başarılı yükleme bir analiz işi açar. İşin durumu `GET /api/analyses/{analysis_id}`
-ile sorgulanır. Talha'nın şeması gelince (Faz C) aynı arayüzle PostgreSQL'e taşınır.
+En az bir kayıt yazan her yükleme bir analiz işi açar. İşin durumu
+`GET /api/analyses/{analysis_id}` ile sorgulanır. PostgreSQL karşılığı Talha'nın
+`analysis_runs` tablosudur; alan adları ve durumlar onunla aynıdır.
 
-Durum geçişleri: pending → running → completed | failed.
-Sonuçlar yalnızca iş `completed` olduğunda tek seferde yazılır; `failed` işte hiçbir
-sonuç tutulmaz. Böylece yarım kalan analiz tamamlanmış gibi sunulamaz (NFR-015).
+Durum geçişleri: pending → running → completed | completed_with_errors | failed.
+Sonuçlar yalnızca iş tamamlandığında tek seferde yazılır; `failed` işte hiçbir sonuç
+tutulmaz. Böylece yarım kalan analiz tamamlanmış gibi sunulamaz (NFR-015).
 """
 
 from __future__ import annotations
 
+import itertools
 import threading
-import uuid
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
+from decimal import Decimal
 from enum import StrEnum
 from typing import Any
+
+DEFAULT_BUDGET_TRY = Decimal("2500.00")
+DEFAULT_SUPPORT_SLOTS = 15
 
 
 class AnalysisStatus(StrEnum):
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
+    COMPLETED_WITH_ERRORS = "completed_with_errors"
     FAILED = "failed"
+
+
+@dataclass(frozen=True)
+class Resources:
+    """Analizin bütçe ve destek kapasitesi. Kalan = başlangıç - ayrılan - tüketilen."""
+
+    initial_budget_try: Decimal = DEFAULT_BUDGET_TRY
+    initial_support_slots: int = DEFAULT_SUPPORT_SLOTS
+    reserved_budget_try: Decimal = Decimal("0.00")
+    reserved_support_slots: int = 0
+    consumed_budget_try: Decimal = Decimal("0.00")
+    consumed_support_slots: int = 0
+
+    @property
+    def remaining_budget_try(self) -> Decimal:
+        return self.initial_budget_try - self.reserved_budget_try - self.consumed_budget_try
+
+    @property
+    def remaining_support_slots(self) -> int:
+        return self.initial_support_slots - self.reserved_support_slots - self.consumed_support_slots
 
 
 @dataclass(frozen=True)
@@ -30,12 +56,13 @@ class AnalysisJob:
     analysis_id: str
     status: AnalysisStatus
     subscriber_count: int
-    message: str
-    created_at: datetime
-    started_at: datetime | None = None
-    finished_at: datetime | None = None
-    analyzed_count: int = 0
-    failed_count: int = 0
+    """Analize gönderilen kayıt sayısı (yanıtta yer almaz)."""
+    started_at: datetime
+    """İşin oluşturulma anı; `analysis_runs.started_at` varsayılanıyla aynı."""
+    completed_at: datetime | None = None
+    analyzed_subscriber_count: int = 0
+    error_message: str | None = None
+    resources: Resources = Resources()
     summary: dict[str, Any] | None = None
     results: list[dict[str, Any]] = field(default_factory=list)
 
@@ -47,19 +74,19 @@ def _now() -> datetime:
 class InMemoryAnalysisJobStore:
     def __init__(self) -> None:
         self._jobs: dict[str, AnalysisJob] = {}
+        self._ids = itertools.count(1)
         self._lock = threading.Lock()
 
     def create(self, subscriber_count: int) -> AnalysisJob:
-        job = AnalysisJob(
-            analysis_id=uuid.uuid4().hex,
-            status=AnalysisStatus.PENDING,
-            subscriber_count=subscriber_count,
-            message="Analiz sırada; kısa süre içinde başlayacak.",
-            created_at=_now(),
-        )
         with self._lock:
+            job = AnalysisJob(
+                analysis_id=str(next(self._ids)),
+                status=AnalysisStatus.PENDING,
+                subscriber_count=subscriber_count,
+                started_at=_now(),
+            )
             self._jobs[job.analysis_id] = job
-        return job
+            return job
 
     def get(self, analysis_id: str) -> AnalysisJob | None:
         with self._lock:
@@ -72,14 +99,7 @@ class InMemoryAnalysisJobStore:
             return job
 
     def mark_running(self, analysis_id: str) -> AnalysisJob:
-        job = self.get(analysis_id)
-        count = job.subscriber_count if job else 0
-        return self._update(
-            analysis_id,
-            status=AnalysisStatus.RUNNING,
-            started_at=_now(),
-            message=f"Analiz devam ediyor: {count} abone işleniyor.",
-        )
+        return self._update(analysis_id, status=AnalysisStatus.RUNNING)
 
     def mark_completed(
         self,
@@ -87,39 +107,36 @@ class InMemoryAnalysisJobStore:
         *,
         summary: dict[str, Any],
         results: list[dict[str, Any]],
-        analyzed_count: int,
-        failed_count: int,
+        error_count: int = 0,
     ) -> AnalysisJob:
-        message = f"Analiz tamamlandı: {analyzed_count} abone analiz edildi."
-        if failed_count:
-            message += f" {failed_count} abone için risk tahmini yapılamadı."
+        """`error_count`: en az bir analiz bileşeni başarısız olan abone kaydı sayısı."""
         return self._update(
             analysis_id,
-            status=AnalysisStatus.COMPLETED,
-            finished_at=_now(),
+            status=(
+                AnalysisStatus.COMPLETED_WITH_ERRORS if error_count else AnalysisStatus.COMPLETED
+            ),
+            completed_at=_now(),
             summary=summary,
             results=list(results),
-            analyzed_count=analyzed_count,
-            failed_count=failed_count,
-            message=message,
+            analyzed_subscriber_count=len(results),
+            error_message=(
+                f"{error_count} abonenin analizinde bazı bileşenler sonuç üretemedi."
+                if error_count
+                else None
+            ),
         )
 
     def mark_failed(self, analysis_id: str, reason: str) -> AnalysisJob:
         return self._update(
             analysis_id,
             status=AnalysisStatus.FAILED,
-            finished_at=_now(),
+            completed_at=_now(),
             summary=None,
             results=[],
-            analyzed_count=0,
-            failed_count=0,
-            message=f"Analiz tamamlanamadı; hiçbir analiz sonucu kaydedilmedi. Neden: {reason}",
+            analyzed_subscriber_count=0,
+            error_message=f"Analiz tamamlanamadı; hiçbir analiz sonucu kaydedilmedi. Neden: {reason}",
         )
 
     def count(self) -> int:
         with self._lock:
             return len(self._jobs)
-
-    def clear(self) -> None:
-        with self._lock:
-            self._jobs.clear()

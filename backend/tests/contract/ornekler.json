@@ -1,0 +1,307 @@
+{
+  "Error": {
+    "code": "duplicate_columns",
+    "message": "CSV dosyasında aynı sütun başlığı birden fazla kez yer alıyor: subscriber_id. Her sütun yalnızca bir kez bulunmalıdır.",
+    "duplicate_columns": [
+      "subscriber_id"
+    ]
+  },
+  "Health": {
+    "status": "ok"
+  },
+  "User": {
+    "user_id": "7",
+    "username": "demo",
+    "display_name": "Deniz Örnek",
+    "role": "Müşteri İlişkileri Yetkilisi",
+    "status": "active",
+    "is_protected": false
+  },
+  "Login": {
+    "username": "demo",
+    "password": "sentetik-ornek"
+  },
+  "Logout": {
+    "logged_out": true
+  },
+  "Import": {
+    "imported_count": 9,
+    "rejected_count": 1,
+    "errors": [
+      {
+        "row": 7,
+        "message": "Geciken ödeme sayısı toplam ödeme sayısını aşamaz."
+      }
+    ],
+    "analysis_id": "41"
+  },
+  "Analysis": {
+    "analysis_id": "41",
+    "status": "completed",
+    "started_at": "2026-12-18T14:00:00Z",
+    "completed_at": "2026-12-18T14:00:30Z",
+    "analyzed_subscriber_count": 9,
+    "error_message": null,
+    "resources": {
+      "initial_budget_try": 2500,
+      "initial_support_slots": 15,
+      "reserved_budget_try": 119.8,
+      "reserved_support_slots": 0,
+      "consumed_budget_try": 0,
+      "consumed_support_slots": 0,
+      "remaining_budget_try": 2380.2,
+      "remaining_support_slots": 15
+    }
+  },
+  "Churn": {
+    "status": "completed",
+    "churn_probability": 0.72,
+    "risk_level": "Yüksek",
+    "risk_signals": [
+      "Giriş sıklığı düştü"
+    ],
+    "primary_risk_signal": "Giriş sıklığı düştü",
+    "error": null
+  },
+  "NLP": {
+    "status": "Sınıflandırıldı",
+    "category": "Ödeme",
+    "cancellation_intent": true,
+    "error": null
+  },
+  "Loyalty": {
+    "status": "completed",
+    "usage_continuity": {
+      "score": 40,
+      "level": "Orta",
+      "trend": "Düşüş",
+      "summary": "Giriş sayısı 12’den 4’e düştü."
+    },
+    "subscription_tenure": {
+      "days": 272,
+      "months": 8.9,
+      "level": "Yerleşik"
+    },
+    "payment_regularity": {
+      "status": "Kısmen Düzenli",
+      "score": 66.7
+    },
+    "combined_loyalty_score": 48.7,
+    "error": null
+  },
+  "Recommendation": {
+    "has_recommendation": true,
+    "recommendation_id": "82",
+    "is_current": true,
+    "offer_code": "retention_discount",
+    "offer_title": "Bir ay %20 indirim",
+    "rationale": "Giriş sıklığı düştü ve iptal niyeti saptandı.",
+    "resource_status": "reserved"
+  },
+  "Subscriber": {
+    "analysis_id": "41",
+    "analysis_result_id": "57",
+    "subscriber_id": "A001",
+    "full_name": "Deniz Örnek",
+    "snapshot_date": "2026-12-07",
+    "subscription_plan": "Premium",
+    "last_login_at": "2026-12-03T15:00:00Z",
+    "review_status": "unreviewed",
+    "decision": null,
+    "churn": {
+      "status": "completed",
+      "churn_probability": 0.72,
+      "risk_level": "Yüksek",
+      "risk_signals": [
+        "Giriş sıklığı düştü"
+      ],
+      "primary_risk_signal": "Giriş sıklığı düştü",
+      "error": null
+    },
+    "support_message_analysis": {
+      "status": "Sınıflandırıldı",
+      "category": "Ödeme",
+      "cancellation_intent": true,
+      "error": null
+    }
+  },
+  "Detail": {
+    "analysis_id": "41",
+    "analysis_result_id": "57",
+    "subscriber_id": "A001",
+    "full_name": "Deniz Örnek",
+    "snapshot_date": "2026-12-07",
+    "subscription_plan": "Premium",
+    "last_login_at": "2026-12-03T15:00:00Z",
+    "review_status": "unreviewed",
+    "decision": null,
+    "churn": {
+      "status": "completed",
+      "churn_probability": 0.72,
+      "risk_level": "Yüksek",
+      "risk_signals": [
+        "Giriş sıklığı düştü"
+      ],
+      "primary_risk_signal": "Giriş sıklığı düştü",
+      "error": null
+    },
+    "support_message_analysis": {
+      "status": "Sınıflandırıldı",
+      "category": "Ödeme",
+      "cancellation_intent": true,
+      "error": null
+    },
+    "latest_support_message": "Fatura düzelmezse iptal edeceğim.",
+    "payments_due_last_90d": 3,
+    "late_payments_last_90d": 1,
+    "loyalty": {
+      "status": "completed",
+      "usage_continuity": {
+        "score": 40,
+        "level": "Orta",
+        "trend": "Düşüş",
+        "summary": "Giriş sayısı 12’den 4’e düştü."
+      },
+      "subscription_tenure": {
+        "days": 272,
+        "months": 8.9,
+        "level": "Yerleşik"
+      },
+      "payment_regularity": {
+        "status": "Kısmen Düzenli",
+        "score": 66.7
+      },
+      "combined_loyalty_score": 48.7,
+      "error": null
+    },
+    "intervention_recommendation": {
+      "has_recommendation": true,
+      "recommendation_id": "82",
+      "is_current": true,
+      "offer_code": "retention_discount",
+      "offer_title": "Bir ay %20 indirim",
+      "rationale": "Giriş sıklığı düştü ve iptal niyeti saptandı.",
+      "resource_status": "reserved"
+    }
+  },
+  "Subscribers": {
+    "items": [
+      {
+        "analysis_id": "41",
+        "analysis_result_id": "57",
+        "subscriber_id": "A001",
+        "full_name": "Deniz Örnek",
+        "snapshot_date": "2026-12-07",
+        "subscription_plan": "Premium",
+        "last_login_at": "2026-12-03T15:00:00Z",
+        "review_status": "unreviewed",
+        "decision": null,
+        "churn": {
+          "status": "completed",
+          "churn_probability": 0.72,
+          "risk_level": "Yüksek",
+          "risk_signals": [
+            "Giriş sıklığı düştü"
+          ],
+          "primary_risk_signal": "Giriş sıklığı düştü",
+          "error": null
+        },
+        "support_message_analysis": {
+          "status": "Sınıflandırıldı",
+          "category": "Ödeme",
+          "cancellation_intent": true,
+          "error": null
+        }
+      }
+    ],
+    "page": 1,
+    "page_size": 1,
+    "total": 9
+  },
+  "Review": {
+    "review_status": "reviewed",
+    "reviewed_at": "2026-12-18T14:01:00Z",
+    "reviewed_by_user_id": "7"
+  },
+  "Decision": {
+    "decision_id": "90",
+    "recommendation_id": "82",
+    "decision": "approved",
+    "decided_at": "2026-12-18T14:02:00Z",
+    "resource_status": "consumed",
+    "outcome_status": "Sonuç bekliyor"
+  },
+  "DecisionInput": {
+    "decision": "approved"
+  },
+  "Outcome": {
+    "outcome_id": "101",
+    "subscriber_id": "A001",
+    "recommendation_id": "82",
+    "decision": "approved",
+    "offer_title": "Bir ay %20 indirim",
+    "outcome_status": "Sonuç bekliyor",
+    "is_simulated_scenario": true,
+    "followup_started_at": "2026-12-18T14:02:00Z",
+    "followup_ends_at": null,
+    "resolved_at": null,
+    "resubscribed_in_followup": null,
+    "followup_window_logins": null,
+    "full_name": "Deniz Örnek",
+    "subscription_plan": "Premium",
+    "last_login_at": "2026-12-03T15:00:00Z",
+    "snapshot_date": "2026-12-07"
+  },
+  "Outcomes": {
+    "items": [
+      {
+        "outcome_id": "101",
+        "subscriber_id": "A001",
+        "recommendation_id": "82",
+        "decision": "approved",
+        "offer_title": "Bir ay %20 indirim",
+        "outcome_status": "Sonuç bekliyor",
+        "is_simulated_scenario": true,
+        "followup_started_at": "2026-12-18T14:02:00Z",
+        "followup_ends_at": null,
+        "resolved_at": null,
+        "resubscribed_in_followup": null,
+        "followup_window_logins": null,
+        "full_name": "Deniz Örnek",
+        "subscription_plan": "Premium",
+        "last_login_at": "2026-12-03T15:00:00Z",
+        "snapshot_date": "2026-12-07"
+      }
+    ],
+    "page": 1,
+    "page_size": 20,
+    "total": 1,
+    "summary": {
+      "returned_count": 0,
+      "not_returned_count": 0,
+      "pending_count": 1
+    }
+  },
+  "Users": {
+    "items": [
+      {
+        "user_id": "7",
+        "username": "demo",
+        "display_name": "Deniz Örnek",
+        "role": "Müşteri İlişkileri Yetkilisi",
+        "status": "active",
+        "is_protected": false
+      }
+    ],
+    "page": 1,
+    "page_size": 20,
+    "total": 1
+  },
+  "UserStatus": {
+    "status": "active"
+  },
+  "Settings": {
+    "session_timeout_minutes": 30,
+    "notifications_enabled": true
+  }
+}

@@ -1,0 +1,5284 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BMT-315 | Ortak API",
+    "version": "1.2.0-draft"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Servis durumu",
+        "tags": [
+          "Açık"
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [],
+        "security": []
+      }
+    },
+    "/api/session": {
+      "post": {
+        "operationId": "login",
+        "summary": "Oturum aç",
+        "tags": [
+          "Açık"
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "session, HttpOnly, Secure, SameSite"
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli veya geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "invalid_credentials"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "invalid_credentials": {
+                    "value": {
+                      "code": "invalid_credentials",
+                      "message": "Giriş bilgileri geçersiz."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden",
+                            "account_inactive"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "message": "Bu işlem için yetkiniz yok."
+                    }
+                  },
+                  "account_inactive": {
+                    "value": {
+                      "code": "account_inactive",
+                      "message": "Hesap etkin değil."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geçersiz girdi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "validation_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "validation_error": {
+                    "value": {
+                      "code": "validation_error",
+                      "message": "Gönderilen alanlar geçersiz."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "me",
+        "summary": "Aktif kullanıcı",
+        "tags": [
+          "Oturum"
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli veya geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "session_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "session_invalid": {
+                    "value": {
+                      "code": "session_invalid",
+                      "message": "Oturum geçersiz veya süresi doldu."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "message": "Bu işlem için yetkiniz yok."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": []
+      },
+      "delete": {
+        "operationId": "logout",
+        "summary": "Oturumu kapat",
+        "tags": [
+          "Oturum"
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Logout"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli veya geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "session_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "session_invalid": {
+                    "value": {
+                      "code": "session_invalid",
+                      "message": "Oturum geçersiz veya süresi doldu."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "message": "Bu işlem için yetkiniz yok."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": []
+      }
+    },
+    "/api/imports": {
+      "post": {
+        "operationId": "upload",
+        "summary": "CSV kaydet ve uygun kayıtlar için analiz oluştur",
+        "tags": [
+          "Yetkili"
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Import"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli veya geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "session_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "session_invalid": {
+                    "value": {
+                      "code": "session_invalid",
+                      "message": "Oturum geçersiz veya süresi doldu."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "message": "Bu işlem için yetkiniz yok."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Boyut aşıldı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "file_too_large"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "file_too_large": {
+                    "value": {
+                      "code": "file_too_large",
+                      "message": "CSV dosyası en fazla 10 MB olabilir."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geçersiz girdi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "file_required",
+                            "empty_csv",
+                            "invalid_csv",
+                            "missing_required_columns",
+                            "duplicate_columns",
+                            "empty_column_headers",
+                            "unexpected_label_column",
+                            "validation_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "file_required": {
+                    "value": {
+                      "code": "file_required",
+                      "message": "Yüklenecek bir CSV dosyası seçin (form alanı: file)."
+                    }
+                  },
+                  "empty_csv": {
+                    "value": {
+                      "code": "empty_csv",
+                      "message": "CSV dosyası boş. İçe aktarılabilecek veri bulunmuyor."
+                    }
+                  },
+                  "invalid_csv": {
+                    "value": {
+                      "code": "invalid_csv",
+                      "message": "CSV dosyası UTF-8 kodlamasıyla okunamadı. Dosyayı UTF-8 olarak kaydedip tekrar deneyin."
+                    }
+                  },
+                  "missing_required_columns": {
+                    "value": {
+                      "code": "missing_required_columns",
+                      "message": "CSV dosyasında zorunlu sütun eksik.",
+                      "missing_columns": [
+                        "subscriber_id"
+                      ]
+                    }
+                  },
+                  "duplicate_columns": {
+                    "value": {
+                      "code": "duplicate_columns",
+                      "message": "CSV dosyasında aynı sütun başlığı birden fazla kez yer alıyor: subscriber_id. Her sütun yalnızca bir kez bulunmalıdır.",
+                      "duplicate_columns": [
+                        "subscriber_id"
+                      ]
+                    }
+                  },
+                  "empty_column_headers": {
+                    "value": {
+                      "code": "empty_column_headers",
+                      "message": "CSV başlık satırında adı boş sütun var (13. sütun). Her sütunun bir adı olmalıdır; boş sütunları silip tekrar deneyin.",
+                      "empty_column_positions": [
+                        13
+                      ]
+                    }
+                  },
+                  "unexpected_label_column": {
+                    "value": {
+                      "code": "unexpected_label_column",
+                      "message": "Yükleme dosyasında eğitim etiketi (churned_next_30d) yer almamalıdır. Bu sütunu kaldırıp tekrar deneyin."
+                    }
+                  },
+                  "validation_error": {
+                    "value": {
+                      "code": "validation_error",
+                      "message": "Gönderilen alanlar geçersiz."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servis kullanılamıyor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "storage_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "storage_error": {
+                    "value": {
+                      "code": "storage_error",
+                      "message": "Kayıtlar veritabanına yazılamadı. Hiçbir kayıt eklenmedi; lütfen tekrar deneyin."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analyses/{analysis_id}": {
+      "get": {
+        "operationId": "analysis",
+        "summary": "Analiz ve kaynak durumu",
+        "tags": [
+          "Yetkili"
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Analysis"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli veya geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "session_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "session_invalid": {
+                    "value": {
+                      "code": "session_invalid",
+                      "message": "Oturum geçersiz veya süresi doldu."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "message": "Bu işlem için yetkiniz yok."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kayıt bulunamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "analysis_not_found"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "analysis_not_found": {
+                    "value": {
+                      "code": "analysis_not_found",
+                      "message": "İstenen kayıt bulunamadı."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geçersiz girdi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "validation_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "validation_error": {
+                    "value": {
+                      "code": "validation_error",
+                      "message": "Gönderilen alanlar geçersiz."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "analysis_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "in": "path"
+          }
+        ]
+      }
+    },
+    "/api/analyses/{analysis_id}/subscribers": {
+      "get": {
+        "operationId": "subscribers",
+        "summary": "Aboneleri listele",
+        "tags": [
+          "Yetkili"
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscribers"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli veya geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "session_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "session_invalid": {
+                    "value": {
+                      "code": "session_invalid",
+                      "message": "Oturum geçersiz veya süresi doldu."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "message": "Bu işlem için yetkiniz yok."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kayıt bulunamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "analysis_not_found"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "analysis_not_found": {
+                    "value": {
+                      "code": "analysis_not_found",
+                      "message": "İstenen kayıt bulunamadı."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Durum çakışması",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "analysis_not_ready"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "analysis_not_ready": {
+                    "value": {
+                      "code": "analysis_not_ready",
+                      "message": "Analiz sonuçları hazır değil."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geçersiz girdi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "validation_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "validation_error": {
+                    "value": {
+                      "code": "validation_error",
+                      "message": "Gönderilen alanlar geçersiz."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "analysis_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "in": "path"
+          },
+          {
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "in": "query"
+          },
+          {
+            "name": "page_size",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query"
+          },
+          {
+            "name": "q",
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "description": "Ad ve ana risk sinyali üzerinde Türkçe büyük/küçük harf duyarsız arama"
+          },
+          {
+            "name": "risk_level",
+            "schema": {
+              "enum": [
+                "Düşük",
+                "Orta",
+                "Yüksek"
+              ]
+            },
+            "in": "query"
+          },
+          {
+            "name": "review_status",
+            "schema": {
+              "enum": [
+                "reviewed",
+                "unreviewed"
+              ]
+            },
+            "in": "query"
+          },
+          {
+            "name": "decision",
+            "schema": {
+              "enum": [
+                "approved",
+                "rejected",
+                "undecided"
+              ]
+            },
+            "in": "query"
+          },
+          {
+            "name": "category",
+            "schema": {
+              "enum": [
+                "Ödeme",
+                "Teknik Sorun",
+                "İptal Talebi",
+                "Diğer"
+              ]
+            },
+            "in": "query"
+          },
+          {
+            "name": "cancellation_intent",
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query"
+          },
+          {
+            "name": "sort",
+            "schema": {
+              "enum": [
+                "risk_desc",
+                "risk_asc",
+                "name_asc",
+                "last_login_desc"
+              ]
+            },
+            "in": "query"
+          },
+          {
+            "in": "query",
+            "name": "last_login_window",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day0",
+                "last7",
+                "last30"
+              ]
+            },
+            "description": "UTC kayıt gününden itibaren 0, 0–6 veya 0–29 gün. Bilinmeyenler hariç."
+          }
+        ]
+      }
+    },
+    "/api/results/{analysis_result_id}": {
+      "get": {
+        "operationId": "detail",
+        "summary": "Abone ayrıntısını getir",
+        "tags": [
+          "Yetkili"
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli veya geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "session_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "session_invalid": {
+                    "value": {
+                      "code": "session_invalid",
+                      "message": "Oturum geçersiz veya süresi doldu."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "message": "Bu işlem için yetkiniz yok."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kayıt bulunamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "result_not_found"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "result_not_found": {
+                    "value": {
+                      "code": "result_not_found",
+                      "message": "İstenen kayıt bulunamadı."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geçersiz girdi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "validation_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "validation_error": {
+                    "value": {
+                      "code": "validation_error",
+                      "message": "Gönderilen alanlar geçersiz."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "analysis_result_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "in": "path"
+          }
+        ]
+      }
+    },
+    "/api/results/{analysis_result_id}/review": {
+      "put": {
+        "operationId": "review",
+        "summary": "İlk başarılı görüntülemeyi kaydet",
+        "tags": [
+          "Yetkili"
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli veya geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "session_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "session_invalid": {
+                    "value": {
+                      "code": "session_invalid",
+                      "message": "Oturum geçersiz veya süresi doldu."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "message": "Bu işlem için yetkiniz yok."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kayıt bulunamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "result_not_found"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "result_not_found": {
+                    "value": {
+                      "code": "result_not_found",
+                      "message": "İstenen kayıt bulunamadı."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geçersiz girdi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "validation_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "validation_error": {
+                    "value": {
+                      "code": "validation_error",
+                      "message": "Gönderilen alanlar geçersiz."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "analysis_result_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "in": "path"
+          }
+        ]
+      }
+    },
+    "/api/recommendations/{recommendation_id}/decision": {
+      "post": {
+        "operationId": "decide",
+        "summary": "Kesin karar kaydet",
+        "tags": [
+          "Yetkili"
+        ],
+        "responses": {
+          "201": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Decision"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli veya geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "session_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "session_invalid": {
+                    "value": {
+                      "code": "session_invalid",
+                      "message": "Oturum geçersiz veya süresi doldu."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "message": "Bu işlem için yetkiniz yok."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kayıt bulunamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "recommendation_not_found"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "recommendation_not_found": {
+                    "value": {
+                      "code": "recommendation_not_found",
+                      "message": "İstenen kayıt bulunamadı."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Durum çakışması",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "decision_already_recorded",
+                            "recommendation_superseded",
+                            "no_actionable_offer"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "decision_already_recorded": {
+                    "value": {
+                      "code": "decision_already_recorded",
+                      "message": "Bu öneri için karar zaten kaydedildi."
+                    }
+                  },
+                  "recommendation_superseded": {
+                    "value": {
+                      "code": "recommendation_superseded",
+                      "message": "Bu öneri güncelliğini yitirdi."
+                    }
+                  },
+                  "no_actionable_offer": {
+                    "value": {
+                      "code": "no_actionable_offer",
+                      "message": "Bu kayıt için uygulanabilir teklif yok."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geçersiz girdi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "validation_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "validation_error": {
+                    "value": {
+                      "code": "validation_error",
+                      "message": "Gönderilen alanlar geçersiz."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servis kullanılamıyor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "decision_storage_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "decision_storage_error": {
+                    "value": {
+                      "code": "decision_storage_error",
+                      "message": "Karar kaydı doğrulanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "recommendation_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analyses/{analysis_id}/outcomes": {
+      "get": {
+        "operationId": "outcomes",
+        "summary": "Aktif onaylı takipleri listele",
+        "tags": [
+          "Yetkili"
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Outcomes"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli veya geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "session_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "session_invalid": {
+                    "value": {
+                      "code": "session_invalid",
+                      "message": "Oturum geçersiz veya süresi doldu."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "message": "Bu işlem için yetkiniz yok."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kayıt bulunamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "analysis_not_found"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "analysis_not_found": {
+                    "value": {
+                      "code": "analysis_not_found",
+                      "message": "İstenen kayıt bulunamadı."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geçersiz girdi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "validation_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "validation_error": {
+                    "value": {
+                      "code": "validation_error",
+                      "message": "Gönderilen alanlar geçersiz."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "analysis_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "in": "path"
+          },
+          {
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "in": "query"
+          },
+          {
+            "name": "page_size",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query"
+          },
+          {
+            "name": "outcome_status",
+            "schema": {
+              "enum": [
+                "Sonuç bekliyor",
+                "Geri döndü",
+                "Dönmedi"
+              ]
+            },
+            "in": "query"
+          }
+        ]
+      }
+    },
+    "/api/users": {
+      "get": {
+        "operationId": "users",
+        "summary": "Hesapları listele",
+        "tags": [
+          "Yönetici"
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Users"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli veya geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "session_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "session_invalid": {
+                    "value": {
+                      "code": "session_invalid",
+                      "message": "Oturum geçersiz veya süresi doldu."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "message": "Bu işlem için yetkiniz yok."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geçersiz girdi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "validation_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "validation_error": {
+                    "value": {
+                      "code": "validation_error",
+                      "message": "Gönderilen alanlar geçersiz."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "in": "query"
+          },
+          {
+            "name": "page_size",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query"
+          }
+        ]
+      }
+    },
+    "/api/users/{user_id}/status": {
+      "patch": {
+        "operationId": "userStatus",
+        "summary": "Hesap durumunu değiştir",
+        "tags": [
+          "Yönetici"
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli veya geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "session_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "session_invalid": {
+                    "value": {
+                      "code": "session_invalid",
+                      "message": "Oturum geçersiz veya süresi doldu."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "message": "Bu işlem için yetkiniz yok."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kayıt bulunamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "user_not_found"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "user_not_found": {
+                    "value": {
+                      "code": "user_not_found",
+                      "message": "İstenen kayıt bulunamadı."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Durum çakışması",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "protected_account"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "protected_account": {
+                    "value": {
+                      "code": "protected_account",
+                      "message": "Korumalı hesabın durumu değiştirilemez."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geçersiz girdi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "validation_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "validation_error": {
+                    "value": {
+                      "code": "validation_error",
+                      "message": "Gönderilen alanlar geçersiz."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserStatus"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "operationId": "settings",
+        "summary": "Ayarları getir",
+        "tags": [
+          "Yönetici"
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli veya geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "session_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "session_invalid": {
+                    "value": {
+                      "code": "session_invalid",
+                      "message": "Oturum geçersiz veya süresi doldu."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "message": "Bu işlem için yetkiniz yok."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": []
+      },
+      "put": {
+        "operationId": "changeSettings",
+        "summary": "Ayarları kaydet",
+        "tags": [
+          "Yönetici"
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli veya geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "session_invalid"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "session_invalid": {
+                    "value": {
+                      "code": "session_invalid",
+                      "message": "Oturum geçersiz veya süresi doldu."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetki yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "message": "Bu işlem için yetkiniz yok."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geçersiz girdi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "validation_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "validation_error": {
+                    "value": {
+                      "code": "validation_error",
+                      "message": "Gönderilen alanlar geçersiz."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "internal_error"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "code": "internal_error",
+                      "message": "İşlem tamamlanamadı."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Settings"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "file_required"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "empty_csv"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "invalid_csv"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "missing_required_columns"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "missing_columns": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "missing_columns"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "duplicate_columns"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "duplicate_columns": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "duplicate_columns"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "empty_column_headers"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "empty_column_positions": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "empty_column_positions"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "unexpected_label_column"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "file_too_large"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "storage_error"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "invalid_credentials"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "session_invalid"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "forbidden"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "account_inactive"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "analysis_not_found"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "result_not_found"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "recommendation_not_found"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "user_not_found"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "analysis_not_ready"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "decision_already_recorded"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "recommendation_superseded"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "no_actionable_offer"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "protected_account"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "validation_error"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "decision_storage_error"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "internal_error"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "examples": [
+          {
+            "code": "duplicate_columns",
+            "message": "CSV dosyasında aynı sütun başlığı birden fazla kez yer alıyor: subscriber_id. Her sütun yalnızca bir kez bulunmalıdır.",
+            "duplicate_columns": [
+              "subscriber_id"
+            ]
+          }
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "ok"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "examples": [
+          {
+            "status": "ok"
+          }
+        ]
+      },
+      "User": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "Sistem Yöneticisi",
+              "Müşteri İlişkileri Yetkilisi"
+            ]
+          },
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          },
+          "is_protected": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "user_id",
+          "username",
+          "display_name",
+          "role",
+          "status",
+          "is_protected"
+        ],
+        "examples": [
+          {
+            "user_id": "7",
+            "username": "demo",
+            "display_name": "Deniz Örnek",
+            "role": "Müşteri İlişkileri Yetkilisi",
+            "status": "active",
+            "is_protected": false
+          }
+        ]
+      },
+      "Login": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "examples": [
+          {
+            "username": "demo",
+            "password": "sentetik-ornek"
+          }
+        ]
+      },
+      "Logout": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "logged_out": {
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "logged_out"
+        ],
+        "examples": [
+          {
+            "logged_out": true
+          }
+        ]
+      },
+      "Import": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "imported_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rejected_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "row": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "row",
+                "message"
+              ]
+            }
+          },
+          "analysis_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "imported_count",
+          "rejected_count",
+          "errors",
+          "analysis_id"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "imported_count": {
+                  "const": 0
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "analysis_id": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "analysis_id": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                }
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "imported_count": 9,
+            "rejected_count": 1,
+            "errors": [
+              {
+                "row": 7,
+                "message": "Geciken ödeme sayısı toplam ödeme sayısını aşamaz."
+              }
+            ],
+            "analysis_id": "41"
+          }
+        ]
+      },
+      "Analysis": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "analysis_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "running",
+              "completed",
+              "completed_with_errors",
+              "failed"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "analyzed_subscriber_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resources": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "initial_budget_try": {
+                "type": "number",
+                "minimum": 0,
+                "multipleOf": 0.01
+              },
+              "initial_support_slots": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reserved_budget_try": {
+                "type": "number",
+                "minimum": 0,
+                "multipleOf": 0.01
+              },
+              "reserved_support_slots": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "consumed_budget_try": {
+                "type": "number",
+                "minimum": 0,
+                "multipleOf": 0.01
+              },
+              "consumed_support_slots": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "remaining_budget_try": {
+                "type": "number",
+                "minimum": 0,
+                "multipleOf": 0.01
+              },
+              "remaining_support_slots": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "initial_budget_try",
+              "initial_support_slots",
+              "reserved_budget_try",
+              "reserved_support_slots",
+              "consumed_budget_try",
+              "consumed_support_slots",
+              "remaining_budget_try",
+              "remaining_support_slots"
+            ]
+          }
+        },
+        "required": [
+          "analysis_id",
+          "status",
+          "started_at",
+          "completed_at",
+          "analyzed_subscriber_count",
+          "error_message",
+          "resources"
+        ],
+        "examples": [
+          {
+            "analysis_id": "41",
+            "status": "completed",
+            "started_at": "2026-12-18T14:00:00Z",
+            "completed_at": "2026-12-18T14:00:30Z",
+            "analyzed_subscriber_count": 9,
+            "error_message": null,
+            "resources": {
+              "initial_budget_try": 2500,
+              "initial_support_slots": 15,
+              "reserved_budget_try": 119.8,
+              "reserved_support_slots": 0,
+              "consumed_budget_try": 0,
+              "consumed_support_slots": 0,
+              "remaining_budget_try": 2380.2,
+              "remaining_support_slots": 15
+            }
+          }
+        ]
+      },
+      "Churn": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "completed"
+                ]
+              },
+              "churn_probability": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "risk_level": {
+                "enum": [
+                  "Düşük",
+                  "Orta",
+                  "Yüksek"
+                ]
+              },
+              "risk_signals": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "primary_risk_signal": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "status",
+              "churn_probability",
+              "risk_level",
+              "risk_signals",
+              "primary_risk_signal",
+              "error"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "failed"
+                ]
+              },
+              "churn_probability": {
+                "type": "null"
+              },
+              "risk_level": {
+                "type": "null"
+              },
+              "risk_signals": {
+                "const": []
+              },
+              "primary_risk_signal": {
+                "type": "null"
+              },
+              "error": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "status",
+              "churn_probability",
+              "risk_level",
+              "risk_signals",
+              "primary_risk_signal",
+              "error"
+            ]
+          }
+        ],
+        "examples": [
+          {
+            "status": "completed",
+            "churn_probability": 0.72,
+            "risk_level": "Yüksek",
+            "risk_signals": [
+              "Giriş sıklığı düştü"
+            ],
+            "primary_risk_signal": "Giriş sıklığı düştü",
+            "error": null
+          }
+        ]
+      },
+      "NLP": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "Sınıflandırıldı"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "Ödeme",
+                  "Teknik Sorun",
+                  "İptal Talebi",
+                  "Diğer"
+                ]
+              },
+              "cancellation_intent": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "status",
+              "category",
+              "cancellation_intent",
+              "error"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "Destek mesajı yok"
+                ]
+              },
+              "category": {
+                "type": "null"
+              },
+              "cancellation_intent": {
+                "type": "null"
+              },
+              "error": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "status",
+              "category",
+              "cancellation_intent",
+              "error"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "Destek mesajı sınıflandırılamadı"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "Belirlenemedi"
+                ]
+              },
+              "cancellation_intent": {
+                "type": "null"
+              },
+              "error": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "status",
+              "category",
+              "cancellation_intent",
+              "error"
+            ]
+          }
+        ],
+        "examples": [
+          {
+            "status": "Sınıflandırıldı",
+            "category": "Ödeme",
+            "cancellation_intent": true,
+            "error": null
+          }
+        ]
+      },
+      "Loyalty": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "completed"
+                ]
+              },
+              "usage_continuity": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "score": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "level": {
+                    "enum": [
+                      "Düşük",
+                      "Orta",
+                      "Yüksek"
+                    ]
+                  },
+                  "trend": {
+                    "enum": [
+                      "Hareketsiz",
+                      "Düşüş",
+                      "İstikrarlı",
+                      "Artış"
+                    ]
+                  },
+                  "summary": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "score",
+                  "level",
+                  "trend",
+                  "summary"
+                ]
+              },
+              "subscription_tenure": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "days": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "months": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "level": {
+                    "enum": [
+                      "Yeni",
+                      "Gelişen",
+                      "Yerleşik",
+                      "Uzun Süreli"
+                    ]
+                  }
+                },
+                "required": [
+                  "days",
+                  "months",
+                  "level"
+                ]
+              },
+              "payment_regularity": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "status": {
+                        "enum": [
+                          "Veri yok"
+                        ]
+                      },
+                      "score": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "score"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "status": {
+                        "enum": [
+                          "Düzenli",
+                          "Kısmen Düzenli",
+                          "Düzensiz"
+                        ]
+                      },
+                      "score": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "score"
+                    ]
+                  }
+                ]
+              },
+              "combined_loyalty_score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "error": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "status",
+              "usage_continuity",
+              "subscription_tenure",
+              "payment_regularity",
+              "combined_loyalty_score",
+              "error"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "failed"
+                ]
+              },
+              "usage_continuity": {
+                "type": "null"
+              },
+              "subscription_tenure": {
+                "type": "null"
+              },
+              "payment_regularity": {
+                "type": "null"
+              },
+              "combined_loyalty_score": {
+                "type": "null"
+              },
+              "error": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "status",
+              "usage_continuity",
+              "subscription_tenure",
+              "payment_regularity",
+              "combined_loyalty_score",
+              "error"
+            ]
+          }
+        ],
+        "examples": [
+          {
+            "status": "completed",
+            "usage_continuity": {
+              "score": 40,
+              "level": "Orta",
+              "trend": "Düşüş",
+              "summary": "Giriş sayısı 12’den 4’e düştü."
+            },
+            "subscription_tenure": {
+              "days": 272,
+              "months": 8.9,
+              "level": "Yerleşik"
+            },
+            "payment_regularity": {
+              "status": "Kısmen Düzenli",
+              "score": 66.7
+            },
+            "combined_loyalty_score": 48.7,
+            "error": null
+          }
+        ]
+      },
+      "Recommendation": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "has_recommendation": {
+                "enum": [
+                  false
+                ]
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "has_recommendation",
+              "rationale"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "has_recommendation": {
+                "enum": [
+                  true
+                ]
+              },
+              "recommendation_id": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "is_current": {
+                "type": "boolean"
+              },
+              "offer_code": {
+                "enum": [
+                  "vip_retention_bundle",
+                  "retention_discount",
+                  "technical_support_call",
+                  "flexible_payment_plan",
+                  "guided_reengagement"
+                ]
+              },
+              "offer_title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resource_status": {
+                "enum": [
+                  "none",
+                  "reserved",
+                  "consumed",
+                  "released"
+                ]
+              }
+            },
+            "required": [
+              "has_recommendation",
+              "recommendation_id",
+              "is_current",
+              "offer_code",
+              "offer_title",
+              "rationale",
+              "resource_status"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "offer_code": {
+                      "const": "guided_reengagement"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "resource_status": {
+                      "const": "none"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "resource_status": {
+                      "enum": [
+                        "reserved",
+                        "consumed",
+                        "released"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "examples": [
+          {
+            "has_recommendation": true,
+            "recommendation_id": "82",
+            "is_current": true,
+            "offer_code": "retention_discount",
+            "offer_title": "Bir ay %20 indirim",
+            "rationale": "Giriş sıklığı düştü ve iptal niyeti saptandı.",
+            "resource_status": "reserved"
+          }
+        ]
+      },
+      "Subscriber": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "analysis_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "analysis_result_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "subscriber_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "full_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "snapshot_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "subscription_plan": {
+            "enum": [
+              "Basic",
+              "Standard",
+              "Premium"
+            ]
+          },
+          "last_login_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "review_status": {
+            "enum": [
+              "reviewed",
+              "unreviewed"
+            ]
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "churn": {
+            "$ref": "#/components/schemas/Churn"
+          },
+          "support_message_analysis": {
+            "$ref": "#/components/schemas/NLP"
+          }
+        },
+        "required": [
+          "analysis_id",
+          "analysis_result_id",
+          "subscriber_id",
+          "full_name",
+          "snapshot_date",
+          "subscription_plan",
+          "last_login_at",
+          "review_status",
+          "decision",
+          "churn",
+          "support_message_analysis"
+        ],
+        "examples": [
+          {
+            "analysis_id": "41",
+            "analysis_result_id": "57",
+            "subscriber_id": "A001",
+            "full_name": "Deniz Örnek",
+            "snapshot_date": "2026-12-07",
+            "subscription_plan": "Premium",
+            "last_login_at": "2026-12-03T15:00:00Z",
+            "review_status": "unreviewed",
+            "decision": null,
+            "churn": {
+              "status": "completed",
+              "churn_probability": 0.72,
+              "risk_level": "Yüksek",
+              "risk_signals": [
+                "Giriş sıklığı düştü"
+              ],
+              "primary_risk_signal": "Giriş sıklığı düştü",
+              "error": null
+            },
+            "support_message_analysis": {
+              "status": "Sınıflandırıldı",
+              "category": "Ödeme",
+              "cancellation_intent": true,
+              "error": null
+            }
+          }
+        ]
+      },
+      "Detail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "analysis_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "analysis_result_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "subscriber_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "full_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "snapshot_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "subscription_plan": {
+            "enum": [
+              "Basic",
+              "Standard",
+              "Premium"
+            ]
+          },
+          "last_login_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "review_status": {
+            "enum": [
+              "reviewed",
+              "unreviewed"
+            ]
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "churn": {
+            "$ref": "#/components/schemas/Churn"
+          },
+          "support_message_analysis": {
+            "$ref": "#/components/schemas/NLP"
+          },
+          "latest_support_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payments_due_last_90d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "late_payments_last_90d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "loyalty": {
+            "$ref": "#/components/schemas/Loyalty"
+          },
+          "intervention_recommendation": {
+            "$ref": "#/components/schemas/Recommendation"
+          }
+        },
+        "required": [
+          "analysis_id",
+          "analysis_result_id",
+          "subscriber_id",
+          "full_name",
+          "snapshot_date",
+          "subscription_plan",
+          "last_login_at",
+          "review_status",
+          "decision",
+          "churn",
+          "support_message_analysis",
+          "latest_support_message",
+          "payments_due_last_90d",
+          "late_payments_last_90d",
+          "loyalty",
+          "intervention_recommendation"
+        ],
+        "examples": [
+          {
+            "analysis_id": "41",
+            "analysis_result_id": "57",
+            "subscriber_id": "A001",
+            "full_name": "Deniz Örnek",
+            "snapshot_date": "2026-12-07",
+            "subscription_plan": "Premium",
+            "last_login_at": "2026-12-03T15:00:00Z",
+            "review_status": "unreviewed",
+            "decision": null,
+            "churn": {
+              "status": "completed",
+              "churn_probability": 0.72,
+              "risk_level": "Yüksek",
+              "risk_signals": [
+                "Giriş sıklığı düştü"
+              ],
+              "primary_risk_signal": "Giriş sıklığı düştü",
+              "error": null
+            },
+            "support_message_analysis": {
+              "status": "Sınıflandırıldı",
+              "category": "Ödeme",
+              "cancellation_intent": true,
+              "error": null
+            },
+            "latest_support_message": "Fatura düzelmezse iptal edeceğim.",
+            "payments_due_last_90d": 3,
+            "late_payments_last_90d": 1,
+            "loyalty": {
+              "status": "completed",
+              "usage_continuity": {
+                "score": 40,
+                "level": "Orta",
+                "trend": "Düşüş",
+                "summary": "Giriş sayısı 12’den 4’e düştü."
+              },
+              "subscription_tenure": {
+                "days": 272,
+                "months": 8.9,
+                "level": "Yerleşik"
+              },
+              "payment_regularity": {
+                "status": "Kısmen Düzenli",
+                "score": 66.7
+              },
+              "combined_loyalty_score": 48.7,
+              "error": null
+            },
+            "intervention_recommendation": {
+              "has_recommendation": true,
+              "recommendation_id": "82",
+              "is_current": true,
+              "offer_code": "retention_discount",
+              "offer_title": "Bir ay %20 indirim",
+              "rationale": "Giriş sıklığı düştü ve iptal niyeti saptandı.",
+              "resource_status": "reserved"
+            }
+          }
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "intervention_recommendation": {
+                  "properties": {
+                    "has_recommendation": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "decision": {
+                  "const": null
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "decision": {
+                  "const": "approved"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "intervention_recommendation": {
+                  "properties": {
+                    "resource_status": {
+                      "enum": [
+                        "none",
+                        "consumed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "decision": {
+                  "const": "rejected"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "intervention_recommendation": {
+                  "properties": {
+                    "resource_status": {
+                      "enum": [
+                        "none",
+                        "released"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "decision": {
+                  "const": null
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "intervention_recommendation": {
+                  "properties": {
+                    "resource_status": {
+                      "enum": [
+                        "none",
+                        "reserved",
+                        "released"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "intervention_recommendation": {
+                  "required": [
+                    "is_current"
+                  ],
+                  "properties": {
+                    "is_current": {
+                      "const": true
+                    }
+                  }
+                },
+                "decision": {
+                  "const": null
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "intervention_recommendation": {
+                  "properties": {
+                    "resource_status": {
+                      "enum": [
+                        "reserved",
+                        "none"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "intervention_recommendation": {
+                  "properties": {
+                    "has_recommendation": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "churn": {
+                  "properties": {
+                    "status": {
+                      "const": "completed"
+                    }
+                  }
+                },
+                "loyalty": {
+                  "properties": {
+                    "status": {
+                      "const": "completed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "latest_support_message": {
+                  "const": null
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "support_message_analysis": {
+                  "properties": {
+                    "status": {
+                      "const": "Destek mesajı yok"
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "latest_support_message": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "support_message_analysis": {
+                  "properties": {
+                    "status": {
+                      "not": {
+                        "const": "Destek mesajı yok"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "payments_due_last_90d": {
+                  "const": 0
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "late_payments_last_90d": {
+                  "const": 0
+                },
+                "loyalty": {
+                  "properties": {
+                    "payment_regularity": {
+                      "properties": {
+                        "status": {
+                          "const": "Veri yok"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Subscribers": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Subscriber"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "page_size",
+          "total"
+        ],
+        "examples": [
+          {
+            "items": [
+              {
+                "analysis_id": "41",
+                "analysis_result_id": "57",
+                "subscriber_id": "A001",
+                "full_name": "Deniz Örnek",
+                "snapshot_date": "2026-12-07",
+                "subscription_plan": "Premium",
+                "last_login_at": "2026-12-03T15:00:00Z",
+                "review_status": "unreviewed",
+                "decision": null,
+                "churn": {
+                  "status": "completed",
+                  "churn_probability": 0.72,
+                  "risk_level": "Yüksek",
+                  "risk_signals": [
+                    "Giriş sıklığı düştü"
+                  ],
+                  "primary_risk_signal": "Giriş sıklığı düştü",
+                  "error": null
+                },
+                "support_message_analysis": {
+                  "status": "Sınıflandırıldı",
+                  "category": "Ödeme",
+                  "cancellation_intent": true,
+                  "error": null
+                }
+              }
+            ],
+            "page": 1,
+            "page_size": 1,
+            "total": 9
+          }
+        ]
+      },
+      "Review": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "review_status": {
+            "enum": [
+              "reviewed"
+            ]
+          },
+          "reviewed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewed_by_user_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "review_status",
+          "reviewed_at",
+          "reviewed_by_user_id"
+        ],
+        "examples": [
+          {
+            "review_status": "reviewed",
+            "reviewed_at": "2026-12-18T14:01:00Z",
+            "reviewed_by_user_id": "7"
+          }
+        ]
+      },
+      "Decision": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "recommendation_id": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "decision": {
+                "enum": [
+                  "approved"
+                ]
+              },
+              "decided_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "resource_status": {
+                "enum": [
+                  "none",
+                  "consumed"
+                ]
+              },
+              "outcome_status": {
+                "enum": [
+                  "Sonuç bekliyor"
+                ]
+              }
+            },
+            "required": [
+              "decision_id",
+              "recommendation_id",
+              "decision",
+              "decided_at",
+              "resource_status",
+              "outcome_status"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "recommendation_id": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "decision": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "decided_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "resource_status": {
+                "enum": [
+                  "none",
+                  "released"
+                ]
+              },
+              "outcome_status": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "decision_id",
+              "recommendation_id",
+              "decision",
+              "decided_at",
+              "resource_status",
+              "outcome_status"
+            ]
+          }
+        ],
+        "examples": [
+          {
+            "decision_id": "90",
+            "recommendation_id": "82",
+            "decision": "approved",
+            "decided_at": "2026-12-18T14:02:00Z",
+            "resource_status": "consumed",
+            "outcome_status": "Sonuç bekliyor"
+          }
+        ]
+      },
+      "DecisionInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "approved",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "examples": [
+          {
+            "decision": "approved"
+          }
+        ]
+      },
+      "Outcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "outcome_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "subscriber_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "recommendation_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "decision": {
+            "enum": [
+              "approved"
+            ]
+          },
+          "offer_title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome_status": {
+            "enum": [
+              "Sonuç bekliyor",
+              "Geri döndü",
+              "Dönmedi"
+            ]
+          },
+          "is_simulated_scenario": {
+            "type": "boolean"
+          },
+          "followup_started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "followup_ends_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resubscribed_in_followup": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "followup_window_logins": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "full_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subscription_plan": {
+            "enum": [
+              "Basic",
+              "Standard",
+              "Premium"
+            ]
+          },
+          "last_login_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snapshot_date": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "outcome_id",
+          "subscriber_id",
+          "recommendation_id",
+          "decision",
+          "offer_title",
+          "outcome_status",
+          "is_simulated_scenario",
+          "followup_started_at",
+          "followup_ends_at",
+          "resolved_at",
+          "resubscribed_in_followup",
+          "followup_window_logins"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "outcome_status": {
+                  "enum": [
+                    "Sonuç bekliyor"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "resolved_at": {
+                  "type": "null"
+                },
+                "resubscribed_in_followup": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "resolved_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "outcome_status": {
+                  "const": "Dönmedi"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "resubscribed_in_followup": {
+                  "enum": [
+                    null,
+                    false
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "outcome_id": "101",
+            "subscriber_id": "A001",
+            "recommendation_id": "82",
+            "decision": "approved",
+            "offer_title": "Bir ay %20 indirim",
+            "outcome_status": "Sonuç bekliyor",
+            "is_simulated_scenario": true,
+            "followup_started_at": "2026-12-18T14:02:00Z",
+            "followup_ends_at": null,
+            "resolved_at": null,
+            "resubscribed_in_followup": null,
+            "followup_window_logins": null,
+            "full_name": "Deniz Örnek",
+            "subscription_plan": "Premium",
+            "last_login_at": "2026-12-03T15:00:00Z",
+            "snapshot_date": "2026-12-07"
+          }
+        ]
+      },
+      "Outcomes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Outcome"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "summary": {
+            "type": "object",
+            "required": [
+              "returned_count",
+              "not_returned_count",
+              "pending_count"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "returned_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "not_returned_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pending_count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "description": "Analizin tüm aktif onaylı takipleri, durum filtresi ve sayfalama öncesi"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "page_size",
+          "total"
+        ],
+        "examples": [
+          {
+            "items": [
+              {
+                "outcome_id": "101",
+                "subscriber_id": "A001",
+                "recommendation_id": "82",
+                "decision": "approved",
+                "offer_title": "Bir ay %20 indirim",
+                "outcome_status": "Sonuç bekliyor",
+                "is_simulated_scenario": true,
+                "followup_started_at": "2026-12-18T14:02:00Z",
+                "followup_ends_at": null,
+                "resolved_at": null,
+                "resubscribed_in_followup": null,
+                "followup_window_logins": null,
+                "full_name": "Deniz Örnek",
+                "subscription_plan": "Premium",
+                "last_login_at": "2026-12-03T15:00:00Z",
+                "snapshot_date": "2026-12-07"
+              }
+            ],
+            "page": 1,
+            "page_size": 20,
+            "total": 1,
+            "summary": {
+              "returned_count": 0,
+              "not_returned_count": 0,
+              "pending_count": 1
+            }
+          }
+        ]
+      },
+      "Users": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/User"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "page_size",
+          "total"
+        ],
+        "examples": [
+          {
+            "items": [
+              {
+                "user_id": "7",
+                "username": "demo",
+                "display_name": "Deniz Örnek",
+                "role": "Müşteri İlişkileri Yetkilisi",
+                "status": "active",
+                "is_protected": false
+              }
+            ],
+            "page": 1,
+            "page_size": 20,
+            "total": 1
+          }
+        ]
+      },
+      "UserStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "examples": [
+          {
+            "status": "active"
+          }
+        ]
+      },
+      "Settings": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session_timeout_minutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 120
+          },
+          "notifications_enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "session_timeout_minutes",
+          "notifications_enabled"
+        ],
+        "examples": [
+          {
+            "session_timeout_minutes": 30,
+            "notifications_enabled": true
+          }
+        ]
+      }
+    },
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session"
+      }
+    }
+  },
+  "security": [
+    {
+      "session": []
+    }
+  ]
+}

@@ -5,7 +5,8 @@
 `GET /api/analyses/{analysis_id}` ile izler (FR-014, FR-016, NFR-014).
 
 Analizör hata verirse ya da eksik/uyumsuz sonuç döndürürse iş `failed` olur ve hiçbir
-sonuç saklanmaz (NFR-015). Bu fonksiyon istisna fırlatmaz.
+sonuç saklanmaz (NFR-015). Bütün kayıtlar işlenip bazılarında tek bir bileşen (churn,
+sadakat, Laya) hata verdiyse iş `completed_with_errors` olur. Bu fonksiyon istisna fırlatmaz.
 """
 
 from __future__ import annotations
@@ -15,7 +16,12 @@ from collections.abc import Sequence
 from typing import Any
 
 from app.repositories.analysis_jobs import InMemoryAnalysisJobStore
-from app.services.analyzer import Analyzer, record_to_analyzer_input
+from app.services.analyzer import (
+    CLASSIFIED_STATUS,
+    NO_MESSAGE_STATUS,
+    Analyzer,
+    record_to_analyzer_input,
+)
 from app.services.csv_import import SubscriberRecord
 
 logger = logging.getLogger(__name__)
@@ -43,6 +49,19 @@ def _check_output(output: Any, inputs: list[dict[str, str]]) -> list[dict[str, A
     return results
 
 
+def _has_component_error(result: dict[str, Any]) -> bool:
+    """Destek mesajının bulunmaması olağan durumdur, hata sayılmaz (FR-012)."""
+
+    def status(component: str) -> Any:
+        return (result.get(component) or {}).get("status")
+
+    return (
+        status("churn") != "completed"
+        or status("loyalty") != "completed"
+        or status("support_message_analysis") not in (CLASSIFIED_STATUS, NO_MESSAGE_STATUS)
+    )
+
+
 def run_analysis_job(
     analysis_id: str,
     records: Sequence[SubscriberRecord],
@@ -54,15 +73,11 @@ def run_analysis_job(
         inputs = [record_to_analyzer_input(r) for r in records]
         output = analyzer.analyze_batch(inputs)
         results = _check_output(output, inputs)
-        churn_failed = sum(
-            1 for r in results if (r.get("churn") or {}).get("status") != "completed"
-        )
         store.mark_completed(
             analysis_id,
             summary=dict(output.get("summary") or {}),
             results=results,
-            analyzed_count=len(results) - churn_failed,
-            failed_count=churn_failed,
+            error_count=sum(map(_has_component_error, results)),
         )
     except InvalidAnalysisOutput as exc:
         logger.error("Analiz %s geçersiz sonuç döndürdü: %s", analysis_id, exc)

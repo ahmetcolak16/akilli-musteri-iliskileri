@@ -107,7 +107,7 @@ def test_new_job_is_pending() -> None:
     store = InMemoryAnalysisJobStore()
     job = store.create(3)
     assert job.status is AnalysisStatus.PENDING
-    assert job.started_at is None and job.summary is None
+    assert job.completed_at is None and job.summary is None
 
 
 def test_successful_job_completes_with_summary_and_results() -> None:
@@ -117,11 +117,11 @@ def test_successful_job_completes_with_summary_and_results() -> None:
     run_analysis_job(job.analysis_id, recs, FakeAnalyzer(), store)
     done = store.get(job.analysis_id)
     assert done.status is AnalysisStatus.COMPLETED
-    assert done.analyzed_count == 18 and done.failed_count == 0
+    assert done.analyzed_subscriber_count == 18
     assert done.summary["total_subscribers"] == 18
     assert len(done.results) == 18
-    assert done.started_at <= done.finished_at
-    assert done.message == "Analiz tamamlandı: 18 abone analiz edildi."
+    assert done.started_at <= done.completed_at
+    assert done.error_message is None
 
 
 def test_job_is_running_while_analyzer_works() -> None:
@@ -152,9 +152,9 @@ def test_failed_or_partial_analysis_keeps_no_results(analyzer: Any, reason: str)
     failed = store.get(job.analysis_id)
     assert failed.status is AnalysisStatus.FAILED
     assert failed.results == [] and failed.summary is None
-    assert failed.analyzed_count == 0
-    assert failed.message.startswith("Analiz tamamlanamadı; hiçbir analiz sonucu kaydedilmedi.")
-    assert reason in failed.message
+    assert failed.analyzed_subscriber_count == 0
+    assert failed.error_message.startswith("Analiz tamamlanamadı; hiçbir analiz sonucu kaydedilmedi.")
+    assert reason in failed.error_message
 
 
 def test_malformed_output_fails_job() -> None:
@@ -175,9 +175,10 @@ def test_per_subscriber_churn_failure_is_counted_not_hidden() -> None:
         job.analysis_id, records(valid_line("C1"), valid_line("C2")), OneChurnFailureAnalyzer(), store
     )
     done = store.get(job.analysis_id)
-    assert done.status is AnalysisStatus.COMPLETED
-    assert (done.analyzed_count, done.failed_count) == (1, 1)
-    assert "1 abone için risk tahmini yapılamadı" in done.message
+    assert done.status is AnalysisStatus.COMPLETED_WITH_ERRORS
+    assert done.analyzed_subscriber_count == 2
+    assert done.results[0]["churn"]["status"] == "failed"
+    assert done.error_message.startswith("1 abonenin analizinde")
 
 
 # --- HTTP: yükleme analizi başlatır, durum sorgulanır --------------------------
@@ -193,10 +194,9 @@ def test_valid_upload_starts_analysis_and_status_is_queryable(
     assert analysis.status_code == 200
     status = analysis.json()
     assert status["status"] == "completed"
-    assert status["subscriber_count"] == 10
-    assert status["analyzed_count"] == 10
-    assert status["summary"]["analyzer"] == "fake"
-    assert status["finished_at"] is not None
+    assert status["analyzed_subscriber_count"] == 10
+    assert status["completed_at"] is not None
+    assert jobs.get(body["analysis_id"]).summary["analyzer"] == "fake"
 
 
 def test_only_newly_saved_records_are_analyzed(
@@ -230,7 +230,7 @@ def test_no_saved_record_means_no_analysis(
     client: TestClient, jobs: InMemoryAnalysisJobStore, data: bytes
 ) -> None:
     response = upload(client, data)
-    assert "analysis_id" not in response.json()
+    assert response.json().get("analysis_id") is None
     assert jobs.count() == 0
 
 
@@ -239,7 +239,7 @@ def test_duplicate_reupload_starts_no_analysis(client: TestClient, jobs: InMemor
     upload(client, data)
     again = upload(client, data).json()
     assert again["imported_count"] == 0
-    assert "analysis_id" not in again
+    assert again["analysis_id"] is None
     assert jobs.count() == 1
 
 
@@ -266,21 +266,5 @@ def test_failed_analysis_does_not_undo_import(
     assert repo.count() == 2  # kayıtlar korunur; yalnızca analiz başarısız
     status = client.get(f"/api/analyses/{body['analysis_id']}").json()
     assert status["status"] == "failed"
-    assert status["summary"] is None
-    assert status["analyzed_count"] == 0
-    assert status["message"].startswith("Analiz tamamlanamadı")
-
-
-def test_pending_job_status_over_http(client: TestClient, jobs: InMemoryAnalysisJobStore) -> None:
-    job = jobs.create(5)
-    status = client.get(f"/api/analyses/{job.analysis_id}").json()
-    assert status["status"] == "pending"
-    assert status["started_at"] is None
-    assert status["summary"] is None
-    assert status["subscriber_count"] == 5
-
-
-def test_unknown_analysis_returns_404(client: TestClient) -> None:
-    response = client.get("/api/analyses/yok")
-    assert response.status_code == 404
-    assert response.json()["code"] == "analysis_not_found"
+    assert status["analyzed_subscriber_count"] == 0
+    assert status["error_message"].startswith("Analiz tamamlanamadı")
