@@ -4,7 +4,7 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.analyses import router as analyses_router
@@ -12,9 +12,10 @@ from app.api.errors import InternalErrorMiddleware, install_error_handlers
 from app.api.health import router as health_router
 from app.api.imports import router as imports_router
 from app.api.results import router as results_router
+from app.api.session import router as session_router
 from app.config import Settings, get_settings
 from app.db import describe, get_pool
-from app.dependencies import get_analyzer, get_subscriber_repository
+from app.dependencies import current_user, get_analyzer, get_subscriber_repository
 from app.repositories.base import RepositoryError
 
 logger = logging.getLogger("uvicorn.error")  # sunucu penceresinde görünür
@@ -29,7 +30,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if settings.database_url:
             logger.info("Kayıtlar PostgreSQL'e yazılıyor: %s", describe(settings.database_url))
         else:
-            logger.warning("DATABASE_URL tanımlı değil; kayıtlar bellekte, sunucu kapanınca silinir.")
+            logger.warning("DATABASE_URL tanımlı değil; giriş yapılamaz, yalnız sağlık kontrolü çalışır.")
         try:
             interrupted = repository.analyses.fail_interrupted_runs()
         except RepositoryError:
@@ -66,9 +67,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     application.include_router(health_router)
-    application.include_router(imports_router)
-    application.include_router(analyses_router)
-    application.include_router(results_router)
+    application.include_router(session_router)
+    # Sağlık ve giriş dışındaki her işlem oturum ister.
+    for protected in (imports_router, analyses_router, results_router):
+        application.include_router(protected, dependencies=[Depends(current_user)])
     return application
 
 

@@ -25,6 +25,7 @@ class SaveResult:
 
 class InMemorySubscriberRepository:
     results = None  # abone listesi ve detayı yalnız PostgreSQL ile çalışır
+    users = None  # hesaplar yalnız PostgreSQL'dedir
 
     def __init__(self) -> None:
         self.analyses = InMemoryAnalysisJobStore()

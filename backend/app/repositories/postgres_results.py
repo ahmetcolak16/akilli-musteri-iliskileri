@@ -1,4 +1,6 @@
-"""Tamamlanmış analizlerin abone listesi ve abone detayı (B5). Bu modül hiçbir şey yazmaz.
+"""Tamamlanmış analizlerin abone listesi ve abone detayı (B5).
+
+Yazdığı tek şey inceleme kaydıdır.
 
 Filtre, sıralama ve sayfalama SQL'de ve bütün kümede çalışır. Veritabanı `C` harf kurallarıyla
 kurulu olduğundan Türkçe büyük/küçük harf ve alfabe sırası `tr-x-icu` ile açıkça istenir.
@@ -85,6 +87,16 @@ _ORDER = {
 }
 
 
+# İlk inceleme kalır: aynı anda gelen ikinci istek satır kilidini bekler, sonra dolu değeri görür.
+_REVIEW = """
+UPDATE analysis_results
+SET reviewed_at = COALESCE(reviewed_at, clock_timestamp()),
+    reviewed_by_user_id = COALESCE(reviewed_by_user_id, %s)
+WHERE id = %s::numeric
+RETURNING review_status, reviewed_at, reviewed_by_user_id
+"""
+
+
 class PostgresResultStore:
     def __init__(self, pool: ConnectionPool) -> None:
         self._pool = pool
@@ -122,3 +134,7 @@ class PostgresResultStore:
     def get_result(self, result_id: str) -> dict[str, Any] | None:
         with self._cursor("abone detayı okunamadı") as cursor:
             return cursor.execute(_SELECT_DETAIL, (result_id,)).fetchone()
+
+    def mark_reviewed(self, result_id: str, user_id: int) -> dict[str, Any] | None:
+        with self._cursor("inceleme kaydedilemedi") as cursor:
+            return cursor.execute(_REVIEW, (user_id, result_id)).fetchone()

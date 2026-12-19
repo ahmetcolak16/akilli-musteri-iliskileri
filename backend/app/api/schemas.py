@@ -161,3 +161,27 @@ class ResultDetailOut(SubscriberOut):
     late_payments_last_90d: int
     loyalty: LoyaltyOut
     intervention_recommendation: NoOfferOut | OfferOut
+
+
+class ReviewOut(ContractModel):
+    review_status: Literal["reviewed"]
+    reviewed_at: datetime
+    reviewed_by_user_id: str
+
+
+class LoginIn(ContractModel):
+    username: str = Field(min_length=1)
+    password: str = Field(min_length=1, repr=False)
+
+
+class LogoutOut(ContractModel):
+    logged_out: Literal[True]
+
+
+class UserOut(ContractModel):
+    user_id: str
+    username: str
+    display_name: str
+    role: Literal["Sistem Yöneticisi", "Müşteri İlişkileri Yetkilisi"]
+    status: Literal["active", "inactive"]
+    is_protected: bool

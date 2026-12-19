@@ -77,12 +77,9 @@ def test_non_csv_extension_returns_invalid_csv(client: TestClient) -> None:
     assert response.json()["code"] == "invalid_csv"
 
 
-def test_storage_failure_returns_503_and_is_not_success() -> None:
+def test_storage_failure_returns_503_and_is_not_success(client: TestClient) -> None:
     app.dependency_overrides[get_subscriber_repository] = lambda: FailingRepository()
-    try:
-        response = upload(TestClient(app), build_csv(valid_line("F1")))
-    finally:
-        app.dependency_overrides.clear()
+    response = upload(client, build_csv(valid_line("F1")))
     assert response.status_code == 503
     assert response.json()["code"] == "storage_error"
     assert "imported_count" not in response.json()

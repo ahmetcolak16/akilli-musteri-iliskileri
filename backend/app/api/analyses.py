@@ -31,7 +31,7 @@ router = APIRouter(prefix="/api", tags=["analiz"])
     "/analyses/{analysis_id}",
     response_model=AnalysisOut,
     summary="Analiz ve kaynak durumu",
-    responses=error_responses(404, 422, 500),
+    responses=error_responses(401, 403, 404, 422, 500),
 )
 def get_analysis(
     analysis_id: AnalysisIdPath,

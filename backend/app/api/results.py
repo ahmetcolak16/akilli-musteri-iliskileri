@@ -1,9 +1,11 @@
-"""Abone listesi ve abone detayı (B5). İkisi de yalnız okur; inceleme kaydı oluşturmaz.
+"""Abone listesi ve abone detayı (B5). `GET` işlemleri inceleme kaydı oluşturmaz;
+inceleme yalnız `PUT .../review` ile yazılır.
 
 | Adres                                       | Hata                                                     |
 |---------------------------------------------|----------------------------------------------------------|
 | GET /api/analyses/{analysis_id}/subscribers | 404 analysis_not_found, 409 analysis_not_ready           |
 | GET /api/results/{analysis_result_id}       | 404 result_not_found                                     |
+| PUT /api/results/{...}/review               | 404 result_not_found                                     |
 
 Geçersiz filtre, sayfa ya da kimlik 422 `validation_error` döner. Filtreler birlikte uygulanır.
 """
@@ -15,10 +17,10 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query
 
 from app.api.errors import ApiError, error_responses
-from app.api.schemas import AnalysisIdPath, ResultDetailOut, ResultIdPath, SubscriberListOut
-from app.dependencies import get_analysis_job_store, get_result_store
+from app.api.schemas import AnalysisIdPath, ResultDetailOut, ResultIdPath, ReviewOut, SubscriberListOut
+from app.dependencies import current_user, get_analysis_job_store, get_result_store
 from app.repositories.analysis_jobs import AnalysisStatus
-from app.repositories.base import AnalysisStore, ResultQuery, ResultStore
+from app.repositories.base import AnalysisStore, ResultQuery, ResultStore, UserAccount
 from app.services.mapping import to_detail, to_list_item
 
 router = APIRouter(prefix="/api", tags=["aboneler"])
@@ -32,7 +34,7 @@ _LOGIN_WINDOWS = {"day0": 0, "last7": 6, "last30": 29}
     "/analyses/{analysis_id}/subscribers",
     response_model=SubscriberListOut,
     summary="Aboneleri listele",
-    responses=error_responses(404, 409, 422, 500),
+    responses=error_responses(401, 403, 404, 409, 422, 500),
 )
 def list_subscribers(
     analysis_id: AnalysisIdPath,
@@ -87,7 +89,7 @@ def list_subscribers(
     "/results/{analysis_result_id}",
     response_model=ResultDetailOut,
     summary="Abone ayrıntısını getir",
-    responses=error_responses(404, 422, 500),
+    responses=error_responses(401, 403, 404, 422, 500),
 )
 def get_result(
     analysis_result_id: ResultIdPath,
@@ -97,3 +99,25 @@ def get_result(
     if row is None:
         raise ApiError(404, "result_not_found", "İstenen abone sonucu bulunamadı.")
     return ResultDetailOut(**to_detail(row))
+
+
+@router.put(
+    "/results/{analysis_result_id}/review",
+    response_model=ReviewOut,
+    summary="İlk başarılı görüntülemeyi kaydet",
+    responses=error_responses(401, 403, 404, 422, 500),
+)
+def review_result(
+    analysis_result_id: ResultIdPath,
+    results: ResultStore = Depends(get_result_store),
+    user: UserAccount = Depends(current_user),
+) -> ReviewOut:
+    """Tekrarlanırsa ilk inceleyen kullanıcı ve ilk zaman değişmeden döner."""
+    row = results.mark_reviewed(analysis_result_id, user.user_id)
+    if row is None:
+        raise ApiError(404, "result_not_found", "İstenen abone sonucu bulunamadı.")
+    return ReviewOut(
+        review_status=row["review_status"],
+        reviewed_at=row["reviewed_at"],
+        reviewed_by_user_id=str(row["reviewed_by_user_id"]),
+    )

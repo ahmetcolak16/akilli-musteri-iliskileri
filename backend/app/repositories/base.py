@@ -48,7 +48,9 @@ class NewRun:
     initiated_by_user_id: int | None = None
 
     @classmethod
-    def for_analyzer(cls, dataset_snapshot_id: str, info: AnalyzerInfo) -> NewRun:
+    def for_analyzer(
+        cls, dataset_snapshot_id: str, info: AnalyzerInfo, initiated_by_user_id: int | None = None
+    ) -> NewRun:
         return cls(
             dataset_snapshot_id=dataset_snapshot_id,
             churn_model_name=info.churn_model_name,
@@ -56,6 +58,7 @@ class NewRun:
             laya_model_version=info.laya_model_version,
             selection_algorithm_name=info.selection_algorithm_name,
             selection_algorithm_version=info.selection_algorithm_version,
+            initiated_by_user_id=initiated_by_user_id,
         )
 
 
@@ -124,11 +127,36 @@ class ResultPage:
 
 
 class ResultStore(Protocol):
-    """Tamamlanmış analizlerin sonuçları; yalnız okur."""
+    """Tamamlanmış analizlerin sonuçları."""
 
     def list_results(self, analysis_id: str, query: ResultQuery) -> ResultPage: ...
 
     def get_result(self, result_id: str) -> dict[str, Any] | None: ...
+
+    def mark_reviewed(self, result_id: str, user_id: int) -> dict[str, Any] | None:
+        """İlk incelemeyi kaydeder, tekrarında onu döndürür. Sonuç yoksa None."""
+        ...
+
+
+@dataclass(frozen=True)
+class UserAccount:
+    user_id: int
+    username: str
+    display_name: str
+    role: str
+    status: str
+    is_protected: bool
+    password_hash: str = field(repr=False)
+
+
+class UserStore(Protocol):
+    def find(self, username: str) -> UserAccount | None: ...
+
+    def load_for_session(self, user_id: int) -> tuple[UserAccount, int] | None:
+        """Hesabın şu anki durumu ve ayarlardaki oturum süresi (dakika)."""
+        ...
+
+    def set_password(self, username: str, password_hash: str) -> bool: ...
 
 
 class SubscriberRepository(Protocol):
@@ -140,6 +168,11 @@ class SubscriberRepository(Protocol):
     @property
     def results(self) -> ResultStore | None:
         """Bellek deposu sonuçları tutmaz; orada None olur."""
+        ...
+
+    @property
+    def users(self) -> UserStore | None:
+        """Bellek deposunda hesap yoktur; orada None olur."""
         ...
 
     def save_import(self, records: Sequence[SubscriberRecord], run: NewRun) -> ImportSaveResult: ...

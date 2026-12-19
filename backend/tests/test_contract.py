@@ -186,15 +186,12 @@ def test_health_matches_contract(client: TestClient) -> None:
 
 def test_documented_responses_use_contract_codes(client: TestClient) -> None:
     generated = client.get("/openapi.json").json()["paths"]
-    for path, method in (
-        ("/api/imports", "post"),
-        (ANALYSIS_PATH, "get"),
-        ("/api/analyses/{analysis_id}/subscribers", "get"),
-        ("/api/results/{analysis_result_id}", "get"),
-    ):
-        ours = set(generated[path][method]["responses"])
-        target = set(contract()["paths"][path][method]["responses"])
-        assert ours == target - {"401", "403"}, path  # oturum Adım 15'te eklenir
+    for path, operations in generated.items():
+        for method, operation in operations.items():
+            target = contract()["paths"][path][method]
+            assert set(operation["responses"]) == set(target["responses"]), (method, path)
+            open_to_all = target.get("security") == []
+            assert open_to_all or operation["security"] == [{"session": []}], (method, path)
 
 
 @pytest.mark.parametrize(

@@ -18,7 +18,7 @@ from psycopg_pool import ConnectionPool
 
 from app.config import load_env_file
 from app.db import create_pool
-from app.dependencies import get_subscriber_repository
+from app.dependencies import current_user, get_subscriber_repository
 from app.main import app
 from app.repositories.postgres_imports import PostgresSubscriberRepository
 
@@ -53,6 +53,7 @@ def pg_repo(pool: ConnectionPool) -> PostgresSubscriberRepository:
 @pytest.fixture
 def pg_client(pg_repo: PostgresSubscriberRepository) -> Iterator[TestClient]:
     app.dependency_overrides[get_subscriber_repository] = lambda: pg_repo
+    app.dependency_overrides[current_user] = lambda: pg_repo.users.find("yetkili")
     yield TestClient(app)
     app.dependency_overrides.clear()
 

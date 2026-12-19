@@ -15,6 +15,7 @@ from psycopg_pool import ConnectionPool
 from app.repositories.base import ImportSaveResult, NewRun, RepositoryError, SavedRecord
 from app.repositories.postgres_analyses import PostgresAnalysisStore
 from app.repositories.postgres_results import PostgresResultStore
+from app.repositories.postgres_users import PostgresUserStore
 from app.services.csv_import import SubscriberRecord
 
 logger = logging.getLogger(__name__)
@@ -63,6 +64,7 @@ class PostgresSubscriberRepository:
         self._pool = pool
         self.analyses = PostgresAnalysisStore(pool)
         self.results = PostgresResultStore(pool)
+        self.users = PostgresUserStore(pool)
 
     def save_import(self, records: Sequence[SubscriberRecord], run: NewRun) -> ImportSaveResult:
         try:

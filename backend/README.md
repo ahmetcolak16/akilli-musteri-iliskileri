@@ -2,11 +2,13 @@
 
 Sorumlu: Abdulsamet Pamuk · Görev Planı §4 · İsterler §4.1–4.2 (FR-001–FR-007, FR-014, FR-016, FR-052), NFR-011, NFR-014, NFR-015
 
-Bu klasör şu an dört uç nokta içerir:
+Sağlık kontrolü ve giriş dışındaki bütün işlemler oturum ister. Uç noktalar:
+- `POST`, `GET`, `DELETE /api/session`: giriş, aktif kullanıcı, çıkış.
 - `POST /api/imports`: CSV içe aktarma. En az bir kayıt yazılırsa analiz arka planda başlar.
 - `GET /api/analyses/{analysis_id}`: analizin durumu (`pending | running | completed | completed_with_errors | failed`).
 - `GET /api/analyses/{analysis_id}/subscribers`: analizdeki aboneler; arama, filtre, sıralama ve sayfalama.
 - `GET /api/results/{analysis_result_id}`: tek abonenin ayrıntısı.
+- `PUT /api/results/{analysis_result_id}/review`: aboneyi "incelendi" yapar.
 
 Yanıtlar ortak ekip sözleşmesine (1.2 taslağı, `tests/contract/hedef_openapi.json`) uyar.
 
@@ -18,7 +20,7 @@ Kayıtların nereye yazıldığını `backend/.env` içindeki `DATABASE_URL` bel
 | `DATABASE_URL` | Kayıtlar | Analiz |
 |---|---|---|
 | Tanımlı | PostgreSQL'de kalıcı. Aboneler, analiz ve aralarındaki bağlantılar tek işlemde yazılır | Sonuçlar, değerlendirilen seçenekler ve öneriler tek işlemde yazılır |
-| Tanımlı değil | Bellekte; sunucu kapanınca silinir | Yalnız analizin durumu tutulur; abone listesi ve detayı 500 döner |
+| Tanımlı değil | Yazılamaz: hesaplar PostgreSQL'de olduğu için giriş yapılamaz, işlemler 500 döner | Yok |
 
 Sunucu açılırken hangisini kullandığını pencereye yazar. Önceki kapanışta yarıda kalan analizleri de
 `failed` yapar; aynı veritabanını kullanan başka bir sunucu açıksa bu temizliği atlar.
@@ -35,7 +37,7 @@ PowerShell'de depo kök klasöründen:
 cd backend
 py -3.14 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-Copy-Item .env.example .env      # isteğe bağlı; PostgreSQL olmadan da çalışır
+Copy-Item .env.example .env
 ```
 
 ### PostgreSQL bağlantısı
@@ -46,7 +48,17 @@ Copy-Item .env.example .env      # isteğe bağlı; PostgreSQL olmadan da çalı
 3. `.env` içindeki `DATABASE_URL` satırının başındaki `#` işaretini kaldırın.
 
 Backend `PGPASSWORD` ortam değişkenini kullanmaz; başka projeden kalan değer bağlantıyı bozmaz.
-Veritabanı kapalıysa sunucu yine açılır, yükleme 5 saniye sonra 503 `storage_error` döner.
+Veritabanı kapalıysa sunucu yine açılır; oturum denetlenemediği için istekler 5 saniye sonra 500 döner.
+
+### Demo hesaplarının parolası
+
+Talha'nın `admin` (Sistem Yöneticisi) ve `yetkili` (Müşteri İlişkileri Yetkilisi) hesaplarının bilinen
+bir parolası yoktur. Her bilgisayarda bir kez belirlenir; parola ekranda görünmez ve Git'e girmez:
+
+```powershell
+.venv\Scripts\python scripts\set_password.py yetkili
+.venv\Scripts\python scripts\set_password.py admin
+```
 
 ### Gerçek analiz modeli
 
@@ -105,6 +117,30 @@ Doğrulama servisi arayüz ve HTTP olmadan da denenebilir (NFR-018):
 .venv\Scripts\python -m app.services.csv_import tests\fixtures\mixed_9_valid_1_invalid.csv
 ```
 
+## Oturum: /api/session
+
+| İstek | Başarılı | Hata |
+|---|---|---|
+| `POST` `{"username": "...", "password": "..."}` | 200, kullanıcı bilgisi ve `session` çerezi | 401 `invalid_credentials`, 403 `account_inactive` (parola doğru, hesap pasif) |
+| `GET` | 200, aktif kullanıcı | 401 `session_invalid` |
+| `DELETE` | 200 `{"logged_out": true}` | 401 `session_invalid` |
+
+- Çerez `HttpOnly`, `Secure`, `SameSite=Lax`; JavaScript okuyamaz. Tarayıcılar `Secure` çerezi `http://localhost` için kabul eder.
+- Oturum, `system_settings.session_timeout_minutes` (başlangıçta 30) dakika istek gelmezse kapanır. Her istek süreyi baştan başlatır.
+- Hesap pasife alınırsa ya da parolası değişirse açık oturumları bir sonraki istekte kapanır. Sunucu yeniden başlarsa herkes tekrar giriş yapar.
+- Kullanıcı ve rol yalnız oturumdan alınır; istekle gönderilen kullanıcı kimliği dikkate alınmaz.
+
+**React için:** Sayfa ile API aynı adı kullanmalıdır. Sayfa `localhost:5173`, API `127.0.0.1:8000` ise giriş 200
+döner ama tarayıcı çerezi geri göndermez, sonraki istekler 401 alır (Chrome'da denendi). En kolayı Vite
+proxy'sidir; istekler `/api/...` diye yazılır ve CORS da gerekmez:
+
+```js
+// vite.config.js
+server: { proxy: { "/api": "http://127.0.0.1:8000" } }
+```
+
+Proxy kullanılmazsa API adresi `http://localhost:8000` yazılmalı ve her `fetch` `credentials: "include"` almalıdır.
+
 ## POST /api/imports
 
 - İstek: `multipart/form-data`, dosya alanının adı **`file`**, uzantı `.csv`, UTF-8, en fazla 10.000.000 bayt.
@@ -138,6 +174,9 @@ Doğrulama servisi arayüz ve HTTP olmadan da denenebilir (NFR-018):
 
 Senaryo dosyaları `tests/fixtures/` klasöründedir; ayrıntılar [fixtures/README.md](tests/fixtures/README.md) dosyasında.
 Aşağıdaki komutlar `backend` klasöründe, sunucu açıkken ikinci bir PowerShell penceresinde çalıştırılır.
+İşlemler oturum istediği için en kolayı http://localhost:8000/docs sayfasında önce `POST /api/session` ile
+giriş yapmaktır; sayfadaki sonraki istekler çerezi kendiliğinden gönderir. `curl.exe` ile denenecekse
+önce giriş yapılır (`-c cerez.txt`), sonraki komutlara `-b cerez.txt` eklenir ve adres `localhost` yazılır.
 
 **1. Tamamen geçerli dosya**
 
@@ -297,6 +336,16 @@ Listedeki `analysis_result_id` ile abonenin ayrıntısını verir: listedeki ala
 - Bir bileşen sonuç üretemediyse `error` kısa bir Türkçe metindir. Teknik ayrıntı veritabanında kalır.
 - `is_current: false`, aynı abone için daha yeni bir analizin bu önerinin yerini aldığını gösterir.
 
+## PUT /api/results/{analysis_result_id}/review
+
+Abone detayı ekranda açıldığında çağrılır ve sonucu "incelendi" yapar. İlk inceleyen kullanıcı ve ilk
+zaman saklanır; tekrar çağrılırsa aynı kayıt döner. Teklif çıkmayan sonuç da incelenebilir. Aynı abonenin
+yeni analizdeki sonucu yeniden `unreviewed` başlar.
+
+```json
+HTTP 200  {"review_status": "reviewed", "reviewed_at": "2026-12-19T12:40:11.250000Z", "reviewed_by_user_id": "2"}
+```
+
 ## Klasör yapısı
 
 ```text
@@ -306,7 +355,7 @@ backend/
     config.py             .env / ortam değişkenleri (NFR-022)
     dependencies.py       depo, analiz kaydı ve analizör bağımlılıkları
     db.py                 PostgreSQL bağlantı havuzu
-    api/                  HTTP uç noktaları (health, imports, analyses, results)
+    api/                  HTTP uç noktaları (health, session, imports, analyses, results)
       schemas.py          sözleşmedeki yanıt modelleri
       errors.py           ortak hata biçimi
     services/
@@ -315,14 +364,19 @@ backend/
       analyzer.py         Analyzer arayüzü ve FakeAnalyzer
       real_analyzer.py    Alp'in SubscriberAnalyzer sınıfını yükler ve bağlar
       analysis_jobs.py    analiz işini çalıştırma ve sonucu doğrulama
+      security.py         parola özeti
+      sessions.py         açık oturumlar (sunucu belleğinde)
       mapping.py          analizör çıktısı → tablo alanları → API yanıtı dönüşümleri
     repositories/
       base.py             depo arayüzü
       postgres_imports.py yüklemeyi PostgreSQL'e tek işlemde yazar
       postgres_analyses.py analiz durumunu okur, sonuçları tek işlemde yazar
-      postgres_results.py abone listesi ve detay sorguları (yalnız okur)
+      postgres_results.py abone listesi, detay ve inceleme kaydı
+      postgres_users.py   kullanıcı hesapları
       memory.py           bellek içi abone deposu
       analysis_jobs.py    bellek içi analiz iş kaydı
+  scripts/
+    set_password.py       demo hesaplarının yerel parolası
   tests/
     db/                   gerçek PostgreSQL testleri
     ml/                   eğitilmiş model ve Laya ile uçtan uca testler
