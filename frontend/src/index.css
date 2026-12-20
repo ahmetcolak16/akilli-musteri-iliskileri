@@ -1132,3 +1132,15 @@ html[data-theme="dark"] #dataUploadDropZone[data-dragging] {
   background: var(--dark-selected);
   border-color: var(--dark-text);
 }
+
+@layer components {
+ .box { @apply rounded-lg bg-white shadow-sm border border-slate-200 p-5 text-sm; }
+ .field { @apply rounded-md border border-slate-300 bg-white text-sm py-2 px-3; }
+ .primary, .secondary { @apply rounded-md text-sm font-semibold px-4 py-2 transition disabled:opacity-50 disabled:cursor-not-allowed; }
+ .primary { @apply bg-brand-600 hover:bg-brand-700 text-white; }
+ .secondary { @apply bg-white border border-slate-300 hover:bg-slate-50; }
+}
+[role=alert]{color:#be123c;font-size:14px}
+html[data-theme=dark] [role=alert]{color:#fda4af}
+html[data-theme=dark] .field {color:#e2e8f0;background:#162538}
+.box h3 {font-weight:600}

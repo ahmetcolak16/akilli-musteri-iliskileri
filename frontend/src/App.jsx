@@ -1,219 +1,234 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import Header, { DEMO_ROLES } from "./components/Header";
-import DataUploadView from "./components/DataUploadView";
+import { useEffect, useState } from "react";
+import { request, ready, statusText } from "./api/client";
+import Header from "./components/Header";
 import SubscribersView from "./components/SubscribersView";
+import DataUploadView from "./components/DataUploadView";
 import InterventionsView from "./components/InterventionsView";
-import OutcomePreviewView from "./components/OutcomePreviewView";
 import SystemManagementView from "./components/SystemManagementView";
-import { SUBSCRIBERS } from "./data/subscribers";
-import { DETAIL_EDGE_TEST_SUBSCRIBERS } from "./data/detailTestFixtures";
-
-const APPROVED_STORAGE_KEY = "churn-prototype-approved-subscribers";
-const REJECTED_STORAGE_KEY = "churn-prototype-rejected-subscribers";
-const SIMULATED_STORAGE_KEY = "churn-prototype-simulated-interventions";
-
-function isDetailEdgeTestEnabled() {
-  try {
-    return new URLSearchParams(window.location.search).get("detailTest") === "1";
-  } catch {
-    return false;
-  }
-}
-
-function readStoredDecisions(subscribers) {
-  const decisions = {};
-  const validIds = new Set(subscribers.map((s) => s.id));
-  try {
-    const approvedRaw = JSON.parse(localStorage.getItem(APPROVED_STORAGE_KEY));
-    if (Array.isArray(approvedRaw)) {
-      approvedRaw
-        .map(String)
-        .filter((id) => validIds.has(id))
-        .forEach((id) => {
-          decisions[id] = "approved";
-        });
-    }
-    const rejectedRaw = JSON.parse(localStorage.getItem(REJECTED_STORAGE_KEY));
-    if (Array.isArray(rejectedRaw)) {
-      rejectedRaw
-        .map(String)
-        .filter((id) => validIds.has(id))
-        .forEach((id) => {
-          decisions[id] = "rejected";
-        });
-    }
-  } catch {
-    // Local storage may be unavailable.
-  }
-  return decisions;
-}
-
-function readStoredStartedAt(subscribers, decisions) {
-  const validIds = new Set(subscribers.map((s) => s.id));
-  const startedAt = {};
-  try {
-    const saved = JSON.parse(localStorage.getItem(SIMULATED_STORAGE_KEY));
-    if (Array.isArray(saved)) {
-      for (const entry of saved) {
-        if (!Array.isArray(entry)) continue;
-        const [rawId, time] = entry;
-        const id = String(rawId);
-        if (
-          validIds.has(id) &&
-          decisions[id] === "approved" &&
-          Number.isFinite(time) &&
-          time >= 0
-        ) {
-          startedAt[id] = time;
-        }
-      }
-    }
-  } catch {
-    // Keep simulation available in memory.
-  }
-  for (const [id, state] of Object.entries(decisions)) {
-    if (state === "approved" && startedAt[id] === undefined) {
-      startedAt[id] = Date.now();
-    }
-  }
-  return startedAt;
-}
-
-function persistDecisions(decisions) {
-  try {
-    const approvedIds = Object.entries(decisions)
-      .filter(([, state]) => state === "approved")
-      .map(([id]) => id);
-    const rejectedIds = Object.entries(decisions)
-      .filter(([, state]) => state === "rejected")
-      .map(([id]) => id);
-    localStorage.setItem(APPROVED_STORAGE_KEY, JSON.stringify(approvedIds));
-    localStorage.setItem(REJECTED_STORAGE_KEY, JSON.stringify(rejectedIds));
-  } catch {
-    // Keep decisions in memory if local storage is unavailable.
-  }
-}
-
-function persistStartedAt(startedAt) {
-  try {
-    localStorage.setItem(
-      SIMULATED_STORAGE_KEY,
-      JSON.stringify(Object.entries(startedAt))
-    );
-  } catch {
-    // Keep simulation timestamps in memory if local storage is unavailable.
-  }
-}
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState("subscribers");
-  const [currentRole, setCurrentRole] = useState(DEMO_ROLES[0]);
-  const mainRef = useRef(null);
-  const scrollPositionsRef = useRef(new Map());
-
-  const subscribersData = useMemo(
-    () =>
-      isDetailEdgeTestEnabled()
-        ? [...DETAIL_EDGE_TEST_SUBSCRIBERS, ...SUBSCRIBERS]
-        : SUBSCRIBERS,
-    []
-  );
-
-  const [decisions, setDecisions] = useState(() =>
-    readStoredDecisions(subscribersData)
-  );
-  const [startedAt, setStartedAt] = useState(() =>
-    readStoredStartedAt(subscribersData, readStoredDecisions(subscribersData))
-  );
-
-  const handleDecisionSaved = useCallback((subscriberId, decision) => {
-    setDecisions((prev) => {
-      const next = { ...prev, [subscriberId]: decision };
-      persistDecisions(next);
-      return next;
-    });
-
-    setStartedAt((prev) => {
-      if (decision === "approved") {
-        if (prev[subscriberId] !== undefined) return prev;
-        const next = { ...prev, [subscriberId]: Date.now() };
-        persistStartedAt(next);
-        return next;
-      }
-      if (prev[subscriberId] === undefined) return prev;
-      const next = { ...prev };
-      delete next[subscriberId];
-      persistStartedAt(next);
-      return next;
-    });
-  }, []);
-
-  function handleRoleChange(nextRole) {
-    setCurrentRole(nextRole);
-    if (activeTab === "systemManagement" && !nextRole.canViewSystemManagement) {
-      setActiveTab("subscribers");
-      requestAnimationFrame(() => {
-        if (mainRef.current) {
-          mainRef.current.scrollTop =
-            scrollPositionsRef.current.get("subscribers") ?? 0;
-        }
+  const [user, setUser] = useState(null),
+    [busy, setBusy] = useState(true),
+    [error, setError] = useState("");
+  useEffect(() => {
+    const c = new AbortController();
+    function reset() {
+      setUser(null);
+      setError("Oturum sona erdi. Yeniden giriş yapın.");
+    }
+    window.addEventListener("session-lost", reset);
+    request("/session", { signal: c.signal })
+      .then((u) => {
+        if (!c.signal.aborted) setUser(u);
+      })
+      .catch((e) => {
+        if (!c.signal.aborted) setError(e.status === 401 ? "" : e.message);
+      })
+      .finally(() => {
+        if (!c.signal.aborted) setBusy(false);
       });
+    return () => {
+      c.abort();
+      window.removeEventListener("session-lost", reset);
+    };
+  }, []);
+  async function auth(event) {
+    event.preventDefault();
+    if (busy) return;
+    const body = user
+      ? undefined
+      : Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    setError("");
+    try {
+      const result = await request("/session", {
+        method: user ? "DELETE" : "POST",
+        body,
+      });
+      setUser(user ? null : result);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
     }
   }
+  if (!user)
+    return (
+      <main className="flex-1 grid place-items-center p-5 overflow-auto">
+        <form onSubmit={auth} className="box w-full max-w-sm space-y-5">
+          <div className="bg-brand-900 text-white rounded-lg w-10 h-10 grid place-items-center font-bold">
+            X
+          </div>
+          <h1 className="text-2xl font-bold">Abone Kayıp Analizi</h1>
+          <label className="block">
+            Kullanıcı adı
+            <input
+              className="field mt-1 w-full"
+              name="username"
+              autoComplete="username"
+              required
+            />
+          </label>
+          <label className="block">
+            Parola
+            <input
+              className="field mt-1 w-full"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+            />
+          </label>
+          {error && <p role="alert">{error}</p>}
+          <button disabled={busy} className="primary w-full">
+            {busy ? "Oturum kontrol ediliyor…" : "Giriş yap"}
+          </button>
+        </form>
+      </main>
+    );
+  return (
+    <Workspace key={user.user_id} user={user} logout={auth} error={error} />
+  );
+}
 
-  function handleTabChange(nextTab) {
-    if (nextTab === "systemManagement" && !currentRole.canViewSystemManagement) {
-      return;
-    }
-    if (nextTab === activeTab) return;
-    if (mainRef.current) {
-      scrollPositionsRef.current.set(activeTab, mainRef.current.scrollTop);
-    }
-    setActiveTab(nextTab);
-    requestAnimationFrame(() => {
-      if (mainRef.current) {
-        mainRef.current.scrollTop = scrollPositionsRef.current.get(nextTab) ?? 0;
+function Workspace({ user, logout, error }) {
+  const key = "analysis:" + user.user_id;
+  const [id, setId] = useState(() => sessionStorage.getItem(key));
+  const [tab, setTab] = useState(id ? "subscribers" : "dataUpload");
+  const [job, setJob] = useState(null),
+    [problem, setProblem] = useState(""),
+    [attempt, retry] = useState(0);
+  const admin = user.role === "Sistem Yöneticisi";
+  useEffect(() => {
+    if (!id) return;
+    const c = new AbortController();
+    let timer;
+    async function poll() {
+      try {
+        const j = await request("/analyses/" + id, { signal: c.signal });
+        if (c.signal.aborted) return;
+        if (j.analysis_id !== id || !Object.hasOwn(statusText, j.status))
+          throw Error("Analiz yanıtı eşleşmedi.");
+        setJob(j);
+        setProblem("");
+        if (["pending", "running"].includes(j.status))
+          timer = setTimeout(poll, 1200);
+      } catch (e) {
+        if (!c.signal.aborted) setProblem(e.message);
       }
-    });
+    }
+    poll();
+    return () => {
+      c.abort();
+      clearTimeout(timer);
+    };
+  }, [id, attempt]);
+  function imported(next) {
+    if (next) sessionStorage.setItem(key, next);
+    else sessionStorage.removeItem(key);
+    setJob(null);
+    setProblem("");
+    setId(next);
+    retry((x) => x + 1);
   }
-
+  const available = job?.analysis_id === id && ready(job?.status);
   return (
     <>
       <Header
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        currentRole={currentRole}
-        onRoleChange={handleRoleChange}
+        activeTab={tab}
+        onTabChange={setTab}
+        currentRole={{ canViewSystemManagement: admin }}
+        user={user}
+        logout={logout}
       />
-      <main
-        ref={mainRef}
-        className="flex min-h-0 flex-1 w-full max-w-[1536px] mx-auto px-6 pt-6 flex-col space-y-4 overflow-y-auto overscroll-contain"
-      >
-        {activeTab === "subscribers" && (
-          <SubscribersView
-            subscribers={subscribersData}
-            canDecide={currentRole.canDecideInterventions}
-            decisions={decisions}
-            onDecisionSaved={handleDecisionSaved}
-          />
+      <main className="flex-1 min-h-0 w-full max-w-[1536px] mx-auto px-5 py-5 space-y-4 overflow-y-auto">
+        {error && <p role="alert">{error}</p>}
+        {id && tab !== "systemManagement" && (
+          <div
+            className="bg-white border border-slate-200 rounded-lg px-4 py-2 flex flex-wrap items-center gap-4 text-sm"
+            role="status"
+          >
+            <strong>Analiz #{id}</strong>
+            {problem || statusText[job?.status] || "Durum sorgulanıyor…"}
+            {available && <span>{job.analyzed_subscriber_count} abone</span>}
+            {job?.error_message && <span>{job.error_message}</span>}
+            {problem && (
+              <button className="secondary" onClick={() => retry(attempt + 1)}>
+                Tekrar dene
+              </button>
+            )}
+            {available && job.resources && (
+              <span>
+                Kullanılabilir{" "}
+                {Number(job.resources.remaining_budget_try).toLocaleString(
+                  "tr-TR",
+                  { style: "currency", currency: "TRY" },
+                )}{" "}
+                · {job.resources.remaining_support_slots} hak
+              </span>
+            )}
+            {available && tab === "dataUpload" && (
+              <button
+                className="primary ml-auto"
+                onClick={() => setTab("subscribers")}
+              >
+                Aboneleri göster
+              </button>
+            )}
+          </div>
         )}
-        {activeTab === "interventions" && (
-          <InterventionsView
-            subscribers={subscribersData}
-            decisions={decisions}
-            startedAt={startedAt}
-          />
-        )}
-        {activeTab === "outcomePreview" && (
-          <OutcomePreviewView
-            subscribers={subscribersData}
-            decisions={decisions}
-            startedAt={startedAt}
-          />
-        )}
-        {activeTab === "dataUpload" && <DataUploadView />}
-        {activeTab === "systemManagement" &&
-          currentRole.canViewSystemManagement && <SystemManagementView />}
+        <div hidden={tab !== "dataUpload"}>
+          <DataUploadView onImported={imported} />
+          <form
+            className="box flex gap-3 items-center flex-wrap"
+            onSubmit={(e) => {
+              e.preventDefault();
+              imported(e.currentTarget.elements.run.value);
+              setTab("subscribers");
+            }}
+          >
+            <label>
+              Önceki analiz numarası{" "}
+              <input
+                name="run"
+                required
+                pattern="[1-9][0-9]*"
+                inputMode="numeric"
+                className="field w-36"
+              />
+            </label>
+            <button className="secondary">Analizi aç</button>
+          </form>
+        </div>
+        {tab === "systemManagement" && admin && <SystemManagementView />}
+        {!["dataUpload", "systemManagement"].includes(tab) &&
+          (!id ? (
+            <div className="box">
+              Analiz sonuçları için önce CSV yükleyin.{" "}
+              <button
+                className="secondary"
+                onClick={() => setTab("dataUpload")}
+              >
+                Veri Yükle
+              </button>
+            </div>
+          ) : (
+            available &&
+            (tab === "subscribers" ? (
+              <SubscribersView
+                updateBudget={() => retry((x) => x + 1)}
+                key={id}
+                analysisId={id}
+                canDecide={user.role === "Müşteri İlişkileri Yetkilisi"}
+              />
+            ) : (
+              <InterventionsView
+                key={tab + id}
+                analysisId={id}
+                preview={tab === "outcomePreview"}
+              />
+            ))
+          ))}
       </main>
     </>
   );

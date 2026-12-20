@@ -1,10 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { SUBSCRIBERS } from "../data/subscribers";
-import {
-  getInitialDecisionMockOutcome,
-  getMockDecisionRequestCount,
-  saveInterventionDecision,
-} from "../api/decisionsClient";
+import { useEffect, useRef, useState } from "react";
 import FilterDropdown from "./FilterDropdown";
 import SubscriberDetailPanel from "./SubscriberDetailPanel";
 
@@ -13,7 +7,12 @@ const PAGE_SIZE = 6;
 const REVIEW_OPTIONS = ["Tümü", "İncelenmedi", "İncelendi"];
 const RISK_OPTIONS = ["Tümü", "Yüksek Risk", "Orta Risk", "Düşük Risk"];
 const PROB_OPTIONS = ["Azalan", "Artan"];
-const DATE_OPTIONS = ["Herhangi bir gün", "Bugün", "Son 7 gün", "Son 30 gün"];
+const DATE_OPTIONS = [
+  "Herhangi bir gün",
+  "Kayıt günü",
+  "Son 7 gün",
+  "Son 30 gün",
+];
 
 const RISK_STYLES = {
   Yüksek: {
@@ -33,14 +32,6 @@ const RISK_STYLES = {
   },
 };
 
-function isDemoModeEnabled() {
-  try {
-    return new URLSearchParams(window.location.search).get("demo") === "1";
-  } catch {
-    return false;
-  }
-}
-
 function buildPageList(currentPage, pageCount) {
   if (pageCount <= 7) {
     return Array.from({ length: pageCount }, (_, index) => index + 1);
@@ -59,40 +50,32 @@ function buildPageList(currentPage, pageCount) {
       pageCount,
     ];
   }
-  return [1, null, currentPage - 1, currentPage, currentPage + 1, null, pageCount];
+  return [
+    1,
+    null,
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+    null,
+    pageCount,
+  ];
 }
 
+import { request, query } from "../api/client";
+import { subscriber } from "../api/adapters";
 export default function SubscribersView({
-  subscribers = SUBSCRIBERS,
-  canDecide = false,
-  decisions = {},
-  onDecisionSaved,
+  analysisId,
+  canDecide,
+  updateBudget,
 }) {
-  const showDemoControls = isDemoModeEnabled();
   const [searchQuery, setSearchQuery] = useState("");
   const [reviewFilter, setReviewFilter] = useState("Tümü");
   const [riskFilter, setRiskFilter] = useState("Tümü");
   const [probSort, setProbSort] = useState("Azalan");
   const [dateFilter, setDateFilter] = useState("Herhangi bir gün");
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedId, setSelectedId] = useState(() => subscribers[0]?.id ?? "1");
-  const [isDetailOpen, setIsDetailOpen] = useState(true);
   const [openDropdown, setOpenDropdown] = useState(null);
-  const [viewportHeight, setViewportHeight] = useState(null);
   const [emptyTopOffset, setEmptyTopOffset] = useState(40);
-
-  const [inFlightBySubscriber, setInFlightBySubscriber] = useState({});
-  const [decisionErrors, setDecisionErrors] = useState({});
-  const [animatedDecisionBySubscriber, setAnimatedDecisionBySubscriber] =
-    useState({});
-  const [decisionMockOutcome, setDecisionMockOutcome] = useState(() =>
-    getInitialDecisionMockOutcome()
-  );
-  const [decisionRequestCount, setDecisionRequestCount] = useState(() =>
-    getMockDecisionRequestCount()
-  );
-
-  const inFlightRef = useRef(new Set());
   const filtersGroupRef = useRef(null);
   const tableRef = useRef(null);
   const tableHeadRef = useRef(null);
@@ -127,14 +110,6 @@ export default function SubscribersView({
     };
   }, [openDropdown]);
 
-  // Measure initial six-row table height to preserve height across pagination and filtering
-  useLayoutEffect(() => {
-    if (viewportHeight === null && tableRef.current) {
-      const measured = tableRef.current.offsetHeight;
-      if (measured > 0) setViewportHeight(measured);
-    }
-  }, [viewportHeight]);
-
   // Keep empty-state overlay aligned below thead
   useEffect(() => {
     const thead = tableHeadRef.current;
@@ -145,147 +120,68 @@ export default function SubscribersView({
     observer.observe(thead);
     return () => observer.disconnect();
   }, []);
-
-  const matchingSubscribers = useMemo(() => {
-    const normalizedQuery = searchQuery.toLocaleLowerCase("tr").trim();
-
-    const filtered = subscribers.filter((subscriber) => {
-      if (normalizedQuery) {
-        const nameLower = subscriber.name.toLocaleLowerCase("tr");
-        const signalLower = subscriber.signal.toLocaleLowerCase("tr");
+  const [selectedId, setSelectedId] = useState(null);
+  const [revision, refresh] = useState(0),
+    [response, setResponse] = useState(null);
+  const [extra, setExtra] = useState({});
+  const q = query({
+    ...extra,
+    page: currentPage,
+    page_size: PAGE_SIZE,
+    q: searchQuery.trim(),
+    review_status: { İncelendi: "reviewed", İncelenmedi: "unreviewed" }[
+      reviewFilter
+    ],
+    risk_level: riskFilter === "Tümü" ? null : riskFilter.split(" ")[0],
+    sort: probSort === "Azalan" ? "risk_desc" : "risk_asc",
+    last_login_window: {
+      "Kayıt günü": "day0",
+      "Son 7 gün": "last7",
+      "Son 30 gün": "last30",
+    }[dateFilter],
+  });
+  const token = q + "#" + revision;
+  const active = response?.token === token ? response : null;
+  useEffect(() => {
+    const c = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const result = await request(
+          "/analyses/" + analysisId + "/subscribers" + q,
+          { signal: c.signal },
+        );
+        if (c.signal.aborted) return;
         if (
-          !nameLower.includes(normalizedQuery) &&
-          !signalLower.includes(normalizedQuery)
+          currentPage > 1 &&
+          !result.items.length &&
+          result.total <= 6 * (currentPage - 1)
         ) {
-          return false;
+          setCurrentPage(Math.max(1, Math.ceil(result.total / 6)));
+          return;
         }
+        setResponse({
+          token,
+          rows: result.items.map(subscriber),
+          total: result.total,
+        });
+      } catch (e) {
+        if (!c.signal.aborted) setResponse({ token, error: e.message });
       }
-
-      if (reviewFilter !== "Tümü") {
-        const isReviewed = Boolean(decisions[subscriber.id]);
-        if (reviewFilter === "İncelendi" ? !isReviewed : isReviewed) {
-          return false;
-        }
-      }
-
-      if (riskFilter !== "Tümü") {
-        if (riskFilter !== `${subscriber.riskLevel} Risk`) {
-          return false;
-        }
-      }
-
-      if (dateFilter !== "Herhangi bir gün") {
-        if (dateFilter === "Bugün" && subscriber.lastLoginDays > 0) return false;
-        if (dateFilter === "Son 7 gün" && subscriber.lastLoginDays > 7)
-          return false;
-        if (dateFilter === "Son 30 gün" && subscriber.lastLoginDays > 30)
-          return false;
-      }
-
-      return true;
-    });
-
-    return filtered.sort((a, b) =>
-      probSort === "Azalan"
-        ? b.probabilityVal - a.probabilityVal
-        : a.probabilityVal - b.probabilityVal
-    );
-  }, [
-    subscribers,
-    searchQuery,
-    reviewFilter,
-    riskFilter,
-    dateFilter,
-    probSort,
-    decisions,
-  ]);
-
-  const pageCount = Math.max(1, Math.ceil(matchingSubscribers.length / PAGE_SIZE));
-  const safePage = Math.min(currentPage, pageCount);
-  const startIndex = (safePage - 1) * PAGE_SIZE;
-  const pageSubscribers =
-    viewportHeight === null
-      ? subscribers.slice(0, PAGE_SIZE)
-      : matchingSubscribers.slice(startIndex, startIndex + PAGE_SIZE);
-  const hasSubscribers = matchingSubscribers.length > 0;
-
-  const activeSelectedId =
-    hasSubscribers && pageSubscribers.some((s) => s.id === selectedId)
-      ? selectedId
-      : hasSubscribers
-        ? pageSubscribers[0].id
-        : null;
-
-  const selectedSubscriber = useMemo(
-    () =>
-      subscribers.find((item) => item.id === activeSelectedId) ??
-      subscribers[0] ??
-      null,
-    [subscribers, activeSelectedId]
-  );
-
-  function handleSelectRow(id) {
-    setSelectedId(id);
-    setIsDetailOpen(true);
-  }
-
-  function handleCloseDetail() {
-    setIsDetailOpen(false);
-    if (!activeSelectedId || !tableBodyRef.current) return;
-    const row = tableBodyRef.current.querySelector(
-      `tr[data-id="${CSS.escape(activeSelectedId)}"]`
-    );
-    row?.focus();
-  }
-
-  async function handleCommitDecision(targetSubscriberId, decision) {
-    if (!canDecide) return;
-    if (inFlightRef.current.has(targetSubscriberId)) return;
-
-    inFlightRef.current.add(targetSubscriberId);
-    setInFlightBySubscriber((prev) => ({
-      ...prev,
-      [targetSubscriberId]: decision,
-    }));
-    setDecisionErrors((prev) => {
-      if (!prev[targetSubscriberId]) return prev;
-      const next = { ...prev };
-      delete next[targetSubscriberId];
-      return next;
-    });
-
-    try {
-      const result = await saveInterventionDecision({
-        subscriberId: targetSubscriberId,
-        decision,
-        outcome: decisionMockOutcome,
-      });
-      setDecisionRequestCount(getMockDecisionRequestCount());
-
-      if (result.ok) {
-        onDecisionSaved?.(targetSubscriberId, decision);
-        setAnimatedDecisionBySubscriber((prev) => ({
-          ...prev,
-          [targetSubscriberId]: decision,
-        }));
-      } else {
-        setDecisionErrors((prev) => ({
-          ...prev,
-          [targetSubscriberId]:
-            result.message ||
-            "Karar kaydedilemedi. Son kaydedilen durum korundu.",
-        }));
-      }
-    } finally {
-      inFlightRef.current.delete(targetSubscriberId);
-      setInFlightBySubscriber((prev) => {
-        const next = { ...prev };
-        delete next[targetSubscriberId];
-        return next;
-      });
-    }
-  }
-
+    }, 120);
+    return () => {
+      clearTimeout(timer);
+      c.abort();
+    };
+  }, [token, analysisId, q, currentPage]);
+  const total = active?.total ?? 0,
+    pageCount = Math.max(1, Math.ceil(total / 6)),
+    safePage = currentPage;
+  const pageSubscribers = active?.rows ?? [],
+    hasSubscribers = pageSubscribers.length > 0;
+  const activeSelectedId = selectedId,
+    isDetailOpen = !!selectedId,
+    handleSelectRow = setSelectedId;
+  const viewportHeight = 445;
   useEffect(() => {
     if (shouldFocusCurrentPageRef.current) {
       shouldFocusCurrentPageRef.current = false;
@@ -296,6 +192,7 @@ export default function SubscribersView({
   function handlePageChange(nextPage) {
     if (nextPage < 1 || nextPage > pageCount || nextPage === safePage) return;
     shouldFocusCurrentPageRef.current = true;
+    setSelectedId(null);
     setCurrentPage(nextPage);
   }
 
@@ -309,14 +206,13 @@ export default function SubscribersView({
       id="subscribersView"
       role="tabpanel"
       aria-labelledby="subscribersTab"
-      data-decision-requests={decisionRequestCount}
     >
       <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 overflow-visible relative z-20">
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-6">
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight whitespace-nowrap">
             Abone Kayıp Analizi
           </h1>
-          <div className="relative w-80">
+          <div className="relative w-full sm:w-80">
             <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
               <svg
                 className="w-4 h-4"
@@ -336,11 +232,12 @@ export default function SubscribersView({
             <input
               className="w-full text-xs sm:text-[13px] pl-9 pr-3 py-1.5 border border-slate-200 rounded-md bg-white text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition"
               id="searchInput"
-              placeholder="Abone adı veya sinyal ara..."
+              placeholder="Abone adı veya sinyal ara…"
               type="text"
               value={searchQuery}
               onChange={(event) => {
                 setSearchQuery(event.target.value);
+                setSelectedId(null);
                 setCurrentPage(1);
               }}
             />
@@ -363,6 +260,7 @@ export default function SubscribersView({
             onClose={() => setOpenDropdown(null)}
             onSelect={(val) => {
               setReviewFilter(val);
+              setSelectedId(null);
               setCurrentPage(1);
             }}
           />
@@ -379,6 +277,7 @@ export default function SubscribersView({
             onClose={() => setOpenDropdown(null)}
             onSelect={(val) => {
               setRiskFilter(val);
+              setSelectedId(null);
               setCurrentPage(1);
             }}
           />
@@ -395,6 +294,7 @@ export default function SubscribersView({
             onClose={() => setOpenDropdown(null)}
             onSelect={(val) => {
               setProbSort(val);
+              setSelectedId(null);
               setCurrentPage(1);
             }}
           />
@@ -411,12 +311,59 @@ export default function SubscribersView({
             onClose={() => setOpenDropdown(null)}
             onSelect={(val) => {
               setDateFilter(val);
+              setSelectedId(null);
               setCurrentPage(1);
             }}
           />
         </div>
       </div>
 
+      <div className="flex flex-wrap gap-2">
+        {Object.entries({
+          decision: [
+            "Karar",
+            ["approved", "Onaylandı"],
+            ["rejected", "Reddedildi"],
+            ["undecided", "Kararsız"],
+          ],
+          category: [
+            "Mesaj sınıfı",
+            ...["Ödeme", "Teknik Sorun", "İptal Talebi", "Diğer"].map((x) => [
+              x,
+              x,
+            ]),
+          ],
+          cancellation_intent: [
+            "İptal niyeti",
+            ["true", "Evet"],
+            ["false", "Hayır"],
+          ],
+        }).map(([name, [label, ...opts]]) => (
+          <select
+            className="field text-xs"
+            aria-label={label}
+            key={name}
+            value={extra[name] || ""}
+            onChange={(e) => {
+              setSelectedId(null);
+              setCurrentPage(1);
+              setExtra({ ...extra, [name]: e.target.value });
+            }}
+          >
+            <option value="">{label} · Tümü</option>
+            {opts.map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
+        ))}
+        {active?.error && (
+          <button className="secondary" onClick={() => refresh((x) => x + 1)}>
+            Tekrar dene
+          </button>
+        )}
+      </div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <section
           className="lg:col-span-8 bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col"
@@ -468,9 +415,12 @@ export default function SubscribersView({
                   {pageSubscribers.map((subscriber) => {
                     const isSelected =
                       isDetailOpen && subscriber.id === activeSelectedId;
-                    const riskStyle =
-                      RISK_STYLES[subscriber.riskLevel] ?? RISK_STYLES.Orta;
-                    const savedState = decisions[subscriber.id];
+                    const riskStyle = RISK_STYLES[subscriber.riskLevel] ?? {
+                      text: "text-slate-500",
+                      dotBg: "bg-slate-400",
+                      barBg: "",
+                    };
+                    const savedState = subscriber.decision;
                     const decisionClass =
                       savedState === "approved"
                         ? " is-approved"
@@ -497,6 +447,14 @@ export default function SubscribersView({
                         <td className="py-3.5 px-5">
                           <div className="font-semibold text-slate-900 leading-snug">
                             {subscriber.name}
+                            {subscriber.reviewed && (
+                              <span
+                                className="ml-1 text-xs text-brand-600"
+                                title="İncelendi"
+                              >
+                                ✓
+                              </span>
+                            )}
                           </div>
                           <div className="text-[12px] text-slate-400">
                             {subscriber.plan}
@@ -504,13 +462,15 @@ export default function SubscribersView({
                         </td>
                         <td className="py-3.5 px-4">
                           <div className="flex items-center space-x-2.5">
-                            <span className="font-bold text-slate-800 w-9">
+                            <span className="font-bold text-slate-800 min-w-9">
                               {subscriber.probability}
                             </span>
                             <div className="w-20 bg-slate-100 rounded-full h-1.5 overflow-hidden">
                               <div
                                 className={`${riskStyle.barBg} h-1.5 rounded-full`}
-                                style={{ width: `${subscriber.probabilityVal}%` }}
+                                style={{
+                                  width: `${subscriber.probabilityVal ?? 0}%`,
+                                }}
                               />
                             </div>
                           </div>
@@ -522,7 +482,7 @@ export default function SubscribersView({
                             <span
                               className={`inline-block w-2 h-2 rounded-full ${riskStyle.dotBg}`}
                             />
-                            <span>{subscriber.riskLevel}</span>
+                            <span>{subscriber.riskLevel ?? "—"}</span>
                           </div>
                         </td>
                         <td className="py-3.5 px-4 text-slate-600 text-[12.5px] leading-tight max-w-[240px]">
@@ -546,16 +506,17 @@ export default function SubscribersView({
               hidden={hasSubscribers}
             >
               <p className="grid h-full place-items-center px-5 text-center text-sm text-slate-500">
-                Bu sayfada abone yok.
+                {active?.error ||
+                  (!active ? "Yükleniyor…" : "Bu sayfada abone yok.")}
               </p>
             </div>
           </div>
 
           <div className="px-5 py-3.5 border-t border-slate-200 bg-white flex items-center justify-between text-xs text-slate-500">
-            <span id="tableCountText">
-              Toplam {matchingSubscribers.length} riskli abone listeleniyor
+            <span id="tableCountText">Toplam {total} abone listeleniyor</span>
+            <span>
+              Sayfa {safePage} / {pageCount}
             </span>
-            <span>Son güncelleme: Bugün 17:42</span>
           </div>
 
           <nav
@@ -623,35 +584,23 @@ export default function SubscribersView({
           </nav>
         </section>
 
-        <SubscriberDetailPanel
-          subscriber={selectedSubscriber}
-          isOpen={isDetailOpen}
-          isVisible={hasSubscribers}
-          onClose={handleCloseDetail}
-          canDecide={canDecide}
-          savedDecision={
-            selectedSubscriber ? decisions[selectedSubscriber.id] ?? null : null
-          }
-          inFlightDecision={
-            selectedSubscriber
-              ? inFlightBySubscriber[selectedSubscriber.id] ?? null
-              : null
-          }
-          decisionError={
-            selectedSubscriber
-              ? decisionErrors[selectedSubscriber.id] ?? ""
-              : ""
-          }
-          lastAnimatedDecision={
-            selectedSubscriber
-              ? animatedDecisionBySubscriber[selectedSubscriber.id] ?? null
-              : null
-          }
-          onCommitDecision={handleCommitDecision}
-          showDemoControls={showDemoControls}
-          decisionMockOutcome={decisionMockOutcome}
-          onDecisionMockOutcomeChange={setDecisionMockOutcome}
-        />
+        {selectedId ? (
+          <SubscriberDetailPanel
+            key={selectedId}
+            id={selectedId}
+            analysisId={analysisId}
+            canDecide={canDecide}
+            onClose={() => setSelectedId(null)}
+            refresh={(decision) => {
+              refresh((x) => x + 1);
+              if (decision) updateBudget();
+            }}
+          />
+        ) : (
+          <aside className="box lg:col-span-4 text-slate-500">
+            Ayrıntıları görmek için listeden bir abone seçin.
+          </aside>
+        )}
       </div>
     </section>
   );

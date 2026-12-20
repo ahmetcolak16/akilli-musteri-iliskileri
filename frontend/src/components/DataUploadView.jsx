@@ -1,9 +1,5 @@
 import { useRef, useState } from "react";
-import {
-  MOCK_IMPORT_SCENARIOS,
-  uploadCsvFile,
-  validateCsvFile,
-} from "../api/importsClient";
+import { uploadCsvFile, validateCsvFile } from "../api/importsClient";
 
 const sizeFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
 const sizeUnits = ["bayt", "KB", "MB", "GB", "TB", "PB"];
@@ -18,19 +14,9 @@ function formatSize(bytes) {
   return `${sizeFormat.format(value)} ${sizeUnits[unit]}`;
 }
 
-function isDemoModeEnabled() {
-  try {
-    return new URLSearchParams(window.location.search).get("demo") === "1";
-  } catch {
-    return false;
-  }
-}
-
-export default function DataUploadView() {
-  const isDemoMode = isDemoModeEnabled();
+export default function DataUploadView({ onImported }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [scenarioId, setScenarioId] = useState(MOCK_IMPORT_SCENARIOS[0].id);
   const [isUploading, setIsUploading] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
   const [statusVisible, setStatusVisible] = useState(false);
@@ -56,7 +42,10 @@ export default function DataUploadView() {
     if (isUploading || !files || !files.length) return;
 
     if (files.length > 1) {
-      announce("Lütfen tek bir dosya bırakın.", { visible: true, tone: "error" });
+      announce("Lütfen tek bir dosya bırakın.", {
+        visible: true,
+        tone: "error",
+      });
       return;
     }
 
@@ -139,13 +128,14 @@ export default function DataUploadView() {
     });
 
     try {
-      const response = await uploadCsvFile(selectedFile, { scenarioId });
+      const response = await uploadCsvFile(selectedFile);
       setUploadResponse(response);
+      if (response.ok) onImported(response.body.analysis_id);
 
       if (!response.ok) {
         announce(
           response.body?.message || "CSV dosyası doğrulamadan geçemedi.",
-          { visible: false, tone: "error" }
+          { visible: false, tone: "error" },
         );
       } else {
         const { imported_count: importedCount, rejected_count: rejectedCount } =
@@ -153,12 +143,12 @@ export default function DataUploadView() {
         if (importedCount === 0) {
           announce(
             "0 abone kaydedildi. Dosyada içe aktarılabilecek geçerli kayıt bulunamadı.",
-            { visible: false, tone: "error" }
+            { visible: false, tone: "error" },
           );
         } else if (rejectedCount > 0) {
           announce(
             `${importedCount} abone kaydedildi, ${rejectedCount} satır aktarılmadı.`,
-            { visible: false, tone: "info" }
+            { visible: false, tone: "info" },
           );
         } else {
           announce(`${importedCount} abone kaydedildi.`, {
@@ -277,36 +267,6 @@ export default function DataUploadView() {
                 </button>
               </div>
             </div>
-
-            {isDemoMode && (
-              <div
-                id="dataUploadDemoControls"
-                className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 text-xs text-slate-600"
-              >
-                <label
-                  htmlFor="mockScenarioSelect"
-                  className="font-medium text-slate-700"
-                >
-                  Örnek API yanıtı
-                </label>
-                <select
-                  id="mockScenarioSelect"
-                  value={scenarioId}
-                  disabled={isUploading}
-                  onChange={(event) => {
-                    setScenarioId(event.target.value);
-                    setUploadResponse(null);
-                  }}
-                  className="min-h-9 rounded-md border border-slate-200 bg-white py-1.5 pl-2.5 pr-8 text-xs text-slate-700 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {MOCK_IMPORT_SCENARIOS.map((scenario) => (
-                    <option key={scenario.id} value={scenario.id}>
-                      {scenario.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
           </>
         )}
       </div>
@@ -317,7 +277,7 @@ export default function DataUploadView() {
 }
 
 function UploadResultPanel({ response }) {
-  const { ok, status, isMock, body } = response;
+  const { ok, status, body } = response;
 
   if (!ok) {
     const missingColumns = Array.isArray(body?.missing_columns)
@@ -325,24 +285,10 @@ function UploadResultPanel({ response }) {
       : [];
 
     return (
-      <div
-        id="dataUploadResult"
-        className="mt-4 space-y-3"
-        aria-live="polite"
-      >
+      <div id="dataUploadResult" className="mt-4 space-y-3" aria-live="polite">
         <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-semibold">
-              Dosya reddedildi (HTTP {status})
-            </p>
-            {isMock && (
-              <span
-                data-mock-result-badge=""
-                className="rounded border border-rose-200 bg-white px-2 py-0.5 text-xs font-semibold text-rose-800"
-              >
-                Örnek sonuç
-              </span>
-            )}
+            <p className="font-semibold">Dosya reddedildi (HTTP {status})</p>
           </div>
           <p className="mt-1">
             {body?.message || "CSV dosyası doğrulamadan geçemedi."}
@@ -372,7 +318,9 @@ function UploadResultPanel({ response }) {
         >
           <p className="font-semibold text-slate-900">Analiz durumu</p>
           <p className="mt-1 text-slate-600">
-            Dosya reddedildiği için kayıt oluşturulmadı ve analiz başlatılmadı.
+            {status >= 500
+              ? "Sunucu işlemi doğrulayamadı."
+              : "Dosya reddedildi. Analiz başlatılmadı."}
           </p>
         </div>
       </div>
@@ -404,29 +352,16 @@ function UploadResultPanel({ response }) {
       rejectedCount > 0
         ? `0 abone kaydedildi, ${rejectedCount} satır aktarılmadı.`
         : "0 abone kaydedildi.";
-    summaryDetail =
-      "Dosyada içe aktarılabilecek geçerli kayıt bulunmadı.";
+    summaryDetail = "Dosyada içe aktarılabilecek geçerli kayıt bulunmadı.";
   }
-
-  const summaryBadgeClass = isZeroValid
-    ? "border-rose-200 bg-white text-rose-800"
-    : isPartial
-      ? "border-amber-200 bg-white text-amber-900"
-      : "border-emerald-200 bg-white text-emerald-800";
 
   return (
     <div id="dataUploadResult" className="mt-4 space-y-3" aria-live="polite">
-      <div className={`rounded-lg border px-4 py-3 text-sm ${summaryToneClass}`}>
+      <div
+        className={`rounded-lg border px-4 py-3 text-sm ${summaryToneClass}`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-semibold">{summaryHeading}</p>
-          {isMock && (
-            <span
-              data-mock-result-badge=""
-              className={`rounded border px-2 py-0.5 text-xs font-semibold ${summaryBadgeClass}`}
-            >
-              Örnek sonuç
-            </span>
-          )}
         </div>
         <p className="mt-1">{summaryDetail}</p>
       </div>
@@ -437,7 +372,7 @@ function UploadResultPanel({ response }) {
           className="rounded-lg border border-slate-200 bg-white overflow-hidden"
         >
           <div className="border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
-            Aktarılmayan satırlar ({rowErrors.length})
+            Aktarılmayan satırlar ({rejectedCount})
           </div>
           <ul className="divide-y divide-slate-200 text-sm">
             {rowErrors.map((err, index) => (
@@ -468,7 +403,7 @@ function UploadResultPanel({ response }) {
           </p>
         ) : (
           <p className="mt-1 text-slate-600">
-            Bu örnek yanıtta analiz durumu bilgisi yok.
+            Analiz #{body.analysis_id} kaydedildi.
           </p>
         )}
       </div>
