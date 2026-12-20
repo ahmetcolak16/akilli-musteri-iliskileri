@@ -1,0 +1,7 @@
+# Akıllı Müşteri İlişkileri - FastAPI arka ucu
+# Python 3.14.10 (İsterler Raporu Tablo 3)
+fastapi==0.163.1
+uvicorn==0.56.0
+python-multipart==0.0.34
+httpx==0.29.0
+pytest==9.2.0

@@ -1,0 +1,34 @@
+"""Akıllı Müşteri İlişkileri FastAPI uygulamasının giriş noktası."""
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.health import router as health_router
+from app.api.imports import router as imports_router
+from app.config import Settings, get_settings
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+
+    application = FastAPI(
+        title="Akıllı Müşteri İlişkileri API",
+        version="0.1.0",
+        description="Sentetik abone verilerini içe aktaran ve analiz sonuçlarını sunan arka uç.",
+    )
+
+    # Yalnızca yerel React geliştirme sunucusundan gelen tarayıcı isteklerine izin verilir.
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(settings.cors_origins),
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["*"],
+    )
+
+    application.include_router(health_router)
+    application.include_router(imports_router)
+    return application
+
+
+app = create_app()
