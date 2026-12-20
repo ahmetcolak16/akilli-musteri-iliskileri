@@ -49,6 +49,15 @@ class Settings:
     app_port: int
     cors_origins: tuple[str, ...]
     database_url: str | None
+    analyzer: str = "real"
+    """`real`: Alp Eren'in modeli, `fake`: model gerektirmeyen örnek sonuçlar."""
+
+
+def _read_analyzer() -> str:
+    value = os.environ.get("ANALYZER", "").strip().lower() or "real"
+    if value not in ("real", "fake"):
+        raise ValueError(f"ANALYZER yalnız 'real' ya da 'fake' olabilir (verilen: {value!r}).")
+    return value
 
 
 def read_settings() -> Settings:
@@ -59,6 +68,7 @@ def read_settings() -> Settings:
         app_port=int(os.environ.get("APP_PORT", "8000")),
         cors_origins=_split_csv(raw_origins) if raw_origins.strip() else DEFAULT_CORS_ORIGINS,
         database_url=os.environ.get("DATABASE_URL") or None,
+        analyzer=_read_analyzer(),
     )
 
 

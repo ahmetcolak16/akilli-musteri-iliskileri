@@ -13,6 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.repositories.memory import InMemorySubscriberRepository
+from tests.helpers import import_summary
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -25,14 +26,14 @@ def upload(client: TestClient, name: str):
 def test_valid_10(client: TestClient, repo: InMemorySubscriberRepository) -> None:
     response = upload(client, "valid_10.csv")
     assert response.status_code == 200
-    assert response.json() == {"imported_count": 10, "rejected_count": 0, "errors": []}
+    assert import_summary(response) == {"imported_count": 10, "rejected_count": 0, "errors": []}
     assert repo.count() == 10
 
 
 def test_missing_column(client: TestClient, repo: InMemorySubscriberRepository) -> None:
     response = upload(client, "missing_column.csv")
     assert response.status_code == 422
-    assert response.json() == {
+    assert import_summary(response) == {
         "code": "missing_required_columns",
         "message": "CSV dosyasında zorunlu sütun eksik.",
         "missing_columns": ["subscriber_id"],
@@ -43,7 +44,7 @@ def test_missing_column(client: TestClient, repo: InMemorySubscriberRepository) 
 def test_mixed_9_valid_1_invalid(client: TestClient, repo: InMemorySubscriberRepository) -> None:
     response = upload(client, "mixed_9_valid_1_invalid.csv")
     assert response.status_code == 200
-    assert response.json() == {
+    assert import_summary(response) == {
         "imported_count": 9,
         "rejected_count": 1,
         "errors": [{"row": 7, "message": "Geciken ödeme sayısı toplam ödeme sayısını aşamaz."}],
@@ -93,7 +94,7 @@ def test_duplicate_rows(client: TestClient, repo: InMemorySubscriberRepository) 
 def test_no_support_message(client: TestClient, repo: InMemorySubscriberRepository) -> None:
     response = upload(client, "no_support_message.csv")
     assert response.status_code == 200
-    assert response.json() == {"imported_count": 5, "rejected_count": 0, "errors": []}
+    assert import_summary(response) == {"imported_count": 5, "rejected_count": 0, "errors": []}
     stored = repo.get("NOMSG-001", date(2026, 12, 7))
     assert stored is not None and stored.latest_support_message is None
 
@@ -101,7 +102,7 @@ def test_no_support_message(client: TestClient, repo: InMemorySubscriberReposito
 def test_duplicate_column(client: TestClient, repo: InMemorySubscriberRepository) -> None:
     response = upload(client, "duplicate_column.csv")
     assert response.status_code == 422
-    assert response.json() == {
+    assert import_summary(response) == {
         "code": "duplicate_columns",
         "message": "CSV dosyasında aynı sütun başlığı birden fazla kez yer alıyor: subscriber_id. "
         "Her sütun yalnızca bir kez bulunmalıdır.",
@@ -113,7 +114,7 @@ def test_duplicate_column(client: TestClient, repo: InMemorySubscriberRepository
 def test_edge_values(client: TestClient, repo: InMemorySubscriberRepository) -> None:
     response = upload(client, "edge_values.csv")
     assert response.status_code == 200
-    assert response.json() == {
+    assert import_summary(response) == {
         "imported_count": 2,
         "rejected_count": 4,
         "errors": [

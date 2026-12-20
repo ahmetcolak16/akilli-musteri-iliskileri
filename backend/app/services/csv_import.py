@@ -54,6 +54,10 @@ INT32_MAX = 2_147_483_647
 if csv.field_size_limit() < MAX_CSV_BYTES:
     csv.field_size_limit(MAX_CSV_BYTES)
 
+# Veritabanındaki benzersizlik dizini yaklaşık 2700 bayttan uzun anahtarı alamaz ve tek satır
+# bütün yüklemeyi düşürür. 255 karakter UTF-8'de en çok 1020 bayttır.
+MAX_SUBSCRIBER_ID_LENGTH = 255
+
 _PLACEHOLDER = "?"  # şemanın çökmeden "geçersiz değer" diyeceği yer tutucu
 _UNEXPECTED_ROW_ERROR = "Satırdaki değerler doğrulanamadı; geçersiz karakter veya değer içeriyor."
 
@@ -146,6 +150,7 @@ def _harden_row(row: dict[str, str], line: int) -> tuple[list[RowError], dict[st
     tipli kayda dönüştürmek için de bu sözlük kullanılır:
     - NUL (\\x00) içeren hücre için hata eklenir; karakter çıkarılarak aynı hücre için
       ikinci bir biçim hatası üretilmesi önlenir.
+    - Veritabanı dizinine sığmayan uzunluktaki `subscriber_id` için hata eklenir.
     - ASCII dışı rakamlar (ör. '²', '١٢') yer tutucuyla değiştirilir; şema bunlar için
       "sıfır veya pozitif tam sayı olmalıdır" hatasını üretir.
     - Sayaçların baştaki sıfırları atılır ('0005' → '5'); böylece binlerce sıfırla
@@ -167,6 +172,11 @@ def _harden_row(row: dict[str, str], line: int) -> tuple[list[RowError], dict[st
                 )
             )
             safe[col] = value.replace(_NUL, "")
+
+    if len((safe.get("subscriber_id") or "").strip()) > MAX_SUBSCRIBER_ID_LENGTH:
+        errors.append(
+            RowError(line, f"subscriber_id en fazla {MAX_SUBSCRIBER_ID_LENGTH} karakter olabilir.")
+        )
 
     for col in INTEGER_COLUMNS:
         text = (safe.get(col) or "").strip()

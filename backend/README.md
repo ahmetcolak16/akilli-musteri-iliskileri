@@ -1,10 +1,25 @@
 # Akıllı Müşteri İlişkileri: FastAPI arka ucu
 
-Sorumlu: Abdulsamet Pamuk · Görev Planı §4 · İsterler §4.1 (FR-001–FR-007, FR-052), NFR-011
+Sorumlu: Abdulsamet Pamuk · Görev Planı §4 · İsterler §4.1–4.2 (FR-001–FR-007, FR-014, FR-016, FR-052), NFR-011, NFR-014, NFR-015
 
-Bu klasör şu an **CSV içe aktarma** uç noktasını içerir: `POST /api/imports`.
-Kayıtlar şimdilik **bellekte** tutulur (Görev Planı §4 adım 4'teki test bileşeni).
-Sunucu yeniden başlatılınca kayıtlar silinir. PostgreSQL bağlantısı Talha'nın şeması hazır olunca eklenecek.
+Bu klasör şu an iki uç nokta içerir:
+- `POST /api/imports`: CSV içe aktarma. En az bir kayıt yazılırsa analiz arka planda başlar.
+- `GET /api/analyses/{analysis_id}`: analizin durumu (`pending | running | completed | completed_with_errors | failed`).
+
+Yanıtlar ortak ekip sözleşmesine (1.2 taslağı, `tests/contract/hedef_openapi.json`) uyar.
+
+Analizi Alp Eren'in `ml.analyzer.SubscriberAnalyzer` sınıfı yapar (churn, sadakat, Laya, öneri).
+Kurulumu aşağıda, "Gerçek analiz modeli" başlığındadır.
+
+Kayıtların nereye yazıldığını `backend/.env` içindeki `DATABASE_URL` belirler:
+
+| `DATABASE_URL` | Kayıtlar | Analiz |
+|---|---|---|
+| Tanımlı | PostgreSQL'de kalıcı. Aboneler, analiz ve aralarındaki bağlantılar tek işlemde yazılır | Sonuçlar, değerlendirilen seçenekler ve öneriler tek işlemde yazılır |
+| Tanımlı değil | Bellekte; sunucu kapanınca silinir | Yalnız analizin durumu tutulur |
+
+Sunucu açılırken hangisini kullandığını pencereye yazar. Önceki kapanışta yarıda kalan analizleri de
+`failed` yapar; aynı veritabanını kullanan başka bir sunucu açıksa bu temizliği atlar.
 
 CSV kuralları Alp Eren'in `ml/schema.py` modülünden alınır. Kurallar tek yerde tutulur.
 
@@ -18,8 +33,42 @@ PowerShell'de depo kök klasöründen:
 cd backend
 py -3.14 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-Copy-Item .env.example .env      # isteğe bağlı; varsayılanlar zaten çalışır
+Copy-Item .env.example .env      # isteğe bağlı; PostgreSQL olmadan da çalışır
 ```
+
+### PostgreSQL bağlantısı
+
+1. Talha'nın `database/README.md` adımlarıyla şemayı kurun (`01_schema.sql`, `02_app_role.sql`, `V001`–`V005`).
+2. `akilli_musteri_app` parolasını `%APPDATA%\postgresql\pgpass.conf` dosyasına ekleyin:
+   `127.0.0.1:5432:*:akilli_musteri_app:PAROLA`. Parola `.env` dosyasına ya da Git'e yazılmaz.
+3. `.env` içindeki `DATABASE_URL` satırının başındaki `#` işaretini kaldırın.
+
+Backend `PGPASSWORD` ortam değişkenini kullanmaz; başka projeden kalan değer bağlantıyı bozmaz.
+Veritabanı kapalıysa sunucu yine açılır, yükleme 5 saniye sonra 503 `storage_error` döner.
+
+### Gerçek analiz modeli
+
+`ml/analyzer.py` Alp'in `feat/ml-analysis` dalındadır; bu dal birleşmeden gerçek analiz çalışmaz.
+Churn model dosyası Git'te tutulmaz, her bilgisayarda bir kez eğitilir. Depo kök klasöründen:
+
+```powershell
+backend\.venv\Scripts\python -m pip install -r ml\requirements.txt   # yaklaşık 1,3 GB
+backend\.venv\Scripts\python -m ml.generate_data --seed 42
+backend\.venv\Scripts\python -m ml.train_churn
+```
+
+Laya modeli (yaklaşık 680 MB) ilk destek mesajında Hugging Face'ten indirilir. Sonraki
+analizlerde internet gerekmez. Sunucu açıldıktan sonraki ilk analiz, Laya belleğe yüklendiği
+için birkaç saniye uzun sürer.
+
+Analizörü `.env` içindeki `ANALYZER` seçer:
+
+| `ANALYZER` | Davranış |
+|---|---|
+| `real` (varsayılan) | Gerçek model. Yüklenemezse **sahteye geçilmez**: sunucu açılır, kayıtlar saklanır, yeni analizler `failed` olur. Nedeni sunucu penceresinde yazar. |
+| `fake` | Model gerektirmeyen örnek sonuçlar; yalnız geliştirme içindir. Sunucu açılırken uyarı verir. |
+
+Yalnız Laya çalışmazsa churn, sadakat ve öneriler yine kaydedilir; durum `completed_with_errors` olur.
 
 ## Çalıştırma
 
@@ -41,6 +90,13 @@ cd backend
 .venv\Scripts\python -m pytest -q
 ```
 
+`tests/db/` gerçek PostgreSQL ister ve `.env` içindeki `TEST_DATABASE_URL` ile çalışır. Adres tanımlı
+değilse bu testler atlanır (`skipped`). Veritabanı adı `_test` ile bitmiyorsa çalışmayı reddeder. Bu testler
+kayıt silmez; her çalıştırma test veritabanına kendine özgü kimliklerle yeni kayıt ekler.
+
+Testler sahte analizörle çalışır. `tests/ml/` gerçek modeli dener; model, ML paketleri ya da Laya
+bilgisayarda yoksa atlanır. Test sırasında model indirilmez.
+
 Doğrulama servisi arayüz ve HTTP olmadan da denenebilir (NFR-018):
 
 ```powershell
@@ -52,9 +108,11 @@ Doğrulama servisi arayüz ve HTTP olmadan da denenebilir (NFR-018):
 - İstek: `multipart/form-data`, dosya alanının adı **`file`**, uzantı `.csv`, UTF-8, en fazla 10.000.000 bayt.
 - Satır numaraları dosyadaki fiziksel satırdır: başlık **1**, ilk veri satırı **2**.
 - `imported_count` yalnızca depoya başarıyla yazılan satırları sayar. Dosya bütünüyle reddedilirse hiçbir kayıt oluşmaz.
+- En az bir kayıt yazıldıysa **`analysis_id`** sayı metni olarak döner (ör. `"1"`) ve analiz arka planda başlar. Yanıt analizin bitmesini beklemez. Hiç kayıt yazılmadıysa (tamamı hatalı ya da tamamı yinelenen) değer **`null`** olur ve analiz başlamaz. Analiz yalnızca bu yüklemede yeni yazılan kayıtları kapsar.
 - Aynı `subscriber_id` + `snapshot_date` daha önce yüklendiyse önceki kayıt korunur, yeni satır reddedilir.
 - Sayaç sütunları (`logins_last_30d` vb.) yalnızca ASCII rakamlardan oluşan, 0 ile 2.147.483.647 (PostgreSQL INTEGER) arasındaki tam sayılardır. ASCII dışı rakam (`²`, `١٢`), aşırı uzun sayı veya taşan tarih yalnızca o satırı reddeder; sunucu 500 dönmez.
 - Baştaki sıfırlar atılır (`0005` → 5); binlerce sıfırla başlayan değer de böyle doğrulanır.
+- `subscriber_id` en fazla 255 karakterdir. Veritabanındaki benzersizlik dizini çok uzun kimliği alamaz ve tek satır bütün yüklemeyi düşürürdü.
 - Herhangi bir hücrede NUL (`\x00`) karakteri varsa satır reddedilir, çünkü PostgreSQL metin alanları bu karakteri saklayamaz.
 - Başlık satırında adı boş ya da yalnızca boşluktan oluşan sütun varsa dosya bütünüyle reddedilir.
 - Bütün hücreleri boş olan satırlar (ör. `,,,,`) ve veri satırları arasındaki boş satırlar hatalı satır olarak bildirilir. Yalnızca dosya sonundaki boş satırlar yok sayılır.
@@ -69,8 +127,10 @@ Doğrulama servisi arayüz ve HTTP olmadan da denenebilir (NFR-018):
 | UTF-8 değil, CSV olarak okunamıyor veya `.csv` değil | 422 | `invalid_csv` |
 | Eğitim etiketi `churned_next_30d` sütunu var | 422 | `unexpected_label_column` |
 | `file` alanı gönderilmedi | 422 | `file_required` |
+| `file` alanında dosya yerine metin var ya da istek gövdesi okunamadı | 422 | `validation_error` |
 | 10 MB sınırı aşıldı | 413 | `file_too_large` |
 | Kayıtlar depoya yazılamadı | 503 | `storage_error` |
+| Beklenmeyen hata (ayrıntı yalnızca sunucu günlüğünde) | 500 | `internal_error` |
 
 ### Örnek istekler ve yanıtlar
 
@@ -85,8 +145,10 @@ curl.exe -s -F "file=@tests\fixtures\valid_10.csv" http://127.0.0.1:8000/api/imp
 
 ```json
 HTTP 200
-{"imported_count": 10, "rejected_count": 0, "errors": []}
+{"imported_count": 10, "rejected_count": 0, "errors": [], "analysis_id": "1"}
 ```
+
+`analysis_id` her yüklemede farklıdır. Metin olarak taşınır; React'te sayıya çevrilmemelidir.
 
 **2. Zorunlu sütunu eksik dosya**
 
@@ -116,7 +178,8 @@ HTTP 200
   "rejected_count": 1,
   "errors": [
     {"row": 7, "message": "Geciken ödeme sayısı toplam ödeme sayısını aşamaz."}
-  ]
+  ],
+  "analysis_id": "2"
 }
 ```
 
@@ -128,6 +191,7 @@ HTTP 422  {"code": "empty_column_headers", "message": "CSV başlık satırında 
 HTTP 422  {"code": "empty_csv", "message": "CSV dosyasında içe aktarılabilecek veri satırı bulunmuyor."}
 HTTP 422  {"code": "invalid_csv", "message": "CSV dosyası UTF-8 kodlamasıyla okunamadı. Dosyayı UTF-8 olarak kaydedip tekrar deneyin."}
 HTTP 422  {"code": "file_required", "message": "Yüklenecek bir CSV dosyası seçin (form alanı: file)."}
+HTTP 422  {"code": "validation_error", "message": "Gönderilen alanlar geçersiz."}
 HTTP 413  {"code": "file_too_large", "message": "CSV dosyası en fazla 10 MB olabilir."}
 ```
 
@@ -140,9 +204,60 @@ HTTP 200
   "rejected_count": 10,
   "errors": [
     {"row": 2, "message": "Yinelenen kayıt: VAL-001 abonesinin 2026-12-07 tarihli kaydı sistemde zaten var. Önceki kayıt korundu."}
-  ]
+  ],
+  "analysis_id": null
 }
 ```
+
+## GET /api/analyses/{analysis_id}
+
+Yükleme yanıtındaki `analysis_id` ile analizin durumu sorgulanır. Ön yüz bu adresi birkaç saniyede
+bir çağırır, `status` artık `pending` ya da `running` değilse izlemeyi bırakır (NFR-014).
+
+| `status` | Anlamı |
+|---|---|
+| `pending` | İş oluşturuldu, henüz başlamadı. |
+| `running` | Analiz sürüyor. |
+| `completed` | Bütün kayıtlar için sonuç üretildi. |
+| `completed_with_errors` | Bütün kayıtlar işlendi, bazılarında churn, sadakat ya da Laya sonuç üretemedi. Kaç abone olduğu `error_message` içinde yazar. Destek mesajının olmaması hata sayılmaz. |
+| `failed` | Analiz yarıda kaldı. **Hiçbir sonuç saklanmaz**, nedeni `error_message` verir. Yüklenen kayıtlar silinmez (NFR-015). |
+
+`resources` analizin bütçe ve destek kapasitesidir: kalan = başlangıç - ayrılan - tüketilen.
+PostgreSQL'de bu sayaçları yalnız Talha'nın tetikleyicileri değiştirir. Bellek deposu kaynak ayırmaz.
+
+```powershell
+curl.exe -s http://127.0.0.1:8000/api/analyses/1
+```
+
+```json
+HTTP 200
+{
+  "analysis_id": "1",
+  "status": "completed",
+  "started_at": "2026-12-19T11:20:15.223984Z",
+  "completed_at": "2026-12-19T11:20:15.224780Z",
+  "analyzed_subscriber_count": 9,
+  "error_message": null,
+  "resources": {
+    "initial_budget_try": 2500.0,
+    "initial_support_slots": 15,
+    "reserved_budget_try": 179.7,
+    "reserved_support_slots": 2,
+    "consumed_budget_try": 0.0,
+    "consumed_support_slots": 0,
+    "remaining_budget_try": 2320.3,
+    "remaining_support_slots": 13
+  }
+}
+```
+
+```json
+HTTP 404  {"code": "analysis_not_found", "message": "İstenen analiz bulunamadı."}
+HTTP 422  {"code": "validation_error", "message": "Gönderilen alanlar geçersiz."}
+```
+
+Kimlik sayı değilse 422, sayı ama böyle bir analiz yoksa 404 döner. PostgreSQL'de numaralar
+sunucu kapansa da sürer; bellek deposunda yeniden 1'den başlar.
 
 ## Klasör yapısı
 
@@ -151,14 +266,27 @@ backend/
   app/
     main.py               uygulama ve CORS ayarı
     config.py             .env / ortam değişkenleri (NFR-022)
-    dependencies.py       depo bağımlılığı (Faz C'de PostgreSQL'e geçecek)
-    api/                  HTTP uç noktaları (health, imports)
+    dependencies.py       depo, analiz kaydı ve analizör bağımlılıkları
+    db.py                 PostgreSQL bağlantı havuzu
+    api/                  HTTP uç noktaları (health, imports, analyses)
+      schemas.py          sözleşmedeki yanıt modelleri
+      errors.py           ortak hata biçimi
     services/
       csv_import.py       dosya ve satır doğrulama, tipli kayda dönüşüm
       importer.py         doğrula → kaydet → özetle akışı
+      analyzer.py         Analyzer arayüzü ve FakeAnalyzer
+      real_analyzer.py    Alp'in SubscriberAnalyzer sınıfını yükler ve bağlar
+      analysis_jobs.py    analiz işini çalıştırma ve sonucu doğrulama
+      mapping.py          analizör çıktısını tablo alanlarına çevirme
     repositories/
       base.py             depo arayüzü
-      memory.py           bellek içi depo
+      postgres_imports.py yüklemeyi PostgreSQL'e tek işlemde yazar
+      postgres_analyses.py analiz durumunu okur, sonuçları tek işlemde yazar
+      memory.py           bellek içi abone deposu
+      analysis_jobs.py    bellek içi analiz iş kaydı
   tests/
-    fixtures/             senaryo CSV'leri ve üretim betiği
+    db/                   gerçek PostgreSQL testleri
+    ml/                   eğitilmiş model ve Laya ile uçtan uca testler
+    contract/             ortak ekip sözleşmesi (paketten kopya)
+    fixtures/             senaryo CSV'leri, üretim betiği ve Alp'in örnek çıktıları
 ```
