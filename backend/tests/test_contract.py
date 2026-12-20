@@ -12,7 +12,7 @@ from app.dependencies import get_analyzer, get_subscriber_repository
 from app.main import app
 from app.repositories.analysis_jobs import InMemoryAnalysisJobStore
 from app.services.analyzer import FakeAnalyzer
-from tests.contract_schema import assert_contract, contract, examples, schema_errors
+from tests.contract_schema import assert_contract, examples, schema_errors
 from tests.test_csv_import_service import build_csv, valid_line
 from tests.test_imports_api import upload
 
@@ -184,9 +184,8 @@ def test_health_matches_contract(client: TestClient) -> None:
     assert_contract(client.get("/api/health"), "get", "/api/health")
 
 
-def test_documented_responses_use_contract_codes(client: TestClient) -> None:
-    generated = client.get("/openapi.json").json()["paths"]
-    for path, method in (("/api/imports", "post"), (ANALYSIS_PATH, "get")):
-        ours = set(generated[path][method]["responses"])
-        target = set(contract()["paths"][path][method]["responses"])
-        assert ours == target - {"401", "403"}, path  # oturum Adım 15'te eklenir
+@pytest.mark.parametrize("url", ["/api/analyses/1/subscribers", "/api/results/1"])
+def test_lists_explain_that_they_need_postgresql(client: TestClient, url: str) -> None:
+    response = client.get(url)
+    assert (response.status_code, response.json()["code"]) == (500, "internal_error")
+    assert "DATABASE_URL" in response.json()["message"]

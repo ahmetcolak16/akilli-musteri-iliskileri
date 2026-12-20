@@ -26,7 +26,10 @@ class ImportOutcome:
 
 
 def run_import(
-    data: bytes, repository: SubscriberRepository, analyzer_info: AnalyzerInfo
+    data: bytes,
+    repository: SubscriberRepository,
+    analyzer_info: AnalyzerInfo,
+    user_id: int | None = None,
 ) -> ImportOutcome:
     validation = parse_and_validate(data)
     if validation.file_error is not None:
@@ -38,7 +41,7 @@ def run_import(
     analysis_id: str | None = None
 
     if validation.valid_records:
-        run = NewRun.for_analyzer(hashlib.sha256(data).hexdigest(), analyzer_info)
+        run = NewRun.for_analyzer(hashlib.sha256(data).hexdigest(), analyzer_info, user_id)
         result = repository.save_import(validation.valid_records, run)
         imported_count = len(result.saved)
         analysis_id = result.analysis_id

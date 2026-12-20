@@ -48,7 +48,9 @@ class NewRun:
     initiated_by_user_id: int | None = None
 
     @classmethod
-    def for_analyzer(cls, dataset_snapshot_id: str, info: AnalyzerInfo) -> NewRun:
+    def for_analyzer(
+        cls, dataset_snapshot_id: str, info: AnalyzerInfo, initiated_by_user_id: int | None = None
+    ) -> NewRun:
         return cls(
             dataset_snapshot_id=dataset_snapshot_id,
             churn_model_name=info.churn_model_name,
@@ -56,6 +58,7 @@ class NewRun:
             laya_model_version=info.laya_model_version,
             selection_algorithm_name=info.selection_algorithm_name,
             selection_algorithm_version=info.selection_algorithm_version,
+            initiated_by_user_id=initiated_by_user_id,
         )
 
 
@@ -99,10 +102,125 @@ class AnalysisStore(Protocol):
         ...
 
 
+@dataclass(frozen=True)
+class ResultQuery:
+    """Abone listesinin filtreleri. None olan filtre uygulanmaz."""
+
+    page: int = 1
+    page_size: int = 20
+    sort: str = "risk_desc"
+    search: str | None = None
+    risk_level: str | None = None
+    review_status: str | None = None
+    decision: str | None = None
+    """`undecided`: karar yok. Teklif çıkmayan aboneler de buna girer."""
+    category: str | None = None
+    cancellation_intent: bool | None = None
+    last_login_days: int | None = None
+    """Son giriş, kayıt gününden en çok bu kadar gün önce olmalıdır."""
+
+
+@dataclass(frozen=True)
+class ResultPage:
+    rows: list[dict[str, Any]]
+    total: int
+
+
+class ResultStore(Protocol):
+    """Tamamlanmış analizlerin sonuçları."""
+
+    def list_results(self, analysis_id: str, query: ResultQuery) -> ResultPage: ...
+
+    def get_result(self, result_id: str) -> dict[str, Any] | None: ...
+
+    def mark_reviewed(self, result_id: str, user_id: int) -> dict[str, Any] | None:
+        """İlk incelemeyi kaydeder, tekrarında onu döndürür. Sonuç yoksa None."""
+        ...
+
+
+ADMIN_ROLE = "Sistem Yöneticisi"
+OFFICER_ROLE = "Müşteri İlişkileri Yetkilisi"
+
+
+@dataclass(frozen=True)
+class UserAccount:
+    user_id: int
+    username: str
+    display_name: str
+    role: str
+    status: str
+    is_protected: bool
+    password_hash: str = field(repr=False)
+
+
+class UserStore(Protocol):
+    """Hesaplar ve `system_settings` içindeki yönetici ayarları."""
+
+    def find(self, username: str) -> UserAccount | None: ...
+
+    def load_for_session(self, user_id: int) -> tuple[UserAccount, int] | None:
+        """Hesabın şu anki durumu ve ayarlardaki oturum süresi (dakika)."""
+        ...
+
+    def set_password(self, username: str, password_hash: str) -> bool: ...
+
+    def list_users(self, page: int, page_size: int) -> tuple[list[UserAccount], int]:
+        """Sayfadaki hesaplar ve toplam hesap sayısı."""
+        ...
+
+    def set_status(self, user_id: str, status: str) -> UserAccount | None:
+        """Hesabın son hali. Korumalı hesap değiştirilmeden döner; hesap yoksa None."""
+        ...
+
+    def read_settings(self) -> dict[str, Any]: ...
+
+    def save_settings(
+        self, session_timeout_minutes: int, notifications_enabled: bool, user_id: int
+    ) -> dict[str, Any]: ...
+
+
+class DecisionRefused(Exception):
+    """Öneri karara uygun değil. `code`, ortak sözleşmedeki hata kodudur."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+class DecisionStore(Protocol):
+    def decide(self, recommendation_id: str, user_id: int, decision: str) -> dict[str, Any]:
+        """Kararı ve onayda takibi birlikte yazar. Öneri uygun değilse `DecisionRefused`."""
+        ...
+
+    def list_outcomes(
+        self, analysis_id: str, status: str | None, page: int, page_size: int
+    ) -> tuple[list[dict[str, Any]], dict[str, int]]:
+        """Onaylı takiplerin istenen sayfası ve duruma göre sayıları.
+
+        Sayılar filtreden ve sayfadan bağımsızdır; üç durum da her zaman bulunur.
+        """
+        ...
+
+
 class SubscriberRepository(Protocol):
     @property
     def analyses(self) -> AnalysisStore:
         """Bu deponun açtığı analizlerin durumu."""
+        ...
+
+    @property
+    def results(self) -> ResultStore | None:
+        """Bellek deposu sonuçları tutmaz; orada None olur."""
+        ...
+
+    @property
+    def users(self) -> UserStore | None:
+        """Bellek deposunda hesap yoktur; orada None olur."""
+        ...
+
+    @property
+    def decisions(self) -> DecisionStore | None:
+        """Bellek deposunda öneri kaydı yoktur; orada None olur."""
         ...
 
     def save_import(self, records: Sequence[SubscriberRecord], run: NewRun) -> ImportSaveResult: ...

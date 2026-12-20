@@ -7,9 +7,12 @@ from typing import Any
 
 import httpx
 
-from app.repositories.base import SavedRecord
+from app.repositories.base import SavedRecord, UserAccount
 from app.services.csv_import import SubscriberRecord
 from tests.contract_schema import assert_contract
+
+# Oturumu sınamayan testlerde isteği yapan kullanıcı.
+TEST_USER = UserAccount(1, "deneme", "Deneme", "Müşteri İlişkileri Yetkilisi", "active", False, "")
 
 
 def as_scope(records: Sequence[SubscriberRecord]) -> list[SavedRecord]:

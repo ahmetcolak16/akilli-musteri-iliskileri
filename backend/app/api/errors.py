@@ -32,7 +32,10 @@ class ApiError(Exception):
 def error_responses(*statuses: int) -> dict[int | str, dict[str, Any]]:
     """Uç noktanın OpenAPI belgesine ortak hata gövdesini ekler."""
     descriptions = {
+        401: "Oturum yok, geçersiz ya da süresi dolmuş.",
+        403: "Yetki yok.",
         404: "Kayıt bulunamadı.",
+        409: "Kaydın durumu bu işleme uygun değil.",
         413: "Dosya 10 MB sınırını aşıyor.",
         422: "Geçersiz girdi.",
         500: "Beklenmeyen hata.",

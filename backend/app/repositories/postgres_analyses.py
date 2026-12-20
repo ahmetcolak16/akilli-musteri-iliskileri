@@ -17,6 +17,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
+from app.db import record_id
 from app.repositories.analysis_jobs import (
     AnalysisJob,
     AnalysisStatus,
@@ -38,15 +39,17 @@ logger = logging.getLogger(__name__)
 
 # Çalışan sunucunun tuttuğu PostgreSQL danışma kilidi; bağlantı kapanınca kendiliğinden bırakılır.
 _SERVER_LOCK_ID = 31512
+# Yeni analiz eski önerileri kapatırken kararlar bekler. İkisi öneri, analiz ve ayar satırlarını
+# farklı sırada kilitler; bu kilit olmazsa PostgreSQL birini düşürür ve analiz `failed` olabilir.
+OFFERS_LOCK_ID = 31513
 
-# numeric: bigint sınırını aşan kimlik hata vermez, yalnızca bulunamaz.
 _SELECT_RUN = """
 SELECT status, started_at, completed_at, analyzed_subscriber_count, error_message,
        initial_budget_try, initial_support_slots, reserved_budget_try, reserved_support_slots,
        consumed_budget_try, consumed_support_slots,
        (SELECT count(*) FROM analysis_run_subscribers WHERE analysis_run_id = r.id) AS scope_size
 FROM analysis_runs r
-WHERE id = %s::numeric
+WHERE id = %s
 """
 
 _SELECT_SCOPE = """
@@ -125,7 +128,7 @@ class PostgresAnalysisStore:
 
     def get(self, analysis_id: str) -> AnalysisJob | None:
         with self._cursor("analiz durumu okunamadı") as cursor:
-            row = cursor.execute(_SELECT_RUN, (analysis_id,)).fetchone()
+            row = cursor.execute(_SELECT_RUN, (record_id(analysis_id),)).fetchone()
         if row is None:
             return None
         return AnalysisJob(
@@ -187,6 +190,7 @@ class PostgresAnalysisStore:
                 (run_id,),
             )
             candidate_ids = {(r["subscriber_record_id"], r["offer_code"]): r["id"] for r in cursor}
+            cursor.execute("SELECT pg_advisory_xact_lock(%s)", (OFFERS_LOCK_ID,))
             _insert_many(
                 cursor,
                 "intervention_recommendations",

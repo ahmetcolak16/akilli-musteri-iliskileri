@@ -14,16 +14,18 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
-from app.dependencies import get_subscriber_repository
+from app.dependencies import current_user, get_subscriber_repository
 from app.main import app
 from app.repositories.analysis_jobs import InMemoryAnalysisJobStore
 from app.repositories.memory import InMemorySubscriberRepository
+from tests.helpers import TEST_USER
 
 
 @pytest.fixture
 def repo() -> Iterator[InMemorySubscriberRepository]:
     repository = InMemorySubscriberRepository()
     app.dependency_overrides[get_subscriber_repository] = lambda: repository
+    app.dependency_overrides[current_user] = lambda: TEST_USER  # giriş testleri: tests/db/test_session_and_review.py
     yield repository
     app.dependency_overrides.clear()
 

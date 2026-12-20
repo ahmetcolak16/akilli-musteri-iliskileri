@@ -27,8 +27,8 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, UploadFile
 
 from app.api.errors import ApiError, error_responses
 from app.api.schemas import ImportOut, RowErrorOut
-from app.dependencies import get_analyzer, get_subscriber_repository
-from app.repositories.base import RepositoryError, SubscriberRepository
+from app.dependencies import current_user, get_analyzer, get_subscriber_repository
+from app.repositories.base import RepositoryError, SubscriberRepository, UserAccount
 from app.services.analysis_jobs import run_analysis_job
 from app.services.analyzer import Analyzer
 from app.services.csv_import import (
@@ -66,13 +66,16 @@ def _api_error(error: FileError) -> ApiError:
     "/imports",
     response_model=ImportOut,
     summary="Sentetik abone CSV dosyasını içe aktar",
-    responses=error_responses(413, 422, 500, 503),
+    responses=error_responses(401, 403, 413, 422, 500, 503),
+    # Dosya belgede zorunludur; eksikse FastAPI yerine biz `file_required` döneriz.
+    openapi_extra={"requestBody": {"required": True}},
 )
 def import_subscribers(
     background_tasks: BackgroundTasks,
     file: UploadFile | None = File(default=None, description="UTF-8, virgülle ayrılmış .csv dosyası"),
     repository: SubscriberRepository = Depends(get_subscriber_repository),
     analyzer: Analyzer = Depends(get_analyzer),
+    user: UserAccount = Depends(current_user),
 ) -> ImportOut:
     if file is None:
         raise _api_error(
@@ -89,7 +92,7 @@ def import_subscribers(
     data = file.file.read(MAX_CSV_BYTES + 1)
 
     try:
-        outcome = run_import(data, repository, analyzer.info)
+        outcome = run_import(data, repository, analyzer.info, user.user_id)
     except RepositoryError as exc:
         raise _api_error(
             FileError(

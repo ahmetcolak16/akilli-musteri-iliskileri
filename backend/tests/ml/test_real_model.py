@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 from collections import Counter
 from collections.abc import Iterator
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,7 @@ from tests.db.test_postgres_analyses import (  # noqa: F401
     rows,
     run_and_get,
 )
+from tests.db.test_postgres_results import get_detail, get_list
 
 MIXED_CSV = FIXTURES / "mixed_9_valid_1_invalid.csv"
 
@@ -96,3 +98,23 @@ def test_model_and_database_use_the_same_limits(without_laya: RealAnalyzer) -> N
     limits = ScenarioConstraints()
     assert limits.max_budget_try == DEFAULT_BUDGET_TRY
     assert limits.max_support_slots == DEFAULT_SUPPORT_SLOTS
+
+
+def test_usage_summary_is_the_same_sentence_as_the_model(model_ready: None) -> None:
+    """Cümlenin sütunu yok; detay yanıtında yeniden kurulur. Alp metni değiştirirse bu test uyarır."""
+    from app.services.mapping import _usage_summary
+    from ml.loyalty import compute_usage_continuity
+
+    for last, previous, minutes in [(0, 9, 0), (0, 0, 0), (6, 0, 110), (2, 16, 25), (9, 7, 300), (5, 5, 1)]:
+        expected = compute_usage_continuity(last, previous, minutes, date(2026, 12, 7), None)["summary"]
+        assert _usage_summary(last, previous, minutes) == expected
+
+
+def test_list_and_detail_with_real_models_match_the_contract(
+    client: TestClient, with_laya: RealAnalyzer, uid: str  # noqa: F811
+) -> None:
+    analysis_id = analyze(client, with_laya, DEMO_CSV, uid)["analysis_id"]
+    items = get_list(client, analysis_id)["items"]
+    assert len(items) == 18
+    for item in items:
+        assert get_detail(client, item["analysis_result_id"])["subscriber_id"] == item["subscriber_id"]
