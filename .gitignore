@@ -15,3 +15,6 @@ ml/artifacts/*.joblib
 .env
 .env.*
 !.env.example
+
+# Local application runtime
+.runtime/
