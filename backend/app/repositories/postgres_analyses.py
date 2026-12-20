@@ -149,6 +149,17 @@ class PostgresAnalysisStore:
             ),
         )
 
+    def get_latest(self) -> AnalysisJob | None:
+        with self._cursor("son analiz okunamadı") as cursor:
+            row = cursor.execute(
+                "SELECT id FROM analysis_runs ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        return self.get(str(row["id"]))
+
     def load_scope(self, analysis_id: str) -> list[SavedRecord]:
         """Yalnız bu yüklemede kabul edilen kayıtlar, dosyadaki sırayla."""
         with self._cursor("analiz kapsamı okunamadı") as cursor:

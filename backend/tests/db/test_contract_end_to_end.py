@@ -174,3 +174,28 @@ def test_every_error_code_in_the_contract_really_occurs(
 
     assert len(ERRORS) == 25
     assert seen == ERRORS
+
+def test_latest_analysis_shared_across_roles(new_client: NewClient, new_user: NewUser, uid: str) -> None:
+    admin, officer = new_client(), new_client()
+    path = "/api/analyses/latest"
+    assert call(officer, "get", path).status_code == 401
+
+    for client, username in (
+        (admin, new_user("yonetici", role=ADMIN)),
+        (officer, new_user("yetkili")),
+    ):
+        assert call(client, "post", "/api/session", json={
+            "username": username, "password": PASSWORD,
+        }).is_success
+
+    data = prefixed(MIXED_CSV, uid)
+    run = call(admin, "post", "/api/imports", **csv_file(data)).json()["analysis_id"]
+    assert run
+    for client in (admin, officer):
+        response = call(client, "get", path)
+        assert response.status_code == 200
+        assert response.json() == {"analysis_id": run}
+
+    duplicate = call(officer, "post", "/api/imports", **csv_file(data)).json()
+    assert duplicate["analysis_id"] is None
+    assert call(officer, "get", path).json() == {"analysis_id": run}

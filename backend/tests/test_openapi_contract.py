@@ -48,9 +48,9 @@ def body_fields(content: dict[str, Any], document: dict[str, Any]) -> dict[str, 
     return {media: fields(value["schema"], document) for media, value in content.items()}
 
 
-def test_all_fifteen_operations_exist_and_nothing_else() -> None:
+def test_all_sixteen_operations_exist_and_nothing_else() -> None:
     generated = {(method, path) for path, methods in GENERATED["paths"].items() for method in methods}
-    assert len(OPERATIONS) == 15
+    assert len(OPERATIONS) == 16
     assert generated == set(OPERATIONS)
 
 

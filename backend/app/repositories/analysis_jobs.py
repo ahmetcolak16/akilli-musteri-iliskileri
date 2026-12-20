@@ -119,6 +119,14 @@ class InMemoryAnalysisJobStore:
         with self._lock:
             return self._jobs.get(analysis_id)
 
+    def get_latest(self) -> AnalysisJob | None:
+        with self._lock:
+            if not self._jobs:
+                return None
+
+            latest_id = max(self._jobs, key=int)
+            return self._jobs[latest_id]
+
     def _update(self, analysis_id: str, **changes: Any) -> AnalysisJob:
         with self._lock:
             job = replace(self._jobs[analysis_id], **changes)

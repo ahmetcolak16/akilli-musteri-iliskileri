@@ -18,6 +18,7 @@ Bilinmeyen kimlik 404 `analysis_not_found`, sayı olmayan kimlik 422 `validation
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends
+from pydantic import BaseModel
 
 from app.api.errors import ApiError, error_responses
 from app.api.schemas import AnalysisIdPath, AnalysisOut, ResourcesOut
@@ -26,6 +27,23 @@ from app.repositories.base import AnalysisStore
 
 router = APIRouter(prefix="/api", tags=["analiz"])
 
+class LatestAnalysisOut(BaseModel):
+    analysis_id: str | None
+
+
+@router.get(
+    "/analyses/latest",
+    response_model=LatestAnalysisOut,
+    summary="Son oluşturulan analiz",
+    responses=error_responses(401, 403, 500),
+)
+def get_latest_analysis(
+    store: AnalysisStore = Depends(get_analysis_job_store),
+) -> dict[str, str | None]:
+    job = store.get_latest()
+    return {
+        "analysis_id": job.analysis_id if job else None
+    }
 
 @router.get(
     "/analyses/{analysis_id}",

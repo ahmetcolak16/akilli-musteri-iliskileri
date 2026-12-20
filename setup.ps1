@@ -1,5 +1,7 @@
-param(
-    [switch]$SkipML
+﻿param(
+    [switch]$SkipML,
+    [ValidateSet("akilli_musteri", "akilli_musteri_setup_test")]
+    [string]$DatabaseName = "akilli_musteri"
 )
 
 $ErrorActionPreference = "Stop"
@@ -11,7 +13,7 @@ $Database = Join-Path $Root "database"
 $Python = Join-Path $Backend ".venv\Scripts\python.exe"
 $EnvFile = Join-Path $Backend ".env"
 
-$DbName = "akilli_musteri"
+$DbName = $DatabaseName
 $DbHost = "127.0.0.1"
 $DbPort = "5432"
 $DbAdmin = "postgres"
@@ -223,6 +225,7 @@ try {
     $Exists = Invoke-DbQuery "postgres" `
         "SELECT 1 FROM pg_database WHERE datname = '$DbName';"
 
+    $RoleHasPassword = Invoke-DbQuery "postgres" "SELECT 1 FROM pg_authid WHERE rolname = '$DbApp' AND rolpassword IS NOT NULL;"
     $NewDatabase = $false
 
     if ($Exists -ne "1") {
@@ -321,6 +324,11 @@ try {
 
     if ($LASTEXITCODE -ne 0) {
         Write-Host ""
+        if ($RoleHasPassword -eq "1") {
+            Write-Host "Existing shared role password will not be reset. Correct pgpass.conf."
+            Start-Process notepad.exe -ArgumentList "`"$PgPassFile`"" -Wait
+            Invoke-Checked $Psql @("-X", "-w", "-h", $DbHost, "-p", $DbPort, "-U", $DbApp, "-d", $DbName, "-c", "SELECT 1;")
+        } else {
         Write-Host "Set a local password for $DbApp."
         Write-Host "This password will not be stored in Git."
 
@@ -351,6 +359,7 @@ try {
             "-d", $DbName,
             "-c", "SELECT current_user;"
         )
+        }
     }
 
     Write-OK "Application database credentials ready."
@@ -367,6 +376,7 @@ try {
         $EnvContent = $EnvContent -replace `
             '(?m)^# DATABASE_URL=', 'DATABASE_URL='
 
+        $EnvContent = $EnvContent -replace '(?m)^DATABASE_URL=.*$', "DATABASE_URL=postgresql://akilli_musteri_app@127.0.0.1:5432/$DbName"
         $Utf8 = New-Object System.Text.UTF8Encoding($false)
 
         [System.IO.File]::WriteAllText(
@@ -385,27 +395,37 @@ try {
 
     Write-Step "Checking application accounts..."
 
-    if ($NewDatabase) {
-        Push-Location $Backend
-
-        try {
-            Invoke-Checked $Python @(
-                "scripts\set_password.py",
-                "admin"
-            )
-
-            Invoke-Checked $Python @(
-                "scripts\set_password.py",
-                "yetkili"
-            )
-        }
-        finally {
-            Pop-Location
+    # Validate the effective URL before changing any account password.
+    $TargetCheck = @'
+import sys
+from app.config import get_settings
+from psycopg.conninfo import conninfo_to_dict
+import psycopg
+url = get_settings().database_url
+if not url:
+    raise SystemExit("DATABASE_URL missing")
+d = conninfo_to_dict(url)
+if (d.get("host"), str(d.get("port", "5432")), d.get("user"), d.get("dbname")) != ("127.0.0.1", "5432", "akilli_musteri_app", sys.argv[1]):
+    raise SystemExit("DATABASE_URL does not match selected local database; no account changes made.")
+with psycopg.connect(url) as conn:
+    if conn.execute("SELECT current_database(), current_user").fetchone() != (sys.argv[1], "akilli_musteri_app"):
+        raise SystemExit("Database identity mismatch")
+'@
+    Push-Location $Backend
+    try {
+        $TargetCheck | & $Python - $DbName
+        if ($LASTEXITCODE -ne 0) { throw "Database target validation failed." }
+        foreach ($Account in @("admin", "yetkili")) {
+            $Seed = Invoke-DbQuery $DbName "SELECT 1 FROM user_accounts WHERE username = '$Account' AND split_part(password_hash, chr(36), 3) IN ('demo_salt_admin', 'demo_salt_officer');"
+            if ($Seed -eq "1") {
+                Write-Step "Set password for $Account (minimum 8 characters)."
+                Invoke-Checked $Python @("scripts\set_password.py", $Account)
+            } else {
+                Write-OK "Existing password preserved for $Account."
+            }
         }
     }
-    else {
-        Write-OK "Existing account passwords preserved."
-    }
+    finally { Pop-Location }
 
     # 9. Model preparation
 

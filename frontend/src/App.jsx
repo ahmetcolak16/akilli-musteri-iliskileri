@@ -92,13 +92,41 @@ export default function App() {
 }
 
 function Workspace({ user, logout, error }) {
-  const key = "analysis:" + user.user_id;
-  const [id, setId] = useState(() => sessionStorage.getItem(key));
-  const [tab, setTab] = useState(id ? "subscribers" : "dataUpload");
+  const [id, setId] = useState(null);
+const [tab, setTab] = useState("dataUpload");
+const [loadingLatest, setLoadingLatest] = useState(true);
+const [latestError, setLatestError] = useState("");
+const [latestAttempt, retryLatest] = useState(0);
   const [job, setJob] = useState(null),
     [problem, setProblem] = useState(""),
     [attempt, retry] = useState(0);
   const admin = user.role === "Sistem Yöneticisi";
+
+useEffect(() => {
+  const c = new AbortController();
+
+  setLoadingLatest(true);
+  setLatestError("");
+
+  request("/analyses/latest", { signal: c.signal })
+    .then((data) => {
+      if (c.signal.aborted) return;
+
+      if (data.analysis_id !== null) {
+        setId(data.analysis_id);
+        setTab("subscribers");
+      }
+    })
+    .catch((e) => {
+      if (!c.signal.aborted) setLatestError(e.message);
+    })
+    .finally(() => {
+      if (!c.signal.aborted) setLoadingLatest(false);
+    });
+
+  return () => c.abort();
+}, [latestAttempt]);
+
   useEffect(() => {
     if (!id) return;
     const c = new AbortController();
@@ -124,14 +152,36 @@ function Workspace({ user, logout, error }) {
     };
   }, [id, attempt]);
   function imported(next) {
-    if (next) sessionStorage.setItem(key, next);
-    else sessionStorage.removeItem(key);
+    if (!next) return;
+
     setJob(null);
     setProblem("");
     setId(next);
     retry((x) => x + 1);
   }
-  const available = job?.analysis_id === id && ready(job?.status);
+  const available = job?.analysis_id === id &&         ready(job?.status);
+  if (loadingLatest || latestError) {
+  return (
+    <main className="flex-1 grid place-items-center p-5">
+      <div className="box space-y-4" role="status">
+        <p>
+          {latestError || "Son analiz sorgulanıyor…"}
+        </p>
+        {latestError && (
+          <button
+            className="secondary"
+            onClick={() => retryLatest((x) => x + 1)}
+          >
+            Tekrar dene
+          </button>
+        )}
+        <form onSubmit={logout}>
+          <button className="secondary">Çıkış yap</button>
+        </form>
+      </div>
+    </main>
+  );
+}
   return (
     <>
       <Header
