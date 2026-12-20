@@ -1,0 +1,363 @@
+[
+  {
+    "http": 422,
+    "operations": [
+      "upload"
+    ],
+    "source": "mevcut",
+    "example": {
+      "code": "file_required",
+      "message": "Yüklenecek bir CSV dosyası seçin (form alanı: file)."
+    },
+    "react": "Dosya seçimini veya içeriğini düzelt. Analiz başlatma."
+  },
+  {
+    "http": 422,
+    "operations": [
+      "upload"
+    ],
+    "source": "mevcut",
+    "example": {
+      "code": "empty_csv",
+      "message": "CSV dosyası boş. İçe aktarılabilecek veri bulunmuyor."
+    },
+    "react": "Dosya seçimini veya içeriğini düzelt. Analiz başlatma."
+  },
+  {
+    "http": 422,
+    "operations": [
+      "upload"
+    ],
+    "source": "mevcut",
+    "example": {
+      "code": "invalid_csv",
+      "message": "CSV dosyası UTF-8 kodlamasıyla okunamadı. Dosyayı UTF-8 olarak kaydedip tekrar deneyin."
+    },
+    "react": "Dosya seçimini veya içeriğini düzelt. Analiz başlatma."
+  },
+  {
+    "http": 422,
+    "operations": [
+      "upload"
+    ],
+    "source": "mevcut",
+    "example": {
+      "code": "missing_required_columns",
+      "message": "CSV dosyasında zorunlu sütun eksik.",
+      "missing_columns": [
+        "subscriber_id"
+      ]
+    },
+    "react": "Dosya seçimini veya içeriğini düzelt. Analiz başlatma."
+  },
+  {
+    "http": 422,
+    "operations": [
+      "upload"
+    ],
+    "source": "mevcut",
+    "example": {
+      "code": "duplicate_columns",
+      "message": "CSV dosyasında aynı sütun başlığı birden fazla kez yer alıyor: subscriber_id. Her sütun yalnızca bir kez bulunmalıdır.",
+      "duplicate_columns": [
+        "subscriber_id"
+      ]
+    },
+    "react": "Dosya seçimini veya içeriğini düzelt. Analiz başlatma."
+  },
+  {
+    "http": 422,
+    "operations": [
+      "upload"
+    ],
+    "source": "mevcut",
+    "example": {
+      "code": "empty_column_headers",
+      "message": "CSV başlık satırında adı boş sütun var (13. sütun). Her sütunun bir adı olmalıdır; boş sütunları silip tekrar deneyin.",
+      "empty_column_positions": [
+        13
+      ]
+    },
+    "react": "Dosya seçimini veya içeriğini düzelt. Analiz başlatma."
+  },
+  {
+    "http": 422,
+    "operations": [
+      "upload"
+    ],
+    "source": "mevcut",
+    "example": {
+      "code": "unexpected_label_column",
+      "message": "Yükleme dosyasında eğitim etiketi (churned_next_30d) yer almamalıdır. Bu sütunu kaldırıp tekrar deneyin."
+    },
+    "react": "Dosya seçimini veya içeriğini düzelt. Analiz başlatma."
+  },
+  {
+    "http": 413,
+    "operations": [
+      "upload"
+    ],
+    "source": "mevcut",
+    "example": {
+      "code": "file_too_large",
+      "message": "CSV dosyası en fazla 10 MB olabilir."
+    },
+    "react": "Dosya seçimini veya içeriğini düzelt. Analiz başlatma."
+  },
+  {
+    "http": 503,
+    "operations": [
+      "upload"
+    ],
+    "source": "mevcut",
+    "example": {
+      "code": "storage_error",
+      "message": "Kayıtlar veritabanına yazılamadı. Hiçbir kayıt eklenmedi; lütfen tekrar deneyin."
+    },
+    "react": "Depolama hatası göster. Kullanıcı yeniden deneyebilir."
+  },
+  {
+    "http": 401,
+    "operations": [
+      "login"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "invalid_credentials",
+      "message": "Giriş bilgileri geçersiz."
+    },
+    "react": "Giriş ekranında kal."
+  },
+  {
+    "http": 401,
+    "operations": [
+      "me",
+      "logout",
+      "upload",
+      "analysis",
+      "subscribers",
+      "detail",
+      "review",
+      "decide",
+      "outcomes",
+      "users",
+      "userStatus",
+      "settings",
+      "changeSettings"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "session_invalid",
+      "message": "Oturum geçersiz veya süresi doldu."
+    },
+    "react": "Önbelleği temizle, sorguları durdur ve girişe dön."
+  },
+  {
+    "http": 403,
+    "operations": [
+      "login",
+      "me",
+      "logout",
+      "upload",
+      "analysis",
+      "subscribers",
+      "detail",
+      "review",
+      "decide",
+      "outcomes",
+      "users",
+      "userStatus",
+      "settings",
+      "changeSettings"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "forbidden",
+      "message": "Bu işlem için yetkiniz yok."
+    },
+    "react": "İşlemi durdur. Oturum durumunu kontrol et."
+  },
+  {
+    "http": 403,
+    "operations": [
+      "login"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "account_inactive",
+      "message": "Hesap etkin değil."
+    },
+    "react": "Kimlik doğrulandıysa göster, oturum açma."
+  },
+  {
+    "http": 404,
+    "operations": [
+      "analysis",
+      "subscribers",
+      "outcomes"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "analysis_not_found",
+      "message": "İstenen kayıt bulunamadı."
+    },
+    "react": "Güncel listeyi getir, geçersiz seçimi kaldır."
+  },
+  {
+    "http": 404,
+    "operations": [
+      "detail",
+      "review"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "result_not_found",
+      "message": "İstenen kayıt bulunamadı."
+    },
+    "react": "Güncel listeyi getir, geçersiz seçimi kaldır."
+  },
+  {
+    "http": 404,
+    "operations": [
+      "decide"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "recommendation_not_found",
+      "message": "İstenen kayıt bulunamadı."
+    },
+    "react": "Güncel listeyi getir, geçersiz seçimi kaldır."
+  },
+  {
+    "http": 404,
+    "operations": [
+      "userStatus"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "user_not_found",
+      "message": "İstenen kayıt bulunamadı."
+    },
+    "react": "Güncel listeyi getir, geçersiz seçimi kaldır."
+  },
+  {
+    "http": 409,
+    "operations": [
+      "subscribers"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "analysis_not_ready",
+      "message": "Analiz sonuçları hazır değil."
+    },
+    "react": "Analizi sorgula. Yalnız pending/running için bekle."
+  },
+  {
+    "http": 409,
+    "operations": [
+      "decide"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "decision_already_recorded",
+      "message": "Bu öneri için karar zaten kaydedildi."
+    },
+    "react": "Kararı yeniden gönderme. Detayı ve kaynakları yenile."
+  },
+  {
+    "http": 409,
+    "operations": [
+      "decide"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "recommendation_superseded",
+      "message": "Bu öneri güncelliğini yitirdi."
+    },
+    "react": "Kararı yeniden gönderme. Detayı ve kaynakları yenile."
+  },
+  {
+    "http": 409,
+    "operations": [
+      "decide"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "no_actionable_offer",
+      "message": "Bu kayıt için uygulanabilir teklif yok."
+    },
+    "react": "Kararı yeniden gönderme. Detayı ve kaynakları yenile."
+  },
+  {
+    "http": 409,
+    "operations": [
+      "userStatus"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "protected_account",
+      "message": "Korumalı hesabın durumu değiştirilemez."
+    },
+    "react": "Hesap listesini yenile."
+  },
+  {
+    "http": 422,
+    "operations": [
+      "login",
+      "upload",
+      "analysis",
+      "subscribers",
+      "detail",
+      "review",
+      "decide",
+      "outcomes",
+      "users",
+      "userStatus",
+      "changeSettings"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "validation_error",
+      "message": "Gönderilen alanlar geçersiz."
+    },
+    "react": "Girdiyi kontrol et. Aynı isteği tekrarlama."
+  },
+  {
+    "http": 503,
+    "operations": [
+      "decide"
+    ],
+    "source": "öneri",
+    "example": {
+      "code": "decision_storage_error",
+      "message": "Karar kaydı doğrulanamadı."
+    },
+    "react": "Önce detayı yenile. Sonuç kesinleşmeden tekrar gönderme."
+  },
+  {
+    "http": 500,
+    "operations": [
+      "health",
+      "login",
+      "me",
+      "logout",
+      "upload",
+      "analysis",
+      "subscribers",
+      "detail",
+      "review",
+      "decide",
+      "outcomes",
+      "users",
+      "userStatus",
+      "settings",
+      "changeSettings"
+    ],
+    "source": "genel ek öneri",
+    "example": {
+      "code": "internal_error",
+      "message": "İşlem tamamlanamadı."
+    },
+    "react": "Teknik ayrıntı gösterme. Yazma sonucunu sunucudan doğrula."
+  }
+]

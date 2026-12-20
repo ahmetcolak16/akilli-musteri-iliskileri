@@ -1,0 +1,268 @@
+{
+  "model_id": "convaiinnovations/laya-multilingual",
+  "revision": "1720e3e",
+  "device": "cpu",
+  "thresholds": {
+    "categories": {
+      "Ödeme": 0.45,
+      "Teknik Sorun": 0.8,
+      "İptal Talebi": 0.72
+    },
+    "cancellation_intent": 0.5
+  },
+  "eval_count": 120,
+  "failed_count": 0,
+  "elapsed_sec": 18.629,
+  "ms_per_message": 155.24,
+  "category_metrics": {
+    "macro_f1": 0.8062,
+    "accuracy": 0.8083,
+    "nfr_020_target": 0.7,
+    "nfr_020_passed": true,
+    "labels": [
+      "Ödeme",
+      "Teknik Sorun",
+      "İptal Talebi",
+      "Diğer"
+    ],
+    "per_class": {
+      "Ödeme": {
+        "precision": 0.7857,
+        "recall": 0.7333,
+        "f1": 0.7586,
+        "support": 30
+      },
+      "Teknik Sorun": {
+        "precision": 0.84,
+        "recall": 0.7,
+        "f1": 0.7636,
+        "support": 30
+      },
+      "İptal Talebi": {
+        "precision": 0.9091,
+        "recall": 1.0,
+        "f1": 0.9524,
+        "support": 30
+      },
+      "Diğer": {
+        "precision": 0.7059,
+        "recall": 0.8,
+        "f1": 0.75,
+        "support": 30
+      }
+    },
+    "confusion_matrix": [
+      [
+        22,
+        2,
+        2,
+        4
+      ],
+      [
+        2,
+        21,
+        1,
+        6
+      ],
+      [
+        0,
+        0,
+        30,
+        0
+      ],
+      [
+        4,
+        2,
+        0,
+        24
+      ]
+    ],
+    "confusion_matrix_total": 120
+  },
+  "cancellation_intent_metrics": {
+    "macro_f1": 0.8965,
+    "accuracy": 0.9,
+    "labels": [
+      "Evet",
+      "Hayır"
+    ],
+    "confusion_matrix": [
+      [
+        43,
+        6
+      ],
+      [
+        6,
+        65
+      ]
+    ],
+    "confusion_matrix_total": 120
+  },
+  "examples": [
+    {
+      "message_id": "MSG-001",
+      "message_text": "Bu ay kredi kartımdan iki kez ücret çekilmiş, fazla ödemenin iadesini istiyorum.",
+      "true_category": "Ödeme",
+      "pred_category": "Ödeme",
+      "true_cancellation_intent": "Hayır",
+      "pred_cancellation_intent": "Hayır",
+      "rationale": "Mesaj 'Ödeme' kategorisinde sınıflandırıldı; iptal niyeti 'Hayır' olarak işaretlendi."
+    },
+    {
+      "message_id": "MSG-031",
+      "message_text": "Son güncellemeden sonra masaüstü uygulaması açılışta çöküyor.",
+      "true_category": "Teknik Sorun",
+      "pred_category": "Teknik Sorun",
+      "true_cancellation_intent": "Hayır",
+      "pred_cancellation_intent": "Hayır",
+      "rationale": "Mesaj 'Teknik Sorun' kategorisinde sınıflandırıldı; iptal niyeti 'Hayır' olarak işaretlendi."
+    },
+    {
+      "message_id": "MSG-061",
+      "message_text": "Aboneliğimi nasıl iptal edebilirim? Ay sonunda yenileme yapılmasını istemiyorum.",
+      "true_category": "İptal Talebi",
+      "pred_category": "İptal Talebi",
+      "true_cancellation_intent": "Evet",
+      "pred_cancellation_intent": "Evet",
+      "rationale": "Mesaj 'İptal Talebi' kategorisinde sınıflandırıldı; iptal niyeti 'Evet' olarak işaretlendi."
+    },
+    {
+      "message_id": "MSG-091",
+      "message_text": "Basic paketten Standard pakete geçersem mevcut kayıtlarım korunur mu?",
+      "true_category": "Diğer",
+      "pred_category": "Ödeme",
+      "true_cancellation_intent": "Hayır",
+      "pred_cancellation_intent": "Hayır",
+      "rationale": "Mesaj 'Ödeme' kategorisinde sınıflandırıldı; iptal niyeti 'Hayır' olarak işaretlendi."
+    }
+  ],
+  "holdout_evaluation": {
+    "dataset": "data/eval/support_messages_holdout_eval.csv",
+    "eval_count": 120,
+    "failed_count": 0,
+    "elapsed_sec": 13.032,
+    "ms_per_message": 108.6,
+    "category_metrics": {
+      "macro_f1": 0.7587,
+      "accuracy": 0.7583,
+      "nfr_020_target": 0.7,
+      "nfr_020_passed": true,
+      "labels": [
+        "Ödeme",
+        "Teknik Sorun",
+        "İptal Talebi",
+        "Diğer"
+      ],
+      "per_class": {
+        "Ödeme": {
+          "precision": 0.7037,
+          "recall": 0.6333,
+          "f1": 0.6667,
+          "support": 30
+        },
+        "Teknik Sorun": {
+          "precision": 0.84,
+          "recall": 0.7,
+          "f1": 0.7636,
+          "support": 30
+        },
+        "İptal Talebi": {
+          "precision": 0.9032,
+          "recall": 0.9333,
+          "f1": 0.918,
+          "support": 30
+        },
+        "Diğer": {
+          "precision": 0.6216,
+          "recall": 0.7667,
+          "f1": 0.6866,
+          "support": 30
+        }
+      },
+      "confusion_matrix": [
+        [
+          19,
+          2,
+          2,
+          7
+        ],
+        [
+          2,
+          21,
+          0,
+          7
+        ],
+        [
+          2,
+          0,
+          28,
+          0
+        ],
+        [
+          4,
+          2,
+          1,
+          23
+        ]
+      ],
+      "confusion_matrix_total": 120
+    },
+    "cancellation_intent_metrics": {
+      "macro_f1": 0.8875,
+      "accuracy": 0.8917,
+      "labels": [
+        "Evet",
+        "Hayır"
+      ],
+      "confusion_matrix": [
+        [
+          42,
+          7
+        ],
+        [
+          6,
+          65
+        ]
+      ],
+      "confusion_matrix_total": 120
+    },
+    "examples": [
+      {
+        "message_id": "HLD-001",
+        "message_text": "Kredi kartım yenilendi, yeni kart numaramı fatura ayarlarına nasıl eklerim?",
+        "true_category": "Ödeme",
+        "pred_category": "Diğer",
+        "true_cancellation_intent": "Hayır",
+        "pred_cancellation_intent": "Hayır",
+        "rationale": "Mesaj 'Diğer' kategorisinde sınıflandırıldı; iptal niyeti 'Hayır' olarak işaretlendi."
+      },
+      {
+        "message_id": "HLD-031",
+        "message_text": "Şifre sıfırlama linkine bastığımda sayfa boş açılıyor.",
+        "true_category": "Teknik Sorun",
+        "pred_category": "Teknik Sorun",
+        "true_cancellation_intent": "Hayır",
+        "pred_cancellation_intent": "Hayır",
+        "rationale": "Mesaj 'Teknik Sorun' kategorisinde sınıflandırıldı; iptal niyeti 'Hayır' olarak işaretlendi."
+      },
+      {
+        "message_id": "HLD-061",
+        "message_text": "Mevcut ücretli aboneliğimi bugünden geçerli olmak üzere iptal etmek istiyorum.",
+        "true_category": "İptal Talebi",
+        "pred_category": "İptal Talebi",
+        "true_cancellation_intent": "Evet",
+        "pred_cancellation_intent": "Evet",
+        "rationale": "Mesaj 'İptal Talebi' kategorisinde sınıflandırıldı; iptal niyeti 'Evet' olarak işaretlendi."
+      },
+      {
+        "message_id": "HLD-091",
+        "message_text": "Standard paketten Premium pakete geçersek ek kullanıcı limiti kaç oluyor?",
+        "true_category": "Diğer",
+        "pred_category": "Ödeme",
+        "true_cancellation_intent": "Hayır",
+        "pred_cancellation_intent": "Hayır",
+        "rationale": "Mesaj 'Ödeme' kategorisinde sınıflandırıldı; iptal niyeti 'Hayır' olarak işaretlendi."
+      }
+    ]
+  }
+}

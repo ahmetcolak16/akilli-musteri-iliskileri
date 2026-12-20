@@ -1,0 +1,4 @@
+subscriber_id,full_name,snapshot_date,last_login_at,logins_last_30d,logins_prev_30d,usage_minutes_last_30d,subscription_started_at,payments_due_last_90d,late_payments_last_90d,latest_support_message,subscription_plan
+BAD-001,Deniz Örnek,2026-12-07,2026-11-23T14:10:00Z,1,14,18,2026-03-10,3,1,"Aboneliğimi nasıl iptal edebilirim? Ay sonunda kartımdan çekim yapılmasını istemiyorum, lütfen onaylayın.",
+BAD-002,Ece Yıldız,07.12.2026,2026-11-26T09:30:00Z,2,16,25,2025-11-15,3,0,"Televizyondaki oynatma hatasından sonra oturum açılmadı, sorun çözülmezse üyeliği kapatacağım.",Premium
+BAD-003,Kerem Aksoy,2026-12-07,2026-11-19T18:45:00Z,-3,11,30,2026-06-01,3,2,"Faturamda iki kez çekim yapılmış, iade edilmezse aboneliğimi iptal edeceğim.",Standard

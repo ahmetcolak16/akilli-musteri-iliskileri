@@ -394,3 +394,78 @@ def test_baseline_model_has_zero_leakage() -> None:
     )
     probs = pipe.predict_proba(df)[:, 1]
     assert probs[0] == probs[1]
+
+
+def test_schema_hardening_all_14_contract_controls(tmp_path: Path) -> None:
+    # CSV-01..03: Sıkı YYYY-MM-DD biçimi (kompakt tarih ve ISO hafta reddedilir)
+    assert validate_subscriber_row(_base_valid_row(snapshot_date="20261207"), row_num=2)
+    assert validate_subscriber_row(_base_valid_row(snapshot_date="2026-W50-1"), row_num=2)
+    assert validate_subscriber_row(_base_valid_row(subscription_started_at="20260310"), row_num=2)
+
+    # CSV-05..08: INT32 üst sınırı, Arap rakamı, üst simge '²' ve 5000 basamaklı sayı
+    overflow_errs = validate_subscriber_row(_base_valid_row(payments_due_last_90d="2147483648"), row_num=2)
+    assert any("2.147.483.647" in e.message for e in overflow_errs)
+    assert validate_subscriber_row(_base_valid_row(logins_last_30d="١٢"), row_num=2)
+    assert validate_subscriber_row(_base_valid_row(logins_last_30d="²"), row_num=2)
+    huge_errs = validate_subscriber_row(_base_valid_row(usage_minutes_last_30d="9" * 5000), row_num=2)
+    assert any("2.147.483.647" in e.message for e in huge_errs)
+    # Baştaki sıfırlarla 5000 karakterlik geçerli sayaç kabul edilmeli
+    assert not validate_subscriber_row(_base_valid_row(logins_last_30d=("0" * 4999) + "4"), row_num=2)
+
+    # CSV-09: 0001 tarihli UTC taşması çökmeden satır hatasına döner
+    utc_overflow_errs = validate_subscriber_row(
+        _base_valid_row(last_login_at="0001-01-01T00:00:00+05:00"), row_num=2
+    )
+    assert any("last_login_at" in e.message for e in utc_overflow_errs)
+
+    # CSV-10: NUL karakteri reddedilir
+    nul_errs = validate_subscriber_row(_base_valid_row(full_name="Deniz\x00Örnek"), row_num=2)
+    assert any("NUL" in e.message for e in nul_errs)
+
+    header = ",".join(REQUIRED_COLUMNS)
+
+    # CSV-11: Tekrarlanan başlık reddedilir
+    dup_hdr_path = tmp_path / "dup_header.csv"
+    dup_hdr_path.write_text(
+        f"{header},subscriber_id\nA1,Ad,2026-12-07,,0,1,0,2026-03-01,1,0,,Basic,A1\n",
+        encoding="utf-8",
+    )
+    dup_res = validate_csv_file(dup_hdr_path)
+    assert dup_res.valid is False
+    assert dup_res.code == "duplicate_columns"
+    assert dup_res.duplicate_columns == ["subscriber_id"]
+
+    # CSV-12: Boş başlık reddedilir (13. sütun)
+    empty_hdr_path = tmp_path / "empty_header.csv"
+    empty_hdr_path.write_text(
+        f"{header},\nA1,Ad,2026-12-07,,0,1,0,2026-03-01,1,0,,Basic,\n",
+        encoding="utf-8",
+    )
+    empty_res = validate_csv_file(empty_hdr_path)
+    assert empty_res.valid is False
+    assert empty_res.code == "empty_column_headers"
+    assert empty_res.empty_column_positions == [13]
+
+    # CSV-04, CSV-13, CSV-14: UTF-8 BOM, sondaki boş satırlar yok sayılır, ortadaki boş satır reddedilir,
+    # geçersiz kompakt tarihli ilk satır aynı anahtarlı geçerli ikinci satırı engellemez
+    bom_path = tmp_path / "bom_and_blanks.csv"
+    bom_content = "\n".join(
+        [
+            header,
+            "K001,Deniz,20261207,2026-12-03T15:00:00Z,4,12,95,2026-03-10,3,1,,Premium",
+            "",
+            "K001,Deniz,2026-12-07,2026-12-03T15:00:00Z,4,12,95,2026-03-10,3,1,,Premium",
+            "K001,Deniz,2026-12-07,2026-12-03T15:00:00Z,4,12,95,2026-03-10,3,1,,Premium",
+            "",
+            "   ",
+        ]
+    ) + "\n"
+    bom_path.write_bytes(b"\xef\xbb\xbf" + bom_content.encode("utf-8"))
+    bom_res = validate_csv_file(bom_path)
+    assert bom_res.total_rows == 4
+    assert bom_res.valid_rows == 1
+    assert bom_res.rejected_rows == 3
+    error_rows = {e.row: e.message for e in bom_res.errors}
+    assert 2 in error_rows and "YYYY-MM-DD" in error_rows[2]
+    assert 3 in error_rows and "boş" in error_rows[3].lower()
+    assert 5 in error_rows and "Yinelenen" in error_rows[5]
