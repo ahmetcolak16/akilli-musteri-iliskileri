@@ -1,0 +1,121 @@
+message_id,message_text,true_category,true_cancellation_intent,notes
+HLD-001,"Kredi kartım yenilendi, yeni kart numaramı fatura ayarlarına nasıl eklerim?",Ödeme,Hayır,Yeni kart bilgisi
+HLD-002,"E-fatura mükellefiyim, faturamda vergi numaram eksik görünüyor düzeltebilir misiniz?",Ödeme,Hayır,Vergi no fatura düzeltme
+HLD-003,"Geçen hafta iade onayı verildi ama ücret kartıma hâlâ yatmadı.",Ödeme,Hayır,İade takibi
+HLD-004,"Aylık plandan yıllık ödeme planına geçersem kalan günlerin tutarı düşülür mü?",Ödeme,Hayır,Yıllık plan fiyat farkı
+HLD-005,"Bu dönem faturamda ekstra eklenti ücreti görünüyor, halbuki kullanmadım.",Ödeme,Hayır,Hatalı ek ücret
+HLD-006,"Kurumsal muhasebe için son 3 ayın tüm faturalarını toplu indirmek istiyorum.",Ödeme,Hayır,Toplu fatura talebi
+HLD-007,"Ödeme sırasında banka onay ekranında zaman aşımı uyarısı alıyorum.",Ödeme,Hayır,Banka onay hatası
+HLD-008,"Kupon kodumu yenileme faturama uygulamak mümkün mü?",Ödeme,Hayır,Kupon indirimi
+HLD-009,"Sanal kart ile ödeme yapmak istiyorum ama sistem kabul etmiyor.",Ödeme,Hayır,Sanal kart ödemesi
+HLD-010,"Tahsilat başarısız uyarısı geldi fakat bankamdan tutar çekilmiş görünüyor.",Ödeme,Hayır,Çekim teyit sorunu
+HLD-011,"KDV oranı %20 yerine eski orandan hesaplanmış, yeni fatura kesilebilir mi?",Ödeme,Hayır,KDV hesaplama
+HLD-012,"Üç taksit seçeneği ödeme adımında neden aktif görünmüyor?",Ödeme,Hayır,Taksit seçeneği
+HLD-013,"Fatura e-postam eski iş adresime gidiyor, yeni muhasebe mailine yönlendirelim.",Ödeme,Hayır,Fatura mail değişimi
+HLD-014,"EFT ile yaptığım ödemenin dekontunu gönderdim, hesabım ne zaman açılır?",Ödeme,Hayır,EFT dekont onayı
+HLD-015,"İkinci çekim tutarı provizyonda mı yoksa kesinleşmiş işlem mi kontrol eder misiniz?",Ödeme,Hayır,Çift provizyon kontrolü
+HLD-016,"Öğrenci indirimi başvurum onaylandı ama faturada hâlâ tam tarife yazıyor.",Ödeme,Hayır,İndirimli tarife yansıması
+HLD-017,"Otomatik tahsilat gününü maaş günüme göre ayın 5'ine erteleyebilir miyiz?",Ödeme,Hayır,Tahsilat günü değişimi
+HLD-018,"Fatura tutarını döviz cinsinden değil Türk Lirası olarak görmek istiyorum.",Ödeme,Hayır,Para birimi faturası
+HLD-019,"Geçen ay ödediğim faturanın makbuzunu portal üzerinden bulamadım.",Ödeme,Hayır,Ödeme makbuzu talebi
+HLD-020,"Peşin ödeme yaparsam ek bir fatura indirimi tanımlanıyor mu?",Ödeme,Hayır,Peşin ödeme indirimi
+HLD-021,"Kart limitim yeterli olduğu hâlde ödeme reddedildi hatası çıkıyor.",Ödeme,Hayır,Kart reddi
+HLD-022,"Kampanyalı dönem ücretim bitmeden bir ay önce neden normal fiyat kesildi?",Ödeme,Hayır,Erken fiyat artışı
+HLD-023,"Haksız yere iki kere fatura çıkarılmış, param iade edilmezse aboneliğimi kapatacağım.",Ödeme,Evet,Çift fatura + iptal
+HLD-024,"Bu yüksek tarife zammı yüzünden ödemeyi sürdüremem, düzeltilmezse üyeliği iptal edeceğim.",Ödeme,Evet,Zam + iptal
+HLD-025,"Üç gündür kartımdan yanlış tutar çekiliyor, çözülmezse hesabımı sonlandıracağım.",Ödeme,Evet,Yanlış çekim + iptal
+HLD-026,"Fatura hatam haftalardır düzeltilmedi, böyle devam ederse ayrılacağım.",Ödeme,Evet,Fatura hatası + ayrılma
+HLD-027,"Onayım olmadan yıllık çekim yapılmış, tutarı geri yatırıp üyeliğimi iptal edin.",Ödeme,Evet,İzinsiz çekim + iptal
+HLD-028,"Ödeme sistemi sürekli kart hatası veriyor, düzelmezse aboneliği bırakacağım.",Ödeme,Evet,Ödeme arızası + ayrılma
+HLD-029,"Fazla tahsil edilen tutar geri ödenmezse sözleşmeyi yenilemeyip çıkacağım.",Ödeme,Evet,Fazla tahsilat + çıkış
+HLD-030,"Dekont ve fatura karmaşasından yoruldum, çözülmezse üyeliğimi sonlandıracağım.",Ödeme,Evet,Fatura karmaşası + sonlandırma
+HLD-031,"Şifre sıfırlama linkine bastığımda sayfa boş açılıyor.",Teknik Sorun,Hayır,Şifre sıfırlama hatası
+HLD-032,"Rapor grafikleri mobilde yükleniyor simgesinde takılı kalıyor.",Teknik Sorun,Hayır,Grafik yüklenmemesi
+HLD-033,"Webhook bildirimleri karşı sunucuya 502 hatasıyla düşüyor.",Teknik Sorun,Hayır,Webhook 502 hatası
+HLD-034,"Sisteme giriş yaparken doğrulama kodu yanlış uyarısı alıyorum.",Teknik Sorun,Hayır,Doğrulama kodu hatası
+HLD-035,"İçerik yükleme penceresi %90'a gelince kendiliğinden kapanıyor.",Teknik Sorun,Hayır,Yükleme çökmesi
+HLD-036,"Firefox kullanırken yan menü tamamen kayboluyor ve tıklanamıyor.",Teknik Sorun,Hayır,Tarayıcı arayüz hatası
+HLD-037,"Masaüstü istemcisi arka planda yüksek işlemci tüketip bilgisayarı kilitliyor.",Teknik Sorun,Hayır,CPU kilitlenmesi
+HLD-038,"Otomatik kayıt özelliği çalışmadığı için yazdığım notlar silindi.",Teknik Sorun,Hayır,Kayıt kaybı hatası
+HLD-039,"Dışa aktardığım CSV dosyasında Türkçe karakterler bozuk çıkıyor.",Teknik Sorun,Hayır,Karakter kodlama hatası
+HLD-040,"Mobil uygulamada parmak izi ile giriş seçeneği hiç açılmıyor.",Teknik Sorun,Hayır,Biyometrik giriş hatası
+HLD-041,"Video kalitesi ayarı 1080p seçili ama görüntü sürekli piksel piksel oluyor.",Teknik Sorun,Hayır,Çözünürlük hatası
+HLD-042,"Bildirim sesi ayarı kapalı olmasına rağmen sürekli uyarı sesi çalıyor.",Teknik Sorun,Hayır,Bildirim hatası
+HLD-043,"Takım üyelerine yetki verirken bilinmeyen sunucu hatası mesajı çıkıyor.",Teknik Sorun,Hayır,Yetki sunucu hatası
+HLD-044,"Arama sonuçlarında filtreyi temizle tuşuna basınca ekran donuyor.",Teknik Sorun,Hayır,Filtre donması
+HLD-045,"iOS uygulamasını açınca doğrudan siyah ekranda kalıyor.",Teknik Sorun,Hayır,Siyah ekran çökmesi
+HLD-046,"Bağlantım kesilmediği hâlde sürekli ağ bağlantısı koptu hatası veriyor.",Teknik Sorun,Hayır,Yanlış ağ hatası
+HLD-047,"Eski cihazı kaldırmama rağmen hâlâ oturum dolu uyarısı alıyorum.",Teknik Sorun,Hayır,Oturum sınırı hatası
+HLD-048,"API uç noktasından JSON yerine boş yanıt geliyor.",Teknik Sorun,Hayır,API boş yanıt
+HLD-049,"Takvim entegrasyonu Google Takvim etkinliklerini iki kez gösteriyor.",Teknik Sorun,Hayır,Takvim senkronizasyon
+HLD-050,"Dosya sürükle bırak özelliği Chrome'un son sürümünde yanıt vermiyor.",Teknik Sorun,Hayır,Sürükle bırak hatası
+HLD-051,"Karanlık tema açıldığında tabloların kenarlıkları tamamen görünmez oluyor.",Teknik Sorun,Hayır,Tema kontrast hatası
+HLD-052,"Sayfayı yenileyince seçtiğim tüm tarih filtreleri sıfırlanıyor.",Teknik Sorun,Hayır,Filtre sıfırlanması
+HLD-053,"Uygulama sürekli donduğu için hiçbir işimi tamamlayamıyorum, düzelmezse aboneliğimi kapatacağım.",Teknik Sorun,Evet,Donma + kapatma
+HLD-054,"Bir haftadır giriş hatası yüzünden panele giremiyorum, çözülmezse üyeliği iptal edeceğim.",Teknik Sorun,Evet,Giriş arızası + iptal
+HLD-055,"Sunucu kesintileri yüzünden toplantılarımız aksıyor, bu sorun biterse devam ederim yoksa ayrılacağım.",Teknik Sorun,Evet,Kesinti + ayrılma
+HLD-056,"Senkronizasyon bozulduğu için verilerimiz kayboluyor, çözülmezse başka yazılıma geçip iptal edeceğim.",Teknik Sorun,Evet,Veri senkronizasyon + iptal
+HLD-057,"Sürekli 500 hatası almaktan bıktım, bugün düzeltilmezse yenilemeyi durduracağım.",Teknik Sorun,Evet,Sunucu 500 + yenileme durdurma
+HLD-058,"Ses ve görüntü kayması hiç düzelmedi, böyle giderse aboneliğimi sonlandıracağım.",Teknik Sorun,Evet,Oynatma + sonlandırma
+HLD-059,"Performans o kadar yavaş ki sayfalar açılmıyor, çözülmezse üyeliğimi iptal etmeyi düşünüyorum.",Teknik Sorun,Evet,Yavaşlık + iptal
+HLD-060,"Doğrulama SMS'i gelmediği için hesaba erişemiyorum, sorun giderilmezse kapatacağım.",Teknik Sorun,Evet,SMS hatası + kapatma
+HLD-061,"Mevcut ücretli aboneliğimi bugünden geçerli olmak üzere iptal etmek istiyorum.",İptal Talebi,Evet,Anında iptal talebi
+HLD-062,"Artık ekibimizle platformu kullanmayacağız, hesabımızı kalıcı olarak kapatır mısınız?",İptal Talebi,Evet,Ekip hesap kapatma
+HLD-063,"Önümüzdeki dönem otomatik yenileme yapılmamasını ve aboneliğimin sonlandırılmasını rica ediyorum.",İptal Talebi,Evet,Yenileme durdurma
+HLD-064,"Ücretli paketimi sonlandırıp yalnızca ücretsiz erişimde kalmak istiyorum.",İptal Talebi,Evet,Ücretsiz geçiş iptal
+HLD-065,"Projemizi tamamladığımız için aboneliğe artık ihtiyacımız kalmadı, iptal edelim.",İptal Talebi,Evet,Proje sonu iptal
+HLD-066,"Hesap ayarlarından iptal butonu çalışmadı, üyeliğimi müşteri hizmetlerinden kapatabilir misiniz?",İptal Talebi,Evet,Manuel iptal talebi
+HLD-067,"Bu ay sonunda aboneliğim otomatik uzamasın, iptal kaydımı şimdi oluşturun.",İptal Talebi,Evet,Dönem sonu iptal
+HLD-068,"Maliyetlerimizi kıstığımız için ücretli üyeliğimizi iptal etmek zorundayız.",İptal Talebi,Evet,Maliyet + iptal
+HLD-069,"Deneme kullanımımız beklediğimiz sonucu vermedi, ücretli aboneliğimi iptal edin.",İptal Talebi,Evet,Deneme sonrası iptal
+HLD-070,"Artık başka bir sisteme taşındık, buradaki tüm aboneliğimizi sonlandırmak istiyoruz.",İptal Talebi,Evet,Sistem taşıma + iptal
+HLD-071,"Kartımdan yeni dönem ücreti çekilmeden aboneliğimi durdurmak istiyorum.",İptal Talebi,Evet,Çekim öncesi durdurma
+HLD-072,"Üyelik sözleşmemi tek taraflı feshetmek ve hesabımı kapatmak istiyorum.",İptal Talebi,Evet,Sözleşme feshi
+HLD-073,"Kişisel kullanımım bitti, ücretli planı iptal edip hesabımı silin.",İptal Talebi,Evet,Plan iptal + silme
+HLD-074,"Bir süre ara vereceğim için aylık aboneliğimi şu an durdurmanızı rica ederim.",İptal Talebi,Evet,Ara verme iptali
+HLD-075,"Paketi neredeyse hiç açmıyorum, boşuna ücret ödememek için iptal etmek istiyorum.",İptal Talebi,Evet,Düşük kullanım iptali
+HLD-076,"Yeni yıl bütçesinde yerimiz kalmadığından aboneliğimizi kapatma talebi açıyorum.",İptal Talebi,Evet,Bütçe iptali
+HLD-077,"Yıllık sözleşmemin bitişiyle birlikte aboneliğimin tamamen kapatılmasını istiyorum.",İptal Talebi,Evet,Yıllık bitiş iptali
+HLD-078,"İptal prosedürünüz nedir? Hesabımı hemen şimdi kapatmak istiyorum.",İptal Talebi,Evet,Prosedür ve kapatma
+HLD-079,"Şirketimiz kapandığı için aktif kurumsal aboneliğimizi sonlandırıyoruz.",İptal Talebi,Evet,Şirket kapanışı iptali
+HLD-080,"Abonelik yenilemesini kesinlikle onaylamıyorum, hemen iptal işlemini tamamlayın.",İptal Talebi,Evet,Yenileme reddi iptal
+HLD-081,"Artık hizmetinize devam etmek istemiyorum, lütfen iptal onayı gönderin.",İptal Talebi,Evet,Devam etmeme + iptal
+HLD-082,"Ücretli hesabımı pasife alıp tüm aktif aboneliklerimi sonlandırmak istiyorum.",İptal Talebi,Evet,Hesap pasifleştirme
+HLD-083,"Farklı bir sağlayıcı ile anlaştık, aboneliğimizi ay bitmeden kapatır mısınız?",İptal Talebi,Evet,Sağlayıcı değişimi iptal
+HLD-084,"Sadece ilk iki ay kullanacaktım, şimdi aboneliğimden çıkış yapmak istiyorum.",İptal Talebi,Evet,Çıkış talebi
+HLD-085,"Ek kullanıcı koltukları dâhil tüm aboneliğimin iptal edilmesini talep ediyorum.",İptal Talebi,Evet,Toplu iptal talebi
+HLD-086,"Lütfen aboneliğimi iptal kuyruğuna alın, gelecek ay yenileme olmasın.",İptal Talebi,Evet,İptal kuyruğu talebi
+HLD-087,"İstediğimiz raporlama özelliklerini kullanamadık, üyeliğimizi iptal etmek istiyoruz.",İptal Talebi,Evet,Özellik eksikliği iptal
+HLD-088,"Hesabımın tekrar yenilenmesini istemiyorum, aboneliğimi kapatın lütfen.",İptal Talebi,Evet,Yenileme durdurma
+HLD-089,"Aboneliğimizi sonlandırırsak mevcut dışa aktarım dosyalarımız ne kadar süre saklanır? İptal etmek istiyorum.",İptal Talebi,Evet,İptal ve veri saklama
+HLD-090,"Ücretli paketimden ayrılıyorum, çıkış işlemlerimin yapılmasını rica ederim.",İptal Talebi,Evet,Paketten ayrılma
+HLD-091,"Standard paketten Premium pakete geçersek ek kullanıcı limiti kaç oluyor?",Diğer,Hayır,Paket limiti sorusu
+HLD-092,"Son eklediğiniz toplu filtreleme özelliği işimizi çok hızlandırdı, teşekkürler.",Diğer,Hayır,Olumlu geri bildirim
+HLD-093,"Kullanıcı adımı ve profil telefon numaramı nereden güncelleyebilirim?",Diğer,Hayır,Profil bilgisi sorusu
+HLD-094,"Yeni başlayan ekip arkadaşlarımıza yönelik canlı eğitim oturumunuz var mı?",Diğer,Hayır,Eğitim programı sorusu
+HLD-095,"Raporları PowerPoint sunumu olarak dışa aktarma desteği yakında gelecek mi?",Diğer,Hayır,Özellik talebi
+HLD-096,"Hafta sonları destek ekibiniz hangi saatler arasında hizmet veriyor?",Diğer,Hayır,Çalışma saati sorusu
+HLD-097,"Kullanım dokümanlarınızın İngilizce sürümüne nereden erişebilirim?",Diğer,Hayır,Dokümantasyon sorusu
+HLD-098,"Bildirim sıklığını günlük yerine haftalık özet olarak değiştirmek istiyorum.",Diğer,Hayır,Bildirim ayarı
+HLD-099,"Veri güvenliği ve KVKK uyumluluğunuz hakkında bilgi dokümanı paylaşabilir misiniz?",Diğer,Hayır,KVKK bilgi talebi
+HLD-100,"Tek bir hesap altında üç farklı departmanı yönetebilir miyiz?",Diğer,Hayır,Departman yapısı sorusu
+HLD-101,"Geçen ay görüştüğümüz uzman arkadaşın ilgisinden çok memnun kaldım, sağ olun.",Diğer,Hayır,Teşekkür bildirimi
+HLD-102,"İki aşamalı doğrulamayı SMS yerine authenticator uygulamasıyla kullanabilir miyim?",Diğer,Hayır,2FA tercih sorusu
+HLD-103,"Yıllık paket ve aylık paket arasındaki özellik farklarını özetleyen tablonuz var mı?",Diğer,Hayır,Paket karşılaştırma
+HLD-104,"Mobil sürümü Android tabletimde yatay ekranda kullanabiliyor muyum?",Diğer,Hayır,Cihaz uyumluluğu sorusu
+HLD-105,"Yeni sürüm notlarını e-posta bülteni olarak almak için nereye kaydolmalıyım?",Diğer,Hayır,Bülten kaydı
+HLD-106,"Örnek demo şablonlarını kendi çalışma alanımıza kopyalayabilir miyiz?",Diğer,Hayır,Şablon kopyalama sorusu
+HLD-107,"Çalışma saatleri dışındaki acil talepler için iletişim numaranız bulunuyor mu?",Diğer,Hayır,İletişim bilgisi
+HLD-108,"Kullanıcı rolleri için yalnızca görüntüleme yetkisi tanımlayabiliyor muyuz?",Diğer,Hayır,Rol yetkisi sorusu
+HLD-109,"Arşivlediğimiz eski projeleri ihtiyaç olursa geri açmak mümkün mü?",Diğer,Hayır,Arşivleme sorusu
+HLD-110,"Kurumsal tanıtım toplantısı için ekibinizden randevu talep edebilir miyiz?",Diğer,Hayır,Tanıtım toplantısı
+HLD-111,"Oturum açma geçmişini hesap ayarlarından listeleyebilir miyim?",Diğer,Hayır,Güvenlik günlüğü sorusu
+HLD-112,"Sisteme yeni özel alan ekleme limiti pakete göre değişiyor mu?",Diğer,Hayır,Özel alan limiti
+HLD-113,"Platformdaki yardım merkezi aramaları çok pratik olmuş, elinize sağlık.",Diğer,Hayır,Geri bildirim
+HLD-114,"Yedekleme sıklığınız günde bir mi yoksa saatlik mi yapılıyor?",Diğer,Hayır,Yedekleme bilgisi
+HLD-115,"Hesap sahibi yetkisini şirketteki başka bir yöneticiye devredebilir miyiz?",Diğer,Hayır,Yetki devri sorusu
+HLD-116,"Çoklu dil desteğine yakında Almanca veya Fransızca eklenecek mi?",Diğer,Hayır,Dil yol haritası
+HLD-117,"Arayüz genel olarak sade ve anlaşılır, ekibinizle çalışmak keyifli.",Diğer,Hayır,Genel memnuniyet
+HLD-118,"Platform beklediğimiz verimi sağlamadı, bu yüzden yakında kullanmayı bırakmayı düşünüyorum.",Diğer,Evet,Memnuniyetsizlik + ayrılma niyeti
+HLD-119,"Aradığımız bazı iş akışları burada yok, dönem sonunda devam etmeyip çıkacağız.",Diğer,Evet,İş akışı eksikliği + ayrılma
+HLD-120,"Ekibimiz aracı benimseyemedi, sanırım önümüzdeki ay aboneliğimizden çıkacağız.",Diğer,Evet,Benimsenmeme + çıkış niyeti

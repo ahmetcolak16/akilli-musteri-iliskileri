@@ -56,11 +56,19 @@ class SubscriberFeatureBuilder(BaseEstimator, TransformerMixin):
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
         df = X.loc[:, list(STRUCTURED_INPUT_COLUMNS)].copy()
 
-        snapshot_dt = pd.to_datetime(df["snapshot_date"], errors="raise", utc=True).dt.normalize()
-        started_dt = pd.to_datetime(df["subscription_started_at"], errors="raise", utc=True).dt.normalize()
+        snapshot_dt = pd.to_datetime(
+            df["snapshot_date"], format="ISO8601", errors="raise", utc=True
+        ).dt.normalize()
+        started_dt = pd.to_datetime(
+            df["subscription_started_at"], format="ISO8601", errors="raise", utc=True
+        ).dt.normalize()
 
-        last_login_raw = df["last_login_at"].replace("", np.nan)
-        last_login_dt = pd.to_datetime(last_login_raw, errors="coerce", utc=True).dt.normalize()
+        last_login_raw = df["last_login_at"].map(
+            lambda v: np.nan if v is None or (isinstance(v, str) and not v.strip()) else v
+        )
+        last_login_dt = pd.to_datetime(
+            last_login_raw, format="ISO8601", errors="coerce", utc=True
+        ).dt.normalize()
 
         has_last_login = last_login_dt.notna().astype(float)
         days_since_last_login = (snapshot_dt - last_login_dt).dt.days.astype(float)

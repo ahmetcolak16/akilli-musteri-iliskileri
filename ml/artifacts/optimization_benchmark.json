@@ -1,0 +1,809 @@
+{
+  "generated_at_utc": "2026-12-17T19:27:13.745035+00:00",
+  "canonical_protocol": {
+    "command": "python -m ml.research_benchmark --cohorts 5 --n-rows 1000 --replications 15 --planning-scenarios 40 --budget 2500.0 --slots 15 --seed 42",
+    "default_command": "python -m ml.research_benchmark --seed 42",
+    "seed": 42,
+    "cohorts": 5,
+    "cohort_seeds": [
+      4201,
+      4202,
+      4203,
+      4204,
+      4205
+    ],
+    "n_rows": 1000,
+    "replications": 15,
+    "planning_scenarios": 40,
+    "max_budget_try": 2500.0,
+    "max_support_slots": 15,
+    "gamma_ratio": 0.35,
+    "cvar_weight": 0.25,
+    "total_crn_evals_per_method": 600
+  },
+  "parameters": {
+    "command": "python -m ml.research_benchmark --cohorts 5 --n-rows 1000 --replications 15 --planning-scenarios 40 --budget 2500.0 --slots 15 --seed 42",
+    "cohorts": 5,
+    "cohort_seeds": [
+      4201,
+      4202,
+      4203,
+      4204,
+      4205
+    ],
+    "n_rows": 1000,
+    "replications": 15,
+    "planning_scenarios": 40,
+    "max_budget_try": 2500.0,
+    "max_support_slots": 15,
+    "seed": 42,
+    "gamma_ratio": 0.35,
+    "cvar_weight": 0.25,
+    "effectiveness_priors": {
+      "guided_reengagement": {
+        "matched": 0.08,
+        "unmatched": 0.03
+      },
+      "retention_discount": {
+        "matched": 0.28,
+        "unmatched": 0.2
+      },
+      "technical_support_call": {
+        "matched": 0.42,
+        "unmatched": 0.05
+      },
+      "flexible_payment_plan": {
+        "matched": 0.42,
+        "unmatched": 0.06
+      },
+      "vip_retention_bundle": {
+        "matched": 0.5,
+        "unmatched": 0.3
+      }
+    },
+    "effectiveness_note": "Müdahale başarı olasılıkları değiştirilebilir sentetik senaryo varsayımlarıdır; gerçek A/B verisi değildir."
+  },
+  "normal_scenario_S1": {
+    "B1_LegacyRiskRule": {
+      "total_expected_net_benefit_try": 13011.03,
+      "used_budget_try": 1990.12,
+      "remaining_budget_try": 509.88,
+      "used_support_slots": 15.0,
+      "remaining_support_slots": 0.0,
+      "mean_decision_regret_try": 6434.1,
+      "cvar10_tail_regret_try": 6681.18,
+      "median_runtime_ms": 9.58,
+      "p95_runtime_ms": 13.48,
+      "constraint_violations": 0
+    },
+    "B3_ValueCostGreedy": {
+      "total_expected_net_benefit_try": 18720.43,
+      "used_budget_try": 2487.67,
+      "remaining_budget_try": 12.33,
+      "used_support_slots": 15.0,
+      "remaining_support_slots": 0.0,
+      "mean_decision_regret_try": 724.71,
+      "cvar10_tail_regret_try": 928.15,
+      "median_runtime_ms": 22.69,
+      "p95_runtime_ms": 28.42,
+      "constraint_violations": 0
+    },
+    "B4_NominalMILP": {
+      "total_expected_net_benefit_try": 18809.02,
+      "used_budget_try": 2497.44,
+      "remaining_budget_try": 2.56,
+      "used_support_slots": 15.0,
+      "remaining_support_slots": 0.0,
+      "mean_decision_regret_try": 636.11,
+      "cvar10_tail_regret_try": 853.82,
+      "median_runtime_ms": 103.98,
+      "p95_runtime_ms": 119.44,
+      "constraint_violations": 0
+    },
+    "B5_RobustBertsimasSim": {
+      "total_expected_net_benefit_try": 15563.81,
+      "used_budget_try": 12.96,
+      "remaining_budget_try": 2487.03,
+      "used_support_slots": 13.8,
+      "remaining_support_slots": 1.2,
+      "mean_decision_regret_try": 3881.32,
+      "cvar10_tail_regret_try": 4094.51,
+      "median_runtime_ms": 1077.64,
+      "p95_runtime_ms": 1314.47,
+      "constraint_violations": 0
+    },
+    "B6_CVaRUtility": {
+      "total_expected_net_benefit_try": 16611.58,
+      "used_budget_try": 754.09,
+      "remaining_budget_try": 1745.91,
+      "used_support_slots": 15.0,
+      "remaining_support_slots": 0.0,
+      "mean_decision_regret_try": 2833.55,
+      "cvar10_tail_regret_try": 3066.6,
+      "median_runtime_ms": 122.91,
+      "p95_runtime_ms": 187.4,
+      "constraint_violations": 0
+    }
+  },
+  "adverse_scenarios_S2_to_S8": {
+    "B1_LegacyRiskRule": {
+      "total_expected_net_benefit_try": 8495.09,
+      "used_budget_try": 1990.12,
+      "remaining_budget_try": 509.88,
+      "used_support_slots": 15.0,
+      "remaining_support_slots": 0.0,
+      "mean_decision_regret_try": 5499.1,
+      "cvar10_tail_regret_try": 5977.32,
+      "median_runtime_ms": 9.58,
+      "p95_runtime_ms": 13.48,
+      "constraint_violations": 0
+    },
+    "B3_ValueCostGreedy": {
+      "total_expected_net_benefit_try": 12133.12,
+      "used_budget_try": 2487.67,
+      "remaining_budget_try": 12.33,
+      "used_support_slots": 15.0,
+      "remaining_support_slots": 0.0,
+      "mean_decision_regret_try": 1861.07,
+      "cvar10_tail_regret_try": 2577.02,
+      "median_runtime_ms": 22.69,
+      "p95_runtime_ms": 28.42,
+      "constraint_violations": 0
+    },
+    "B4_NominalMILP": {
+      "total_expected_net_benefit_try": 12195.6,
+      "used_budget_try": 2497.44,
+      "remaining_budget_try": 2.56,
+      "used_support_slots": 15.0,
+      "remaining_support_slots": 0.0,
+      "mean_decision_regret_try": 1798.59,
+      "cvar10_tail_regret_try": 2521.49,
+      "median_runtime_ms": 103.98,
+      "p95_runtime_ms": 119.44,
+      "constraint_violations": 0
+    },
+    "B5_RobustBertsimasSim": {
+      "total_expected_net_benefit_try": 11631.2,
+      "used_budget_try": 12.96,
+      "remaining_budget_try": 2487.03,
+      "used_support_slots": 13.8,
+      "remaining_support_slots": 1.2,
+      "mean_decision_regret_try": 2362.99,
+      "cvar10_tail_regret_try": 2831.37,
+      "median_runtime_ms": 1077.64,
+      "p95_runtime_ms": 1314.47,
+      "constraint_violations": 0
+    },
+    "B6_CVaRUtility": {
+      "total_expected_net_benefit_try": 12139.37,
+      "used_budget_try": 754.09,
+      "remaining_budget_try": 1745.91,
+      "used_support_slots": 15.0,
+      "remaining_support_slots": 0.0,
+      "mean_decision_regret_try": 1854.82,
+      "cvar10_tail_regret_try": 2287.54,
+      "median_runtime_ms": 122.91,
+      "p95_runtime_ms": 187.4,
+      "constraint_violations": 0
+    }
+  },
+  "per_scenario": {
+    "S1": {
+      "B1_LegacyRiskRule": {
+        "total_expected_net_benefit_try": 13011.03,
+        "used_budget_try": 1990.12,
+        "remaining_budget_try": 509.88,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 6434.1,
+        "cvar10_tail_regret_try": 6681.18,
+        "median_runtime_ms": 9.58,
+        "p95_runtime_ms": 13.48,
+        "constraint_violations": 0
+      },
+      "B3_ValueCostGreedy": {
+        "total_expected_net_benefit_try": 18720.43,
+        "used_budget_try": 2487.67,
+        "remaining_budget_try": 12.33,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 724.71,
+        "cvar10_tail_regret_try": 928.15,
+        "median_runtime_ms": 22.69,
+        "p95_runtime_ms": 28.42,
+        "constraint_violations": 0
+      },
+      "B4_NominalMILP": {
+        "total_expected_net_benefit_try": 18809.02,
+        "used_budget_try": 2497.44,
+        "remaining_budget_try": 2.56,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 636.11,
+        "cvar10_tail_regret_try": 853.82,
+        "median_runtime_ms": 103.98,
+        "p95_runtime_ms": 119.44,
+        "constraint_violations": 0
+      },
+      "B5_RobustBertsimasSim": {
+        "total_expected_net_benefit_try": 15563.81,
+        "used_budget_try": 12.96,
+        "remaining_budget_try": 2487.03,
+        "used_support_slots": 13.8,
+        "remaining_support_slots": 1.2,
+        "mean_decision_regret_try": 3881.32,
+        "cvar10_tail_regret_try": 4094.51,
+        "median_runtime_ms": 1077.64,
+        "p95_runtime_ms": 1314.47,
+        "constraint_violations": 0
+      },
+      "B6_CVaRUtility": {
+        "total_expected_net_benefit_try": 16611.58,
+        "used_budget_try": 754.09,
+        "remaining_budget_try": 1745.91,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 2833.55,
+        "cvar10_tail_regret_try": 3066.6,
+        "median_runtime_ms": 122.91,
+        "p95_runtime_ms": 187.4,
+        "constraint_violations": 0
+      }
+    },
+    "S2": {
+      "B1_LegacyRiskRule": {
+        "total_expected_net_benefit_try": 10325.41,
+        "used_budget_try": 1990.12,
+        "remaining_budget_try": 509.88,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 5547.88,
+        "cvar10_tail_regret_try": 6310.25,
+        "median_runtime_ms": 9.58,
+        "p95_runtime_ms": 13.48,
+        "constraint_violations": 0
+      },
+      "B3_ValueCostGreedy": {
+        "total_expected_net_benefit_try": 14271.85,
+        "used_budget_try": 2487.67,
+        "remaining_budget_try": 12.33,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 1601.43,
+        "cvar10_tail_regret_try": 2114.71,
+        "median_runtime_ms": 22.69,
+        "p95_runtime_ms": 28.42,
+        "constraint_violations": 0
+      },
+      "B4_NominalMILP": {
+        "total_expected_net_benefit_try": 14349.17,
+        "used_budget_try": 2497.44,
+        "remaining_budget_try": 2.56,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 1524.11,
+        "cvar10_tail_regret_try": 2031.76,
+        "median_runtime_ms": 103.98,
+        "p95_runtime_ms": 119.44,
+        "constraint_violations": 0
+      },
+      "B5_RobustBertsimasSim": {
+        "total_expected_net_benefit_try": 12367.41,
+        "used_budget_try": 12.96,
+        "remaining_budget_try": 2487.03,
+        "used_support_slots": 13.8,
+        "remaining_support_slots": 1.2,
+        "mean_decision_regret_try": 3505.87,
+        "cvar10_tail_regret_try": 4189.71,
+        "median_runtime_ms": 1077.64,
+        "p95_runtime_ms": 1314.47,
+        "constraint_violations": 0
+      },
+      "B6_CVaRUtility": {
+        "total_expected_net_benefit_try": 13091.32,
+        "used_budget_try": 754.09,
+        "remaining_budget_try": 1745.91,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 2781.96,
+        "cvar10_tail_regret_try": 3285.03,
+        "median_runtime_ms": 122.91,
+        "p95_runtime_ms": 187.4,
+        "constraint_violations": 0
+      }
+    },
+    "S3": {
+      "B1_LegacyRiskRule": {
+        "total_expected_net_benefit_try": 12584.95,
+        "used_budget_try": 1990.12,
+        "remaining_budget_try": 509.88,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 6485.51,
+        "cvar10_tail_regret_try": 6655.95,
+        "median_runtime_ms": 9.58,
+        "p95_runtime_ms": 13.48,
+        "constraint_violations": 0
+      },
+      "B3_ValueCostGreedy": {
+        "total_expected_net_benefit_try": 18382.23,
+        "used_budget_try": 2487.67,
+        "remaining_budget_try": 12.33,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 688.22,
+        "cvar10_tail_regret_try": 830.76,
+        "median_runtime_ms": 22.69,
+        "p95_runtime_ms": 28.42,
+        "constraint_violations": 0
+      },
+      "B4_NominalMILP": {
+        "total_expected_net_benefit_try": 18503.79,
+        "used_budget_try": 2497.44,
+        "remaining_budget_try": 2.56,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 566.67,
+        "cvar10_tail_regret_try": 707.61,
+        "median_runtime_ms": 103.98,
+        "p95_runtime_ms": 119.44,
+        "constraint_violations": 0
+      },
+      "B5_RobustBertsimasSim": {
+        "total_expected_net_benefit_try": 16011.03,
+        "used_budget_try": 12.96,
+        "remaining_budget_try": 2487.03,
+        "used_support_slots": 13.8,
+        "remaining_support_slots": 1.2,
+        "mean_decision_regret_try": 3059.42,
+        "cvar10_tail_regret_try": 3262.83,
+        "median_runtime_ms": 1077.64,
+        "p95_runtime_ms": 1314.47,
+        "constraint_violations": 0
+      },
+      "B6_CVaRUtility": {
+        "total_expected_net_benefit_try": 16834.6,
+        "used_budget_try": 754.09,
+        "remaining_budget_try": 1745.91,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 2235.86,
+        "cvar10_tail_regret_try": 2425.07,
+        "median_runtime_ms": 122.91,
+        "p95_runtime_ms": 187.4,
+        "constraint_violations": 0
+      }
+    },
+    "S4": {
+      "B1_LegacyRiskRule": {
+        "total_expected_net_benefit_try": 2656.71,
+        "used_budget_try": 1990.12,
+        "remaining_budget_try": 509.88,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 3086.01,
+        "cvar10_tail_regret_try": 3678.62,
+        "median_runtime_ms": 9.58,
+        "p95_runtime_ms": 13.48,
+        "constraint_violations": 0
+      },
+      "B3_ValueCostGreedy": {
+        "total_expected_net_benefit_try": 4571.41,
+        "used_budget_try": 2487.67,
+        "remaining_budget_try": 12.33,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 1171.32,
+        "cvar10_tail_regret_try": 3374.12,
+        "median_runtime_ms": 22.69,
+        "p95_runtime_ms": 28.42,
+        "constraint_violations": 0
+      },
+      "B4_NominalMILP": {
+        "total_expected_net_benefit_try": 4603.03,
+        "used_budget_try": 2497.44,
+        "remaining_budget_try": 2.56,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 1139.7,
+        "cvar10_tail_regret_try": 3368.34,
+        "median_runtime_ms": 103.98,
+        "p95_runtime_ms": 119.44,
+        "constraint_violations": 0
+      },
+      "B5_RobustBertsimasSim": {
+        "total_expected_net_benefit_try": 4879.16,
+        "used_budget_try": 12.96,
+        "remaining_budget_try": 2487.03,
+        "used_support_slots": 13.8,
+        "remaining_support_slots": 1.2,
+        "mean_decision_regret_try": 863.57,
+        "cvar10_tail_regret_try": 1781.95,
+        "median_runtime_ms": 1077.64,
+        "p95_runtime_ms": 1314.47,
+        "constraint_violations": 0
+      },
+      "B6_CVaRUtility": {
+        "total_expected_net_benefit_try": 5083.73,
+        "used_budget_try": 754.09,
+        "remaining_budget_try": 1745.91,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 659.0,
+        "cvar10_tail_regret_try": 1626.8,
+        "median_runtime_ms": 122.91,
+        "p95_runtime_ms": 187.4,
+        "constraint_violations": 0
+      }
+    },
+    "S5": {
+      "B1_LegacyRiskRule": {
+        "total_expected_net_benefit_try": 8537.16,
+        "used_budget_try": 1990.12,
+        "remaining_budget_try": 509.88,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 6437.3,
+        "cvar10_tail_regret_try": 6767.15,
+        "median_runtime_ms": 9.58,
+        "p95_runtime_ms": 13.48,
+        "constraint_violations": 0
+      },
+      "B3_ValueCostGreedy": {
+        "total_expected_net_benefit_try": 10778.39,
+        "used_budget_try": 2487.67,
+        "remaining_budget_try": 12.33,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 4196.07,
+        "cvar10_tail_regret_try": 4988.09,
+        "median_runtime_ms": 22.69,
+        "p95_runtime_ms": 28.42,
+        "constraint_violations": 0
+      },
+      "B4_NominalMILP": {
+        "total_expected_net_benefit_try": 10805.04,
+        "used_budget_try": 2497.44,
+        "remaining_budget_try": 2.56,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 4169.43,
+        "cvar10_tail_regret_try": 4982.82,
+        "median_runtime_ms": 103.98,
+        "p95_runtime_ms": 119.44,
+        "constraint_violations": 0
+      },
+      "B5_RobustBertsimasSim": {
+        "total_expected_net_benefit_try": 11819.9,
+        "used_budget_try": 12.96,
+        "remaining_budget_try": 2487.03,
+        "used_support_slots": 13.8,
+        "remaining_support_slots": 1.2,
+        "mean_decision_regret_try": 3154.56,
+        "cvar10_tail_regret_try": 3446.3,
+        "median_runtime_ms": 1077.64,
+        "p95_runtime_ms": 1314.47,
+        "constraint_violations": 0
+      },
+      "B6_CVaRUtility": {
+        "total_expected_net_benefit_try": 11935.85,
+        "used_budget_try": 754.09,
+        "remaining_budget_try": 1745.91,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 3038.61,
+        "cvar10_tail_regret_try": 3426.45,
+        "median_runtime_ms": 122.91,
+        "p95_runtime_ms": 187.4,
+        "constraint_violations": 0
+      }
+    },
+    "S6": {
+      "B1_LegacyRiskRule": {
+        "total_expected_net_benefit_try": 4374.53,
+        "used_budget_try": 1990.12,
+        "remaining_budget_try": 509.88,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 3731.32,
+        "cvar10_tail_regret_try": 4529.84,
+        "median_runtime_ms": 9.58,
+        "p95_runtime_ms": 13.48,
+        "constraint_violations": 0
+      },
+      "B3_ValueCostGreedy": {
+        "total_expected_net_benefit_try": 6786.43,
+        "used_budget_try": 2487.67,
+        "remaining_budget_try": 12.33,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 1319.42,
+        "cvar10_tail_regret_try": 1680.8,
+        "median_runtime_ms": 22.69,
+        "p95_runtime_ms": 28.42,
+        "constraint_violations": 0
+      },
+      "B4_NominalMILP": {
+        "total_expected_net_benefit_try": 6839.06,
+        "used_budget_try": 2497.44,
+        "remaining_budget_try": 2.56,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 1266.79,
+        "cvar10_tail_regret_try": 1631.94,
+        "median_runtime_ms": 103.98,
+        "p95_runtime_ms": 119.44,
+        "constraint_violations": 0
+      },
+      "B5_RobustBertsimasSim": {
+        "total_expected_net_benefit_try": 7260.27,
+        "used_budget_try": 12.96,
+        "remaining_budget_try": 2487.03,
+        "used_support_slots": 13.8,
+        "remaining_support_slots": 1.2,
+        "mean_decision_regret_try": 845.58,
+        "cvar10_tail_regret_try": 1429.62,
+        "median_runtime_ms": 1077.64,
+        "p95_runtime_ms": 1314.47,
+        "constraint_violations": 0
+      },
+      "B6_CVaRUtility": {
+        "total_expected_net_benefit_try": 7072.74,
+        "used_budget_try": 754.09,
+        "remaining_budget_try": 1745.91,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 1033.11,
+        "cvar10_tail_regret_try": 1500.03,
+        "median_runtime_ms": 122.91,
+        "p95_runtime_ms": 187.4,
+        "constraint_violations": 0
+      }
+    },
+    "S7": {
+      "B1_LegacyRiskRule": {
+        "total_expected_net_benefit_try": 10389.53,
+        "used_budget_try": 1990.12,
+        "remaining_budget_try": 509.88,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 8477.17,
+        "cvar10_tail_regret_try": 8725.45,
+        "median_runtime_ms": 9.58,
+        "p95_runtime_ms": 13.48,
+        "constraint_violations": 0
+      },
+      "B3_ValueCostGreedy": {
+        "total_expected_net_benefit_try": 17473.86,
+        "used_budget_try": 2487.67,
+        "remaining_budget_try": 12.33,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 1392.84,
+        "cvar10_tail_regret_try": 1638.4,
+        "median_runtime_ms": 22.69,
+        "p95_runtime_ms": 28.42,
+        "constraint_violations": 0
+      },
+      "B4_NominalMILP": {
+        "total_expected_net_benefit_try": 17513.49,
+        "used_budget_try": 2497.44,
+        "remaining_budget_try": 2.56,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 1353.21,
+        "cvar10_tail_regret_try": 1604.39,
+        "median_runtime_ms": 103.98,
+        "p95_runtime_ms": 119.44,
+        "constraint_violations": 0
+      },
+      "B5_RobustBertsimasSim": {
+        "total_expected_net_benefit_try": 15170.09,
+        "used_budget_try": 12.96,
+        "remaining_budget_try": 2487.03,
+        "used_support_slots": 13.8,
+        "remaining_support_slots": 1.2,
+        "mean_decision_regret_try": 3696.61,
+        "cvar10_tail_regret_try": 3968.05,
+        "median_runtime_ms": 1077.64,
+        "p95_runtime_ms": 1314.47,
+        "constraint_violations": 0
+      },
+      "B6_CVaRUtility": {
+        "total_expected_net_benefit_try": 16549.51,
+        "used_budget_try": 754.09,
+        "remaining_budget_try": 1745.91,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 2317.2,
+        "cvar10_tail_regret_try": 2574.46,
+        "median_runtime_ms": 122.91,
+        "p95_runtime_ms": 187.4,
+        "constraint_violations": 0
+      }
+    },
+    "S8": {
+      "B1_LegacyRiskRule": {
+        "total_expected_net_benefit_try": 10597.31,
+        "used_budget_try": 1990.12,
+        "remaining_budget_try": 509.88,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 4728.53,
+        "cvar10_tail_regret_try": 5174.0,
+        "median_runtime_ms": 9.58,
+        "p95_runtime_ms": 13.48,
+        "constraint_violations": 0
+      },
+      "B3_ValueCostGreedy": {
+        "total_expected_net_benefit_try": 12667.69,
+        "used_budget_try": 2487.67,
+        "remaining_budget_try": 12.33,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 2658.14,
+        "cvar10_tail_regret_try": 3412.28,
+        "median_runtime_ms": 22.69,
+        "p95_runtime_ms": 28.42,
+        "constraint_violations": 0
+      },
+      "B4_NominalMILP": {
+        "total_expected_net_benefit_try": 12755.62,
+        "used_budget_try": 2497.44,
+        "remaining_budget_try": 2.56,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 2570.22,
+        "cvar10_tail_regret_try": 3323.54,
+        "median_runtime_ms": 103.98,
+        "p95_runtime_ms": 119.44,
+        "constraint_violations": 0
+      },
+      "B5_RobustBertsimasSim": {
+        "total_expected_net_benefit_try": 13910.54,
+        "used_budget_try": 12.96,
+        "remaining_budget_try": 2487.03,
+        "used_support_slots": 13.8,
+        "remaining_support_slots": 1.2,
+        "mean_decision_regret_try": 1415.29,
+        "cvar10_tail_regret_try": 1741.16,
+        "median_runtime_ms": 1077.64,
+        "p95_runtime_ms": 1314.47,
+        "constraint_violations": 0
+      },
+      "B6_CVaRUtility": {
+        "total_expected_net_benefit_try": 14407.83,
+        "used_budget_try": 754.09,
+        "remaining_budget_try": 1745.91,
+        "used_support_slots": 15.0,
+        "remaining_support_slots": 0.0,
+        "mean_decision_regret_try": 918.0,
+        "cvar10_tail_regret_try": 1174.95,
+        "median_runtime_ms": 122.91,
+        "p95_runtime_ms": 187.4,
+        "constraint_violations": 0
+      }
+    }
+  },
+  "subscribers_1000_budget_comparison": {
+    "budget_2500_slots_15": {
+      "B1_LegacyRiskRule": {
+        "total_expected_net_benefit_try": 14169.8,
+        "used_budget_try": 807.6,
+        "remaining_budget_try": 1692.4,
+        "used_support_slots": 15,
+        "remaining_support_slots": 0,
+        "intervened_subscribers": 615,
+        "runtime_ms": 10.091,
+        "constraint_violations": 0,
+        "negative_utility_assignments": 91
+      },
+      "B3_ValueCostGreedy": {
+        "total_expected_net_benefit_try": 19298.29,
+        "used_budget_try": 2489.4,
+        "remaining_budget_try": 10.6,
+        "used_support_slots": 15,
+        "remaining_support_slots": 0,
+        "intervened_subscribers": 524,
+        "runtime_ms": 25.349,
+        "constraint_violations": 0,
+        "negative_utility_assignments": 0
+      },
+      "B4_NominalMILP": {
+        "total_expected_net_benefit_try": 19312.03,
+        "used_budget_try": 2499.6,
+        "remaining_budget_try": 0.4,
+        "used_support_slots": 15,
+        "remaining_support_slots": 0,
+        "intervened_subscribers": 524,
+        "runtime_ms": 92.331,
+        "constraint_violations": 0,
+        "negative_utility_assignments": 0
+      },
+      "B5_RobustBertsimasSim": {
+        "total_expected_net_benefit_try": 19290.51,
+        "used_budget_try": 2469.6,
+        "remaining_budget_try": 30.4,
+        "used_support_slots": 15,
+        "remaining_support_slots": 0,
+        "intervened_subscribers": 524,
+        "runtime_ms": 229.575,
+        "constraint_violations": 0,
+        "negative_utility_assignments": 0
+      },
+      "B6_CVaRUtility": {
+        "total_expected_net_benefit_try": 19312.03,
+        "used_budget_try": 2499.6,
+        "remaining_budget_try": 0.4,
+        "used_support_slots": 15,
+        "remaining_support_slots": 0,
+        "intervened_subscribers": 524,
+        "runtime_ms": 65.812,
+        "constraint_violations": 0,
+        "negative_utility_assignments": 0
+      }
+    },
+    "budget_5000_slots_15": {
+      "B1_LegacyRiskRule": {
+        "total_expected_net_benefit_try": 14169.8,
+        "used_budget_try": 807.6,
+        "remaining_budget_try": 4192.4,
+        "used_support_slots": 15,
+        "remaining_support_slots": 0,
+        "intervened_subscribers": 615,
+        "runtime_ms": 4.835,
+        "constraint_violations": 0,
+        "negative_utility_assignments": 91
+      },
+      "B3_ValueCostGreedy": {
+        "total_expected_net_benefit_try": 20907.83,
+        "used_budget_try": 4990.8,
+        "remaining_budget_try": 9.2,
+        "used_support_slots": 15,
+        "remaining_support_slots": 0,
+        "intervened_subscribers": 524,
+        "runtime_ms": 15.549,
+        "constraint_violations": 0,
+        "negative_utility_assignments": 0
+      },
+      "B4_NominalMILP": {
+        "total_expected_net_benefit_try": 20950.01,
+        "used_budget_try": 4991.6,
+        "remaining_budget_try": 8.4,
+        "used_support_slots": 15,
+        "remaining_support_slots": 0,
+        "intervened_subscribers": 524,
+        "runtime_ms": 729.008,
+        "constraint_violations": 0,
+        "negative_utility_assignments": 0
+      },
+      "B5_RobustBertsimasSim": {
+        "total_expected_net_benefit_try": 20940.08,
+        "used_budget_try": 4971.8,
+        "remaining_budget_try": 28.2,
+        "used_support_slots": 15,
+        "remaining_support_slots": 0,
+        "intervened_subscribers": 524,
+        "runtime_ms": 114.734,
+        "constraint_violations": 0,
+        "negative_utility_assignments": 0
+      },
+      "B6_CVaRUtility": {
+        "total_expected_net_benefit_try": 20949.96,
+        "used_budget_try": 4991.6,
+        "remaining_budget_try": 8.4,
+        "used_support_slots": 15,
+        "remaining_support_slots": 0,
+        "intervened_subscribers": 524,
+        "runtime_ms": 144.007,
+        "constraint_violations": 0,
+        "negative_utility_assignments": 0
+      }
+    }
+  },
+  "objective_notes": [
+    "Değer/maliyet sıralaması (B3_ValueCostGreedy), eski tek seçenekli kural motoruna (B1_LegacyRiskRule) göre hem Normal (S1) hem Olumsuz (S2–S8) senaryolarda belirgin net fayda artışı ve düşük karar kaybı sağlar.",
+    "Robust (B5) ve CVaR (B6) yöntemleri olumsuz kuyruk kaybını azaltırken normal senaryo faydasından ve bütçe kullanımından ödün verebilir; her ortamda otomatik olarak daha yüksek toplam beklenen fayda üretmeleri varsayılmaz.",
+    "Tüm simüle ekonomik değerler senaryo parametreleri ve sentetik etkililik varsayımlarına dayanır."
+  ]
+}

@@ -1,0 +1,1412 @@
+{
+  "demo_small_summary": {
+    "total_subscribers": 18,
+    "churn_completed": 18,
+    "churn_failed": 0,
+    "loyalty_completed": 18,
+    "loyalty_failed": 0,
+    "laya_classified": 13,
+    "laya_no_message": 5,
+    "laya_failed": 0,
+    "recommendations_created": 10,
+    "selection_method": "value_cost_greedy",
+    "risk_thresholds": {
+      "low_max": 0.16,
+      "medium_max": 0.54
+    },
+    "model_info": {
+      "churn_model_name": "LogisticRegression",
+      "churn_model_version": "1.0.0",
+      "laya_model_id": "convaiinnovations/laya-multilingual",
+      "laya_revision": "1720e3e"
+    },
+    "budget_and_capacity": {
+      "selection_method": "value_cost_greedy",
+      "max_budget_try": 2500.0,
+      "used_budget_try": 0.0,
+      "remaining_budget_try": 2500.0,
+      "max_support_slots": 15,
+      "used_support_slots": 8,
+      "remaining_support_slots": 7,
+      "downgraded_due_to_constraints": 0,
+      "total_expected_net_benefit_try": 1091.31,
+      "skipped_negative_net_benefit_count": 2,
+      "no_eligible_offer_count": 6,
+      "duplicate_snapshot_rejected_count": 0,
+      "historical_snapshots_skipped_count": 0,
+      "constraint_violations": 0,
+      "duplicate_subscriber_violation": 0,
+      "negative_utility_assignments": 0,
+      "solve_ms": 0.98,
+      "economic_assumptions": {
+        "gross_contribution_margin": 0.75,
+        "retention_horizon_months": 3.0,
+        "support_slot_opportunity_cost_try": 49.0,
+        "guided_reengagement_ops_cost_try": 2.0,
+        "effectiveness_priors_source": "Değiştirilebilir sentetik senaryo varsayımları (gerçek A/B verisi değildir)."
+      },
+      "followup_settings": {
+        "configurable": true,
+        "followup_window_start_rule": null,
+        "followup_window_days": null
+      }
+    },
+    "followup_settings": {
+      "configurable": true,
+      "followup_window_start_rule": null,
+      "followup_window_days": null
+    },
+    "elapsed_ms": 7502.54
+  },
+  "demo_small_examples": {
+    "high_risk_with_cancel_message": {
+      "subscriber_id": "DEMO-003",
+      "full_name": "Kerem Aksoy",
+      "snapshot_date": "2026-12-07",
+      "subscription_plan": "Standard",
+      "churn": {
+        "status": "completed",
+        "churn_probability": 0.6767,
+        "risk_level": "Yüksek",
+        "risk_signals": [
+          "Giriş sıklığı önceki döneme göre belirgin düştü (11 -> 2)",
+          "18 gündür aktif oturum yok",
+          "Aylık kullanım süresi çok düşük (30 dk)",
+          "Son 90 günde 2/3 gecikmiş ödeme"
+        ],
+        "primary_risk_signal": "Giriş sıklığı önceki döneme göre belirgin düştü (11 -> 2)",
+        "error": null
+      },
+      "loyalty": {
+        "status": "completed",
+        "error": null,
+        "usage_continuity": {
+          "score": 12.8,
+          "level": "Düşük",
+          "trend": "Düşüş",
+          "logins_last_30d": 2,
+          "logins_prev_30d": 11,
+          "login_change_pct": -81.8,
+          "usage_minutes_last_30d": 30,
+          "days_since_last_login": 18,
+          "summary": "Son 30 günde 2 giriş / 30 dk (önceki 30 gün: 11 giriş, değişim: %-81.8)."
+        },
+        "subscription_tenure": {
+          "days": 189,
+          "months": 6.2,
+          "score": 25.9,
+          "level": "Yerleşik",
+          "summary": "6 aydır abone (189 gün, Yerleşik)."
+        },
+        "payment_regularity": {
+          "has_data": true,
+          "status": "Düzensiz",
+          "score": 33.3,
+          "on_time_rate": 0.3333,
+          "payments_due_last_90d": 3,
+          "late_payments_last_90d": 2,
+          "summary": "Son 90 günde 3 ödemeden 1 tanesi zamanında, 2 gecikme (Düzensiz)."
+        },
+        "combined_loyalty_score": 23.2,
+        "scenario_weights_used": {
+          "usage_continuity": 0.4,
+          "subscription_tenure": 0.25,
+          "payment_regularity": 0.35
+        },
+        "plan_priority": {
+          "tier": "Standard",
+          "rank": 2,
+          "label": "Orta Öncelik"
+        }
+      },
+      "support_message_analysis": {
+        "status": "Sınıflandırıldı",
+        "category": "İptal Talebi",
+        "cancellation_intent": "Evet",
+        "rationale": "Mesaj 'İptal Talebi' kategorisinde sınıflandırıldı; iptal niyeti 'Evet' olarak işaretlendi.",
+        "laya_scores": {
+          "category_probabilities": {
+            "Ödeme": 0.9089,
+            "Teknik Sorun": 0.956,
+            "İptal Talebi": 0.9815,
+            "Diğer": 0.0185
+          },
+          "cancellation_intent_probability": 0.9815,
+          "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
+        },
+        "error": null
+      },
+      "intervention_recommendation": {
+        "has_recommendation": true,
+        "offer_code": "flexible_payment_plan",
+        "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 1,
+        "support_opportunity_cost_try": 49.0,
+        "total_economic_cost_try": 49.0,
+        "expected_economic_benefit_try": 223.18,
+        "expected_net_benefit_try": 174.18,
+        "subscriber_economic_value_try": 785.25,
+        "based_on_signals": [
+          "Giriş sıklığı önceki döneme göre belirgin düştü (11 -> 2)",
+          "18 gündür aktif oturum yok",
+          "Aylık kullanım süresi çok düşük (30 dk)",
+          "Son 90 günde 2/3 gecikmiş ödeme",
+          "Destek mesajı sınıfı: İptal Talebi",
+          "Destek mesajında iptal niyeti tespit edildi",
+          "Sadakat süresi: 6 aydır abone (189 gün, Yerleşik)."
+        ],
+        "rationale": "Yüksek ayrılma riski ve son 90 gündeki ödeme gecikmesi nedeniyle esnek ödeme planı ve fatura desteği önerildi.",
+        "selection_method": "value_cost_greedy",
+        "constraint_applied": false,
+        "constraint_impact": null,
+        "evaluated_alternatives": [
+          {
+            "offer_code": "guided_reengagement",
+            "offer_title": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 0,
+            "support_opportunity_cost_try": 0.0,
+            "ops_cost_try": 2.0,
+            "total_economic_cost_try": 2.0,
+            "estimated_effectiveness": 0.08,
+            "expected_retention_gain": 0.0541,
+            "estimated_retention_lift": 0.0541,
+            "expected_economic_benefit_try": 42.51,
+            "expected_net_benefit_try": 40.51,
+            "rationale": "Yüksek ayrılma riski ve kullanım düşüşü (Düşüş) sinyali nedeniyle kişiselleştirilmiş kullanım rehberi ve hatırlatma önerildi.",
+            "eligibility_reason": "Bütçe ve destek kapasitesi gerektirmeyen temel tutundurma seçeneği olarak uygun.",
+            "selected": false,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "retention_discount",
+            "offer_title": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
+            "estimated_cost_try": 69.8,
+            "support_slots_required": 0,
+            "support_opportunity_cost_try": 0.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 69.8,
+            "estimated_effectiveness": 0.28,
+            "expected_retention_gain": 0.1895,
+            "estimated_retention_lift": 0.1895,
+            "expected_economic_benefit_try": 148.79,
+            "expected_net_benefit_try": 78.99,
+            "rationale": "Yüksek ayrılma riski, destek mesajındaki iptal sinyali ve kullanım düşüşü nedeniyle %20 tutundurma indirimi önerildi.",
+            "eligibility_reason": "Destek kapasitesi gerektirmeyen fiyat indirimi alternatifi olarak uygun.",
+            "selected": false,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "flexible_payment_plan",
+            "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 1,
+            "support_opportunity_cost_try": 49.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 49.0,
+            "estimated_effectiveness": 0.42,
+            "expected_retention_gain": 0.2842,
+            "estimated_retention_lift": 0.2842,
+            "expected_economic_benefit_try": 223.18,
+            "expected_net_benefit_try": 174.18,
+            "rationale": "Yüksek ayrılma riski ve son 90 gündeki ödeme gecikmesi nedeniyle esnek ödeme planı ve fatura desteği önerildi.",
+            "eligibility_reason": "Ödeme gecikmesi veya ödeme/fatura mesajı nedeniyle uygun.",
+            "selected": true,
+            "elimination_reason": null
+          },
+          {
+            "offer_code": "vip_retention_bundle",
+            "offer_title": "Özel Müşteri Temsilcisi Görüşmesi + %15 İndirim",
+            "estimated_cost_try": 52.35,
+            "support_slots_required": 1,
+            "support_opportunity_cost_try": 49.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 101.35,
+            "estimated_effectiveness": 0.4743,
+            "expected_retention_gain": 0.3209,
+            "estimated_retention_lift": 0.3209,
+            "expected_economic_benefit_try": 252.03,
+            "expected_net_benefit_try": 150.68,
+            "rationale": "Yüksek ayrılma riski, destek mesajındaki iptal niyeti/talebi ve Standard paket önceliği nedeniyle birebir temsilci görüşmesi ve %15 indirim önerildi.",
+            "eligibility_reason": "Standard paket önceliği ve yüksek/orta risk veya iptal sinyali nedeniyle uygun.",
+            "selected": false,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          }
+        ],
+        "eliminated_alternatives": [
+          {
+            "offer_code": "guided_reengagement",
+            "offer_title": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+            "expected_economic_benefit_try": 42.51,
+            "expected_net_benefit_try": 40.51,
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 0,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "retention_discount",
+            "offer_title": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
+            "expected_economic_benefit_try": 148.79,
+            "expected_net_benefit_try": 78.99,
+            "estimated_cost_try": 69.8,
+            "support_slots_required": 0,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "vip_retention_bundle",
+            "offer_title": "Özel Müşteri Temsilcisi Görüşmesi + %15 İndirim",
+            "expected_economic_benefit_try": 252.03,
+            "expected_net_benefit_try": 150.68,
+            "estimated_cost_try": 52.35,
+            "support_slots_required": 1,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          }
+        ],
+        "message": "Esnek Ödeme Planı ve Fatura Desteği"
+      }
+    },
+    "medium_risk_subscriber": {
+      "subscriber_id": "DEMO-001",
+      "full_name": "Deniz Örnek",
+      "snapshot_date": "2026-12-07",
+      "subscription_plan": "Premium",
+      "churn": {
+        "status": "completed",
+        "churn_probability": 0.4561,
+        "risk_level": "Orta",
+        "risk_signals": [
+          "Giriş sıklığı önceki döneme göre belirgin düştü (14 -> 1)",
+          "14 gündür aktif oturum yok",
+          "Aylık kullanım süresi çok düşük (18 dk)",
+          "Son 90 günde 1/3 gecikmiş ödeme"
+        ],
+        "primary_risk_signal": "Giriş sıklığı önceki döneme göre belirgin düştü (14 -> 1)",
+        "error": null
+      },
+      "loyalty": {
+        "status": "completed",
+        "error": null,
+        "usage_continuity": {
+          "score": 6.3,
+          "level": "Düşük",
+          "trend": "Düşüş",
+          "logins_last_30d": 1,
+          "logins_prev_30d": 14,
+          "login_change_pct": -92.9,
+          "usage_minutes_last_30d": 18,
+          "days_since_last_login": 14,
+          "summary": "Son 30 günde 1 giriş / 18 dk (önceki 30 gün: 14 giriş, değişim: %-92.9)."
+        },
+        "subscription_tenure": {
+          "days": 272,
+          "months": 8.9,
+          "score": 37.3,
+          "level": "Yerleşik",
+          "summary": "9 aydır abone (272 gün, Yerleşik)."
+        },
+        "payment_regularity": {
+          "has_data": true,
+          "status": "Kısmen Düzenli",
+          "score": 66.7,
+          "on_time_rate": 0.6667,
+          "payments_due_last_90d": 3,
+          "late_payments_last_90d": 1,
+          "summary": "Son 90 günde 3 ödemeden 2 tanesi zamanında, 1 gecikme (Kısmen Düzenli)."
+        },
+        "combined_loyalty_score": 35.2,
+        "scenario_weights_used": {
+          "usage_continuity": 0.4,
+          "subscription_tenure": 0.25,
+          "payment_regularity": 0.35
+        },
+        "plan_priority": {
+          "tier": "Premium",
+          "rank": 3,
+          "label": "Yüksek Öncelik"
+        }
+      },
+      "support_message_analysis": {
+        "status": "Sınıflandırıldı",
+        "category": "İptal Talebi",
+        "cancellation_intent": "Evet",
+        "rationale": "Mesaj 'İptal Talebi' kategorisinde sınıflandırıldı; iptal niyeti 'Evet' olarak işaretlendi.",
+        "laya_scores": {
+          "category_probabilities": {
+            "Ödeme": 0.9908,
+            "Teknik Sorun": 0.9875,
+            "İptal Talebi": 0.9982,
+            "Diğer": 0.0018
+          },
+          "cancellation_intent_probability": 0.9982,
+          "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
+        },
+        "error": null
+      },
+      "intervention_recommendation": {
+        "has_recommendation": true,
+        "offer_code": "flexible_payment_plan",
+        "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 1,
+        "support_opportunity_cost_try": 49.0,
+        "total_economic_cost_try": 49.0,
+        "expected_economic_benefit_try": 258.18,
+        "expected_net_benefit_try": 209.18,
+        "subscriber_economic_value_try": 1347.75,
+        "based_on_signals": [
+          "Giriş sıklığı önceki döneme göre belirgin düştü (14 -> 1)",
+          "14 gündür aktif oturum yok",
+          "Aylık kullanım süresi çok düşük (18 dk)",
+          "Son 90 günde 1/3 gecikmiş ödeme",
+          "Destek mesajı sınıfı: İptal Talebi",
+          "Destek mesajında iptal niyeti tespit edildi",
+          "Sadakat süresi: 9 aydır abone (272 gün, Yerleşik)."
+        ],
+        "rationale": "Orta düzey ayrılma riski ve son 90 gündeki ödeme gecikmesi nedeniyle esnek ödeme planı ve fatura desteği önerildi.",
+        "selection_method": "value_cost_greedy",
+        "constraint_applied": false,
+        "constraint_impact": null,
+        "evaluated_alternatives": [
+          {
+            "offer_code": "guided_reengagement",
+            "offer_title": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 0,
+            "support_opportunity_cost_try": 0.0,
+            "ops_cost_try": 2.0,
+            "total_economic_cost_try": 2.0,
+            "estimated_effectiveness": 0.08,
+            "expected_retention_gain": 0.0365,
+            "estimated_retention_lift": 0.0365,
+            "expected_economic_benefit_try": 49.18,
+            "expected_net_benefit_try": 47.18,
+            "rationale": "Orta düzey ayrılma riski ve kullanım düşüşü (Düşüş) sinyali nedeniyle kişiselleştirilmiş kullanım rehberi ve hatırlatma önerildi.",
+            "eligibility_reason": "Bütçe ve destek kapasitesi gerektirmeyen temel tutundurma seçeneği olarak uygun.",
+            "selected": false,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "retention_discount",
+            "offer_title": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
+            "estimated_cost_try": 119.8,
+            "support_slots_required": 0,
+            "support_opportunity_cost_try": 0.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 119.8,
+            "estimated_effectiveness": 0.28,
+            "expected_retention_gain": 0.1277,
+            "estimated_retention_lift": 0.1277,
+            "expected_economic_benefit_try": 172.12,
+            "expected_net_benefit_try": 52.32,
+            "rationale": "Orta düzey ayrılma riski, destek mesajındaki iptal sinyali ve kullanım düşüşü nedeniyle %20 tutundurma indirimi önerildi.",
+            "eligibility_reason": "Destek kapasitesi gerektirmeyen fiyat indirimi alternatifi olarak uygun.",
+            "selected": false,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "flexible_payment_plan",
+            "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 1,
+            "support_opportunity_cost_try": 49.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 49.0,
+            "estimated_effectiveness": 0.42,
+            "expected_retention_gain": 0.1916,
+            "estimated_retention_lift": 0.1916,
+            "expected_economic_benefit_try": 258.18,
+            "expected_net_benefit_try": 209.18,
+            "rationale": "Orta düzey ayrılma riski ve son 90 gündeki ödeme gecikmesi nedeniyle esnek ödeme planı ve fatura desteği önerildi.",
+            "eligibility_reason": "Ödeme gecikmesi veya ödeme/fatura mesajı nedeniyle uygun.",
+            "selected": true,
+            "elimination_reason": null
+          },
+          {
+            "offer_code": "vip_retention_bundle",
+            "offer_title": "Özel Müşteri Temsilcisi Görüşmesi + %15 İndirim",
+            "estimated_cost_try": 89.85,
+            "support_slots_required": 1,
+            "support_opportunity_cost_try": 49.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 138.85,
+            "estimated_effectiveness": 0.4743,
+            "expected_retention_gain": 0.2163,
+            "estimated_retention_lift": 0.2163,
+            "expected_economic_benefit_try": 291.55,
+            "expected_net_benefit_try": 152.7,
+            "rationale": "Orta düzey ayrılma riski, destek mesajındaki iptal niyeti/talebi ve Premium paket önceliği nedeniyle birebir temsilci görüşmesi ve %15 indirim önerildi.",
+            "eligibility_reason": "Premium paket önceliği ve yüksek/orta risk veya iptal sinyali nedeniyle uygun.",
+            "selected": false,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          }
+        ],
+        "eliminated_alternatives": [
+          {
+            "offer_code": "guided_reengagement",
+            "offer_title": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+            "expected_economic_benefit_try": 49.18,
+            "expected_net_benefit_try": 47.18,
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 0,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "retention_discount",
+            "offer_title": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
+            "expected_economic_benefit_try": 172.12,
+            "expected_net_benefit_try": 52.32,
+            "estimated_cost_try": 119.8,
+            "support_slots_required": 0,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "vip_retention_bundle",
+            "offer_title": "Özel Müşteri Temsilcisi Görüşmesi + %15 İndirim",
+            "expected_economic_benefit_try": 291.55,
+            "expected_net_benefit_try": 152.7,
+            "estimated_cost_try": 89.85,
+            "support_slots_required": 1,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          }
+        ],
+        "message": "Esnek Ödeme Planı ve Fatura Desteği"
+      }
+    },
+    "no_support_message": {
+      "subscriber_id": "DEMO-004",
+      "full_name": "Derya Kılıç",
+      "snapshot_date": "2026-12-07",
+      "subscription_plan": "Basic",
+      "churn": {
+        "status": "completed",
+        "churn_probability": 0.8902,
+        "risk_level": "Yüksek",
+        "risk_signals": [
+          "Son 30 günde hiç giriş yapılmadı",
+          "Son giriş zamanı kaydı bulunmuyor",
+          "Son 90 günde 2/3 gecikmiş ödeme"
+        ],
+        "primary_risk_signal": "Son 30 günde hiç giriş yapılmadı",
+        "error": null
+      },
+      "loyalty": {
+        "status": "completed",
+        "error": null,
+        "usage_continuity": {
+          "score": 0.0,
+          "level": "Düşük",
+          "trend": "Hareketsiz",
+          "logins_last_30d": 0,
+          "logins_prev_30d": 9,
+          "login_change_pct": -100.0,
+          "usage_minutes_last_30d": 0,
+          "days_since_last_login": null,
+          "summary": "Son 30 günde giriş yok (önceki 30 gün: 9 giriş)."
+        },
+        "subscription_tenure": {
+          "days": 201,
+          "months": 6.6,
+          "score": 27.5,
+          "level": "Yerleşik",
+          "summary": "7 aydır abone (201 gün, Yerleşik)."
+        },
+        "payment_regularity": {
+          "has_data": true,
+          "status": "Düzensiz",
+          "score": 33.3,
+          "on_time_rate": 0.3333,
+          "payments_due_last_90d": 3,
+          "late_payments_last_90d": 2,
+          "summary": "Son 90 günde 3 ödemeden 1 tanesi zamanında, 2 gecikme (Düzensiz)."
+        },
+        "combined_loyalty_score": 18.5,
+        "scenario_weights_used": {
+          "usage_continuity": 0.4,
+          "subscription_tenure": 0.25,
+          "payment_regularity": 0.35
+        },
+        "plan_priority": {
+          "tier": "Basic",
+          "rank": 1,
+          "label": "Standart Öncelik"
+        }
+      },
+      "support_message_analysis": {
+        "status": "Destek mesajı yok",
+        "category": null,
+        "cancellation_intent": null,
+        "rationale": "Aboneye ait destek mesajı bulunmuyor.",
+        "laya_scores": null,
+        "error": null
+      },
+      "intervention_recommendation": {
+        "has_recommendation": true,
+        "offer_code": "flexible_payment_plan",
+        "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 1,
+        "support_opportunity_cost_try": 49.0,
+        "total_economic_cost_try": 49.0,
+        "expected_economic_benefit_try": 167.41,
+        "expected_net_benefit_try": 118.41,
+        "subscriber_economic_value_try": 447.75,
+        "based_on_signals": [
+          "Son 30 günde hiç giriş yapılmadı",
+          "Son giriş zamanı kaydı bulunmuyor",
+          "Son 90 günde 2/3 gecikmiş ödeme",
+          "Sadakat süresi: 7 aydır abone (201 gün, Yerleşik)."
+        ],
+        "rationale": "Yüksek ayrılma riski ve son 90 gündeki ödeme gecikmesi nedeniyle esnek ödeme planı ve fatura desteği önerildi.",
+        "selection_method": "value_cost_greedy",
+        "constraint_applied": false,
+        "constraint_impact": null,
+        "evaluated_alternatives": [
+          {
+            "offer_code": "guided_reengagement",
+            "offer_title": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 0,
+            "support_opportunity_cost_try": 0.0,
+            "ops_cost_try": 2.0,
+            "total_economic_cost_try": 2.0,
+            "estimated_effectiveness": 0.08,
+            "expected_retention_gain": 0.0712,
+            "estimated_retention_lift": 0.0712,
+            "expected_economic_benefit_try": 31.89,
+            "expected_net_benefit_try": 29.89,
+            "rationale": "Yüksek ayrılma riski ve kullanım düşüşü (Hareketsiz) sinyali nedeniyle kişiselleştirilmiş kullanım rehberi ve hatırlatma önerildi.",
+            "eligibility_reason": "Bütçe ve destek kapasitesi gerektirmeyen temel tutundurma seçeneği olarak uygun.",
+            "selected": false,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "retention_discount",
+            "offer_title": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
+            "estimated_cost_try": 39.8,
+            "support_slots_required": 0,
+            "support_opportunity_cost_try": 0.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 39.8,
+            "estimated_effectiveness": 0.28,
+            "expected_retention_gain": 0.2493,
+            "estimated_retention_lift": 0.2493,
+            "expected_economic_benefit_try": 111.6,
+            "expected_net_benefit_try": 71.8,
+            "rationale": "Yüksek ayrılma riski ve kullanım düşüşü (Hareketsiz) sinyali nedeniyle aboneliği korumaya yönelik %20 tutundurma indirimi önerildi.",
+            "eligibility_reason": "Destek kapasitesi gerektirmeyen fiyat indirimi alternatifi olarak uygun.",
+            "selected": false,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "flexible_payment_plan",
+            "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 1,
+            "support_opportunity_cost_try": 49.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 49.0,
+            "estimated_effectiveness": 0.42,
+            "expected_retention_gain": 0.3739,
+            "estimated_retention_lift": 0.3739,
+            "expected_economic_benefit_try": 167.41,
+            "expected_net_benefit_try": 118.41,
+            "rationale": "Yüksek ayrılma riski ve son 90 gündeki ödeme gecikmesi nedeniyle esnek ödeme planı ve fatura desteği önerildi.",
+            "eligibility_reason": "Ödeme gecikmesi veya ödeme/fatura mesajı nedeniyle uygun.",
+            "selected": true,
+            "elimination_reason": null
+          }
+        ],
+        "eliminated_alternatives": [
+          {
+            "offer_code": "guided_reengagement",
+            "offer_title": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+            "expected_economic_benefit_try": 31.89,
+            "expected_net_benefit_try": 29.89,
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 0,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "retention_discount",
+            "offer_title": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
+            "expected_economic_benefit_try": 111.6,
+            "expected_net_benefit_try": 71.8,
+            "estimated_cost_try": 39.8,
+            "support_slots_required": 0,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          }
+        ],
+        "message": "Esnek Ödeme Planı ve Fatura Desteği"
+      }
+    },
+    "zero_payment_due": {
+      "subscriber_id": "DEMO-006",
+      "full_name": "Arda Koç",
+      "snapshot_date": "2026-12-07",
+      "subscription_plan": "Basic",
+      "churn": {
+        "status": "completed",
+        "churn_probability": 0.0355,
+        "risk_level": "Düşük",
+        "risk_signals": [
+          "Düzenli kullanım ve ödeme profili"
+        ],
+        "primary_risk_signal": "Düzenli kullanım ve ödeme profili",
+        "error": null
+      },
+      "loyalty": {
+        "status": "completed",
+        "error": null,
+        "usage_continuity": {
+          "score": 49.2,
+          "level": "Orta",
+          "trend": "İstikrarlı",
+          "logins_last_30d": 6,
+          "logins_prev_30d": 0,
+          "login_change_pct": 100.0,
+          "usage_minutes_last_30d": 110,
+          "days_since_last_login": 6,
+          "summary": "Son 30 günde 6 giriş / 110 dk (önceki 30 gün: 0 giriş, değişim: %+100.0)."
+        },
+        "subscription_tenure": {
+          "days": 15,
+          "months": 0.5,
+          "score": 2.1,
+          "level": "Yeni",
+          "summary": "15 gündür abone (Yeni)."
+        },
+        "payment_regularity": {
+          "has_data": false,
+          "status": "Veri yok",
+          "score": null,
+          "on_time_rate": null,
+          "payments_due_last_90d": 0,
+          "late_payments_last_90d": 0,
+          "summary": "Son 90 günde ödeme yükümlülüğü bulunmadığından ödeme düzeni değerlendirilemedi."
+        },
+        "combined_loyalty_score": 31.1,
+        "scenario_weights_used": {
+          "usage_continuity": 0.6154,
+          "subscription_tenure": 0.3846
+        },
+        "plan_priority": {
+          "tier": "Basic",
+          "rank": 1,
+          "label": "Standart Öncelik"
+        }
+      },
+      "support_message_analysis": {
+        "status": "Sınıflandırıldı",
+        "category": "Teknik Sorun",
+        "cancellation_intent": "Hayır",
+        "rationale": "Mesaj 'Teknik Sorun' kategorisinde sınıflandırıldı; iptal niyeti 'Hayır' olarak işaretlendi.",
+        "laya_scores": {
+          "category_probabilities": {
+            "Ödeme": 0.0,
+            "Teknik Sorun": 0.8081,
+            "İptal Talebi": 0.0004,
+            "Diğer": 0.1919
+          },
+          "cancellation_intent_probability": 0.0004,
+          "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
+        },
+        "error": null
+      },
+      "intervention_recommendation": {
+        "has_recommendation": false,
+        "offer_code": null,
+        "offer_title": null,
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 0,
+        "support_opportunity_cost_try": 0.0,
+        "total_economic_cost_try": 0.0,
+        "expected_economic_benefit_try": 0.0,
+        "expected_net_benefit_try": 0.0,
+        "subscriber_economic_value_try": 447.75,
+        "based_on_signals": [
+          "Düzenli kullanım ve ödeme profili",
+          "Destek mesajı sınıfı: Teknik Sorun"
+        ],
+        "rationale": "Uygun alternatiflerin beklenen net ekonomik faydası pozitif olmadığı için müdahale önerilmedi.",
+        "selection_method": "value_cost_greedy",
+        "constraint_applied": false,
+        "constraint_impact": null,
+        "evaluated_alternatives": [
+          {
+            "offer_code": "guided_reengagement",
+            "offer_title": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 0,
+            "support_opportunity_cost_try": 0.0,
+            "ops_cost_try": 2.0,
+            "total_economic_cost_try": 2.0,
+            "estimated_effectiveness": 0.03,
+            "expected_retention_gain": 0.0011,
+            "estimated_retention_lift": 0.0011,
+            "expected_economic_benefit_try": 0.48,
+            "expected_net_benefit_try": -1.52,
+            "rationale": "Düşük ayrılma riski nedeniyle abonelik bağlılığını desteklemek amacıyla kişiselleştirilmiş kullanım rehberi ve hatırlatma önerildi.",
+            "eligibility_reason": "Bütçe ve destek kapasitesi gerektirmeyen temel tutundurma seçeneği olarak uygun.",
+            "selected": false,
+            "elimination_reason": "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
+          },
+          {
+            "offer_code": "retention_discount",
+            "offer_title": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
+            "estimated_cost_try": 39.8,
+            "support_slots_required": 0,
+            "support_opportunity_cost_try": 0.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 39.8,
+            "estimated_effectiveness": 0.2072,
+            "expected_retention_gain": 0.0074,
+            "estimated_retention_lift": 0.0074,
+            "expected_economic_benefit_try": 3.29,
+            "expected_net_benefit_try": -36.51,
+            "rationale": "Düşük ayrılma riski değerlendirmesi nedeniyle aboneliği korumaya yönelik %20 tutundurma indirimi önerildi.",
+            "eligibility_reason": "Destek kapasitesi gerektirmeyen fiyat indirimi alternatifi olarak uygun.",
+            "selected": false,
+            "elimination_reason": "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
+          },
+          {
+            "offer_code": "technical_support_call",
+            "offer_title": "Öncelikli Teknik Destek Görüşmesi",
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 1,
+            "support_opportunity_cost_try": 49.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 49.0,
+            "estimated_effectiveness": 0.3446,
+            "expected_retention_gain": 0.0122,
+            "estimated_retention_lift": 0.0122,
+            "expected_economic_benefit_try": 5.48,
+            "expected_net_benefit_try": -43.52,
+            "rationale": "Düşük ayrılma riski ve destek mesajındaki teknik sorun bildirimi nedeniyle öncelikli teknik destek görüşmesi önerildi.",
+            "eligibility_reason": "Teknik sorun içerikli destek mesajı nedeniyle uygun.",
+            "selected": false,
+            "elimination_reason": "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
+          }
+        ],
+        "eliminated_alternatives": [
+          {
+            "offer_code": "guided_reengagement",
+            "offer_title": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+            "expected_economic_benefit_try": 0.48,
+            "expected_net_benefit_try": -1.52,
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 0,
+            "elimination_reason": "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
+          },
+          {
+            "offer_code": "retention_discount",
+            "offer_title": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
+            "expected_economic_benefit_try": 3.29,
+            "expected_net_benefit_try": -36.51,
+            "estimated_cost_try": 39.8,
+            "support_slots_required": 0,
+            "elimination_reason": "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
+          },
+          {
+            "offer_code": "technical_support_call",
+            "offer_title": "Öncelikli Teknik Destek Görüşmesi",
+            "expected_economic_benefit_try": 5.48,
+            "expected_net_benefit_try": -43.52,
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 1,
+            "elimination_reason": "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
+          }
+        ],
+        "message": "Uygun alternatiflerin beklenen net ekonomik faydası pozitif olmadığı için müdahale önerilmedi."
+      }
+    },
+    "low_risk_no_intervention": {
+      "subscriber_id": "DEMO-006",
+      "full_name": "Arda Koç",
+      "snapshot_date": "2026-12-07",
+      "subscription_plan": "Basic",
+      "churn": {
+        "status": "completed",
+        "churn_probability": 0.0355,
+        "risk_level": "Düşük",
+        "risk_signals": [
+          "Düzenli kullanım ve ödeme profili"
+        ],
+        "primary_risk_signal": "Düzenli kullanım ve ödeme profili",
+        "error": null
+      },
+      "loyalty": {
+        "status": "completed",
+        "error": null,
+        "usage_continuity": {
+          "score": 49.2,
+          "level": "Orta",
+          "trend": "İstikrarlı",
+          "logins_last_30d": 6,
+          "logins_prev_30d": 0,
+          "login_change_pct": 100.0,
+          "usage_minutes_last_30d": 110,
+          "days_since_last_login": 6,
+          "summary": "Son 30 günde 6 giriş / 110 dk (önceki 30 gün: 0 giriş, değişim: %+100.0)."
+        },
+        "subscription_tenure": {
+          "days": 15,
+          "months": 0.5,
+          "score": 2.1,
+          "level": "Yeni",
+          "summary": "15 gündür abone (Yeni)."
+        },
+        "payment_regularity": {
+          "has_data": false,
+          "status": "Veri yok",
+          "score": null,
+          "on_time_rate": null,
+          "payments_due_last_90d": 0,
+          "late_payments_last_90d": 0,
+          "summary": "Son 90 günde ödeme yükümlülüğü bulunmadığından ödeme düzeni değerlendirilemedi."
+        },
+        "combined_loyalty_score": 31.1,
+        "scenario_weights_used": {
+          "usage_continuity": 0.6154,
+          "subscription_tenure": 0.3846
+        },
+        "plan_priority": {
+          "tier": "Basic",
+          "rank": 1,
+          "label": "Standart Öncelik"
+        }
+      },
+      "support_message_analysis": {
+        "status": "Sınıflandırıldı",
+        "category": "Teknik Sorun",
+        "cancellation_intent": "Hayır",
+        "rationale": "Mesaj 'Teknik Sorun' kategorisinde sınıflandırıldı; iptal niyeti 'Hayır' olarak işaretlendi.",
+        "laya_scores": {
+          "category_probabilities": {
+            "Ödeme": 0.0,
+            "Teknik Sorun": 0.8081,
+            "İptal Talebi": 0.0004,
+            "Diğer": 0.1919
+          },
+          "cancellation_intent_probability": 0.0004,
+          "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
+        },
+        "error": null
+      },
+      "intervention_recommendation": {
+        "has_recommendation": false,
+        "offer_code": null,
+        "offer_title": null,
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 0,
+        "support_opportunity_cost_try": 0.0,
+        "total_economic_cost_try": 0.0,
+        "expected_economic_benefit_try": 0.0,
+        "expected_net_benefit_try": 0.0,
+        "subscriber_economic_value_try": 447.75,
+        "based_on_signals": [
+          "Düzenli kullanım ve ödeme profili",
+          "Destek mesajı sınıfı: Teknik Sorun"
+        ],
+        "rationale": "Uygun alternatiflerin beklenen net ekonomik faydası pozitif olmadığı için müdahale önerilmedi.",
+        "selection_method": "value_cost_greedy",
+        "constraint_applied": false,
+        "constraint_impact": null,
+        "evaluated_alternatives": [
+          {
+            "offer_code": "guided_reengagement",
+            "offer_title": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 0,
+            "support_opportunity_cost_try": 0.0,
+            "ops_cost_try": 2.0,
+            "total_economic_cost_try": 2.0,
+            "estimated_effectiveness": 0.03,
+            "expected_retention_gain": 0.0011,
+            "estimated_retention_lift": 0.0011,
+            "expected_economic_benefit_try": 0.48,
+            "expected_net_benefit_try": -1.52,
+            "rationale": "Düşük ayrılma riski nedeniyle abonelik bağlılığını desteklemek amacıyla kişiselleştirilmiş kullanım rehberi ve hatırlatma önerildi.",
+            "eligibility_reason": "Bütçe ve destek kapasitesi gerektirmeyen temel tutundurma seçeneği olarak uygun.",
+            "selected": false,
+            "elimination_reason": "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
+          },
+          {
+            "offer_code": "retention_discount",
+            "offer_title": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
+            "estimated_cost_try": 39.8,
+            "support_slots_required": 0,
+            "support_opportunity_cost_try": 0.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 39.8,
+            "estimated_effectiveness": 0.2072,
+            "expected_retention_gain": 0.0074,
+            "estimated_retention_lift": 0.0074,
+            "expected_economic_benefit_try": 3.29,
+            "expected_net_benefit_try": -36.51,
+            "rationale": "Düşük ayrılma riski değerlendirmesi nedeniyle aboneliği korumaya yönelik %20 tutundurma indirimi önerildi.",
+            "eligibility_reason": "Destek kapasitesi gerektirmeyen fiyat indirimi alternatifi olarak uygun.",
+            "selected": false,
+            "elimination_reason": "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
+          },
+          {
+            "offer_code": "technical_support_call",
+            "offer_title": "Öncelikli Teknik Destek Görüşmesi",
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 1,
+            "support_opportunity_cost_try": 49.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 49.0,
+            "estimated_effectiveness": 0.3446,
+            "expected_retention_gain": 0.0122,
+            "estimated_retention_lift": 0.0122,
+            "expected_economic_benefit_try": 5.48,
+            "expected_net_benefit_try": -43.52,
+            "rationale": "Düşük ayrılma riski ve destek mesajındaki teknik sorun bildirimi nedeniyle öncelikli teknik destek görüşmesi önerildi.",
+            "eligibility_reason": "Teknik sorun içerikli destek mesajı nedeniyle uygun.",
+            "selected": false,
+            "elimination_reason": "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
+          }
+        ],
+        "eliminated_alternatives": [
+          {
+            "offer_code": "guided_reengagement",
+            "offer_title": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+            "expected_economic_benefit_try": 0.48,
+            "expected_net_benefit_try": -1.52,
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 0,
+            "elimination_reason": "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
+          },
+          {
+            "offer_code": "retention_discount",
+            "offer_title": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
+            "expected_economic_benefit_try": 3.29,
+            "expected_net_benefit_try": -36.51,
+            "estimated_cost_try": 39.8,
+            "support_slots_required": 0,
+            "elimination_reason": "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
+          },
+          {
+            "offer_code": "technical_support_call",
+            "offer_title": "Öncelikli Teknik Destek Görüşmesi",
+            "expected_economic_benefit_try": 5.48,
+            "expected_net_benefit_try": -43.52,
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 1,
+            "elimination_reason": "Negatif veya sıfır beklenen net fayda nedeniyle elendi."
+          }
+        ],
+        "message": "Uygun alternatiflerin beklenen net ekonomik faydası pozitif olmadığı için müdahale önerilmedi."
+      }
+    },
+    "simulated_laya_failure": {
+      "subscriber_id": "DEMO-001",
+      "full_name": "Deniz Örnek",
+      "snapshot_date": "2026-12-07",
+      "subscription_plan": "Premium",
+      "churn": {
+        "status": "completed",
+        "churn_probability": 0.4561,
+        "risk_level": "Orta",
+        "risk_signals": [
+          "Giriş sıklığı önceki döneme göre belirgin düştü (14 -> 1)",
+          "14 gündür aktif oturum yok",
+          "Aylık kullanım süresi çok düşük (18 dk)",
+          "Son 90 günde 1/3 gecikmiş ödeme"
+        ],
+        "primary_risk_signal": "Giriş sıklığı önceki döneme göre belirgin düştü (14 -> 1)",
+        "error": null
+      },
+      "loyalty": {
+        "status": "completed",
+        "error": null,
+        "usage_continuity": {
+          "score": 6.3,
+          "level": "Düşük",
+          "trend": "Düşüş",
+          "logins_last_30d": 1,
+          "logins_prev_30d": 14,
+          "login_change_pct": -92.9,
+          "usage_minutes_last_30d": 18,
+          "days_since_last_login": 14,
+          "summary": "Son 30 günde 1 giriş / 18 dk (önceki 30 gün: 14 giriş, değişim: %-92.9)."
+        },
+        "subscription_tenure": {
+          "days": 272,
+          "months": 8.9,
+          "score": 37.3,
+          "level": "Yerleşik",
+          "summary": "9 aydır abone (272 gün, Yerleşik)."
+        },
+        "payment_regularity": {
+          "has_data": true,
+          "status": "Kısmen Düzenli",
+          "score": 66.7,
+          "on_time_rate": 0.6667,
+          "payments_due_last_90d": 3,
+          "late_payments_last_90d": 1,
+          "summary": "Son 90 günde 3 ödemeden 2 tanesi zamanında, 1 gecikme (Kısmen Düzenli)."
+        },
+        "combined_loyalty_score": 35.2,
+        "scenario_weights_used": {
+          "usage_continuity": 0.4,
+          "subscription_tenure": 0.25,
+          "payment_regularity": 0.35
+        },
+        "plan_priority": {
+          "tier": "Premium",
+          "rank": 3,
+          "label": "Yüksek Öncelik"
+        }
+      },
+      "support_message_analysis": {
+        "status": "Destek mesajı sınıflandırılamadı",
+        "category": "Belirlenemedi",
+        "cancellation_intent": "Belirlenemedi",
+        "rationale": "Destek mesajı sınıflandırma bileşeni geçerli bir sonuç üretemedi.",
+        "laya_scores": null,
+        "error": "Simüle edilmiş Laya model hatası"
+      },
+      "intervention_recommendation": {
+        "has_recommendation": true,
+        "offer_code": "flexible_payment_plan",
+        "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 1,
+        "support_opportunity_cost_try": 49.0,
+        "total_economic_cost_try": 49.0,
+        "expected_economic_benefit_try": 258.18,
+        "expected_net_benefit_try": 209.18,
+        "subscriber_economic_value_try": 1347.75,
+        "based_on_signals": [
+          "Giriş sıklığı önceki döneme göre belirgin düştü (14 -> 1)",
+          "14 gündür aktif oturum yok",
+          "Aylık kullanım süresi çok düşük (18 dk)",
+          "Son 90 günde 1/3 gecikmiş ödeme",
+          "Sadakat süresi: 9 aydır abone (272 gün, Yerleşik)."
+        ],
+        "rationale": "Orta düzey ayrılma riski ve son 90 gündeki ödeme gecikmesi nedeniyle esnek ödeme planı ve fatura desteği önerildi.",
+        "selection_method": "value_cost_greedy",
+        "constraint_applied": false,
+        "constraint_impact": null,
+        "evaluated_alternatives": [
+          {
+            "offer_code": "guided_reengagement",
+            "offer_title": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 0,
+            "support_opportunity_cost_try": 0.0,
+            "ops_cost_try": 2.0,
+            "total_economic_cost_try": 2.0,
+            "estimated_effectiveness": 0.08,
+            "expected_retention_gain": 0.0365,
+            "estimated_retention_lift": 0.0365,
+            "expected_economic_benefit_try": 49.18,
+            "expected_net_benefit_try": 47.18,
+            "rationale": "Orta düzey ayrılma riski ve kullanım düşüşü (Düşüş) sinyali nedeniyle kişiselleştirilmiş kullanım rehberi ve hatırlatma önerildi.",
+            "eligibility_reason": "Bütçe ve destek kapasitesi gerektirmeyen temel tutundurma seçeneği olarak uygun.",
+            "selected": false,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "retention_discount",
+            "offer_title": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
+            "estimated_cost_try": 119.8,
+            "support_slots_required": 0,
+            "support_opportunity_cost_try": 0.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 119.8,
+            "estimated_effectiveness": 0.28,
+            "expected_retention_gain": 0.1277,
+            "estimated_retention_lift": 0.1277,
+            "expected_economic_benefit_try": 172.12,
+            "expected_net_benefit_try": 52.32,
+            "rationale": "Orta düzey ayrılma riski ve kullanım düşüşü (Düşüş) sinyali nedeniyle aboneliği korumaya yönelik %20 tutundurma indirimi önerildi.",
+            "eligibility_reason": "Destek kapasitesi gerektirmeyen fiyat indirimi alternatifi olarak uygun.",
+            "selected": false,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "flexible_payment_plan",
+            "offer_title": "Esnek Ödeme Planı ve Fatura Desteği",
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 1,
+            "support_opportunity_cost_try": 49.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 49.0,
+            "estimated_effectiveness": 0.42,
+            "expected_retention_gain": 0.1916,
+            "estimated_retention_lift": 0.1916,
+            "expected_economic_benefit_try": 258.18,
+            "expected_net_benefit_try": 209.18,
+            "rationale": "Orta düzey ayrılma riski ve son 90 gündeki ödeme gecikmesi nedeniyle esnek ödeme planı ve fatura desteği önerildi.",
+            "eligibility_reason": "Ödeme gecikmesi veya ödeme/fatura mesajı nedeniyle uygun.",
+            "selected": true,
+            "elimination_reason": null
+          },
+          {
+            "offer_code": "vip_retention_bundle",
+            "offer_title": "Özel Müşteri Temsilcisi Görüşmesi + %15 İndirim",
+            "estimated_cost_try": 89.85,
+            "support_slots_required": 1,
+            "support_opportunity_cost_try": 49.0,
+            "ops_cost_try": 0.0,
+            "total_economic_cost_try": 138.85,
+            "estimated_effectiveness": 0.3,
+            "expected_retention_gain": 0.1368,
+            "estimated_retention_lift": 0.1368,
+            "expected_economic_benefit_try": 184.41,
+            "expected_net_benefit_try": 45.56,
+            "rationale": "Orta düzey ayrılma riski ve Premium paket önceliği nedeniyle birebir temsilci görüşmesi ve %15 indirim önerildi.",
+            "eligibility_reason": "Premium paket önceliği ve yüksek/orta risk veya iptal sinyali nedeniyle uygun.",
+            "selected": false,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          }
+        ],
+        "eliminated_alternatives": [
+          {
+            "offer_code": "guided_reengagement",
+            "offer_title": "Kişiselleştirilmiş Kullanım Rehberi ve Hatırlatma",
+            "expected_economic_benefit_try": 49.18,
+            "expected_net_benefit_try": 47.18,
+            "estimated_cost_try": 0.0,
+            "support_slots_required": 0,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "retention_discount",
+            "offer_title": "Özel Tutundurma İndirimi (%20 - 1 Ay)",
+            "expected_economic_benefit_try": 172.12,
+            "expected_net_benefit_try": 52.32,
+            "estimated_cost_try": 119.8,
+            "support_slots_required": 0,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          },
+          {
+            "offer_code": "vip_retention_bundle",
+            "offer_title": "Özel Müşteri Temsilcisi Görüşmesi + %15 İndirim",
+            "expected_economic_benefit_try": 184.41,
+            "expected_net_benefit_try": 45.56,
+            "estimated_cost_try": 89.85,
+            "support_slots_required": 1,
+            "elimination_reason": "Seçilen müdahalenin beklenen net faydası veya değer/maliyet verimliliği daha yüksek olduğu için elendi."
+          }
+        ],
+        "message": "Esnek Ödeme Planı ve Fatura Desteği"
+      }
+    },
+    "simulated_invalid_payment_failure": {
+      "subscriber_id": "DEMO-001",
+      "full_name": "Deniz Örnek",
+      "snapshot_date": "2026-12-07",
+      "subscription_plan": "Premium",
+      "churn": {
+        "status": "failed",
+        "churn_probability": null,
+        "risk_level": null,
+        "risk_signals": [],
+        "primary_risk_signal": null,
+        "error": "Geciken ödeme sayısı toplam ödeme sayısını aşamaz."
+      },
+      "loyalty": {
+        "status": "failed",
+        "error": "Geciken ödeme sayısı toplam ödeme sayısını aşamaz.",
+        "usage_continuity": null,
+        "subscription_tenure": null,
+        "payment_regularity": null,
+        "combined_loyalty_score": null,
+        "scenario_weights_used": null,
+        "plan_priority": {
+          "tier": "Premium",
+          "rank": 3,
+          "label": "Yüksek Öncelik"
+        }
+      },
+      "support_message_analysis": {
+        "status": "Sınıflandırıldı",
+        "category": "İptal Talebi",
+        "cancellation_intent": "Evet",
+        "rationale": "Mesaj 'İptal Talebi' kategorisinde sınıflandırıldı; iptal niyeti 'Evet' olarak işaretlendi.",
+        "laya_scores": {
+          "category_probabilities": {
+            "Ödeme": 0.9908,
+            "Teknik Sorun": 0.9875,
+            "İptal Talebi": 0.9982,
+            "Diğer": 0.0018
+          },
+          "cancellation_intent_probability": 0.9982,
+          "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
+        },
+        "error": null
+      },
+      "intervention_recommendation": {
+        "has_recommendation": false,
+        "offer_code": null,
+        "offer_title": null,
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 0,
+        "support_opportunity_cost_try": 0.0,
+        "total_economic_cost_try": 0.0,
+        "expected_economic_benefit_try": 0.0,
+        "expected_net_benefit_try": 0.0,
+        "subscriber_economic_value_try": 0.0,
+        "based_on_signals": [],
+        "rationale": "Risk veya sadakat değerlendirmesi tamamlanamadığı için müdahale önerisi üretilmedi.",
+        "selection_method": "value_cost_greedy",
+        "constraint_applied": false,
+        "constraint_impact": null,
+        "evaluated_alternatives": [],
+        "eliminated_alternatives": [],
+        "message": "Risk veya sadakat değerlendirmesi tamamlanamadığı için müdahale önerisi üretilmedi."
+      }
+    },
+    "simulated_invalid_plan_failure": {
+      "subscriber_id": "DEMO-BAD-PLAN",
+      "full_name": "Deniz Örnek",
+      "snapshot_date": "2026-12-07",
+      "subscription_plan": "Enterprise",
+      "churn": {
+        "status": "failed",
+        "churn_probability": null,
+        "risk_level": null,
+        "risk_signals": [],
+        "primary_risk_signal": null,
+        "error": "Geçersiz subscription_plan değeri: 'Enterprise'. Geçerli değerler: Basic, Standard, Premium."
+      },
+      "loyalty": {
+        "status": "failed",
+        "error": "Geçersiz subscription_plan değeri: 'Enterprise'. Geçerli değerler: Basic, Standard, Premium.",
+        "usage_continuity": null,
+        "subscription_tenure": null,
+        "payment_regularity": null,
+        "combined_loyalty_score": null,
+        "scenario_weights_used": null,
+        "plan_priority": null
+      },
+      "support_message_analysis": {
+        "status": "Sınıflandırıldı",
+        "category": "İptal Talebi",
+        "cancellation_intent": "Evet",
+        "rationale": "Mesaj 'İptal Talebi' kategorisinde sınıflandırıldı; iptal niyeti 'Evet' olarak işaretlendi.",
+        "laya_scores": {
+          "category_probabilities": {
+            "Ödeme": 0.9908,
+            "Teknik Sorun": 0.9875,
+            "İptal Talebi": 0.9982,
+            "Diğer": 0.0018
+          },
+          "cancellation_intent_probability": 0.9982,
+          "note": "İK-003 uyarınca yalnızca bilgilendirme amaçlıdır; churn veya sadakat puanı değildir."
+        },
+        "error": null
+      },
+      "intervention_recommendation": {
+        "has_recommendation": false,
+        "offer_code": null,
+        "offer_title": null,
+        "estimated_cost_try": 0.0,
+        "support_slots_required": 0,
+        "support_opportunity_cost_try": 0.0,
+        "total_economic_cost_try": 0.0,
+        "expected_economic_benefit_try": 0.0,
+        "expected_net_benefit_try": 0.0,
+        "subscriber_economic_value_try": 0.0,
+        "based_on_signals": [],
+        "rationale": "Risk veya sadakat değerlendirmesi tamamlanamadığı için müdahale önerisi üretilmedi.",
+        "selection_method": "value_cost_greedy",
+        "constraint_applied": false,
+        "constraint_impact": null,
+        "evaluated_alternatives": [],
+        "eliminated_alternatives": [],
+        "message": "Risk veya sadakat değerlendirmesi tamamlanamadığı için müdahale önerisi üretilmedi."
+      }
+    }
+  },
+  "batch_1000_benchmark": {
+    "total_subscribers": 1000,
+    "laya_classified": 212,
+    "unique_non_empty_messages": 16,
+    "laya_no_message": 788,
+    "recommendations_created": 524,
+    "total_expected_net_benefit_try": 19298.29,
+    "used_budget_try": 2489.4,
+    "used_support_slots": 15,
+    "optimizer_solve_ms": 18.208,
+    "total_elapsed_sec": 2.153,
+    "nfr_002_target_sec": 60.0,
+    "nfr_002_passed": true
+  },
+  "batch_1000_diverse_benchmark": {
+    "total_subscribers": 1000,
+    "laya_classified": 212,
+    "unique_non_empty_messages": 212,
+    "laya_no_message": 788,
+    "recommendations_created": 531,
+    "total_expected_net_benefit_try": 19331.67,
+    "used_budget_try": 2489.4,
+    "used_support_slots": 15,
+    "optimizer_solve_ms": 18.389,
+    "run_count": 3,
+    "run_elapsed_secs": [
+      22.992,
+      22.922,
+      23.109
+    ],
+    "median_elapsed_sec": 22.992,
+    "max_elapsed_sec": 23.109,
+    "total_elapsed_sec": 22.992,
+    "nfr_002_target_sec": 60.0,
+    "nfr_002_passed": true
+  },
+  "legacy_vs_value_cost_1000_comparison": {
+    "budget_2500_slots_15": {
+      "legacy_risk_rule": {
+        "used_budget_try": 807.6,
+        "remaining_budget_try": 1692.4,
+        "used_support_slots": 15,
+        "recommendations_created": 615,
+        "total_expected_net_benefit_try": 14169.8,
+        "downgraded_due_to_constraints": 501,
+        "constraint_violations": 0,
+        "negative_utility_assignments": 91,
+        "solve_ms": 6.685
+      },
+      "value_cost_greedy": {
+        "used_budget_try": 2489.4,
+        "remaining_budget_try": 10.6,
+        "used_support_slots": 15,
+        "recommendations_created": 524,
+        "total_expected_net_benefit_try": 19298.29,
+        "downgraded_due_to_constraints": 360,
+        "constraint_violations": 0,
+        "negative_utility_assignments": 0,
+        "solve_ms": 18.091
+      }
+    },
+    "budget_5000_slots_15": {
+      "legacy_risk_rule": {
+        "used_budget_try": 807.6,
+        "remaining_budget_try": 4192.4,
+        "used_support_slots": 15,
+        "recommendations_created": 615,
+        "total_expected_net_benefit_try": 14169.8,
+        "downgraded_due_to_constraints": 501,
+        "constraint_violations": 0,
+        "negative_utility_assignments": 91,
+        "solve_ms": 6.672
+      },
+      "value_cost_greedy": {
+        "used_budget_try": 4990.8,
+        "remaining_budget_try": 9.2,
+        "used_support_slots": 15,
+        "recommendations_created": 524,
+        "total_expected_net_benefit_try": 20907.83,
+        "downgraded_due_to_constraints": 360,
+        "constraint_violations": 0,
+        "negative_utility_assignments": 0,
+        "solve_ms": 20.387
+      }
+    }
+  }
+}

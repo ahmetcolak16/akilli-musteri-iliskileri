@@ -1,0 +1,121 @@
+message_id,message_text,true_category,true_cancellation_intent,notes
+MSG-001,"Bu ay kredi kartımdan iki kez ücret çekilmiş, fazla ödemenin iadesini istiyorum.",Ödeme,Hayır,Çift çekim iadesi
+MSG-002,"Faturamdaki KDV tutarı yanlış hesaplanmış görünüyor, düzeltir misiniz?",Ödeme,Hayır,Fatura tutarı
+MSG-003,"Otomatik ödeme talimatım başarısız olmuş, kartımı nasıl güncelleyebilirim?",Ödeme,Hayır,Kart güncelleme
+MSG-004,Geçen ayki faturanın PDF nüshasını muhasebeye iletmek için nereden alabilirim?,Ödeme,Hayır,Fatura belgesi
+MSG-005,"Yıllık abonelik ödememi tek seferde yapmak istiyorum, taksit seçenekleri neler?",Ödeme,Hayır,Ödeme yöntemi
+MSG-006,İndirim kodumu ödeme ekranında girdim fakat tutara yansımadı.,Ödeme,Hayır,İndirim kodu
+MSG-007,Ödeme yaptığım hâlde hesabım hâlâ ödeme bekliyor uyarısı veriyor.,Ödeme,Hayır,Ödeme senkronizasyonu
+MSG-008,Banka kartımla ödeme yaparken 3D Secure ekranı açılmıyor.,Ödeme,Hayır,Ödeme akışı
+MSG-009,Fatura adresimi şirket bilgilerimle güncellemek istiyorum.,Ödeme,Hayır,Fatura bilgisi
+MSG-010,Son çekilen tutarın dekontunu e-posta adresime gönderebilir misiniz?,Ödeme,Hayır,Dekont talebi
+MSG-011,Ön ödemeli kart ile abonelik yenilemesi yapabiliyor muyuz?,Ödeme,Hayır,Ödeme aracı
+MSG-012,"Döviz kuru nedeniyle faturam yükselmiş, TL sabit fiyat seçeneğiniz var mı?",Ödeme,Hayır,Fiyatlandırma
+MSG-013,"Ödemem 2 gün gecikti, gecikme faizi uygulanıyor mu?",Ödeme,Hayır,Gecikme bilgisi
+MSG-014,Kurumsal havale ile ödeme yaparsak fatura ne zaman kesilir?,Ödeme,Hayır,Havale ödemesi
+MSG-015,"Aynı gün içinde iki ayrı fatura kesilmiş görünüyor, kontrol edebilir misiniz?",Ödeme,Hayır,Mükerrer fatura
+MSG-016,"Kart son kullanma tarihini değiştirdim, tekrar çekim denemesi ne zaman olur?",Ödeme,Hayır,Yeniden deneme
+MSG-017,"Ödeme geçmişimde Temmuz ayı görünmüyor, sistemde kayıtlı mı?",Ödeme,Hayır,Ödeme geçmişi
+MSG-018,Paket yükseltme fark ücreti bir sonraki faturaya mı yansır?,Ödeme,Hayır,Fark faturası
+MSG-019,"Yanlışlıkla iki kullanıcı için ödeme yaptım, birini iade alabilir miyim?",Ödeme,Hayır,Fazla ödeme iadesi
+MSG-020,Fatura kesim günümü ayın 1'inden 15'ine alabilir miyiz?,Ödeme,Hayır,Fatura tarihi
+MSG-021,"Promosyon dönemim bitmiş, yeni dönem ücretim ne kadar olacak?",Ödeme,Hayır,Yeni dönem ücreti
+MSG-022,Ödeme sayfasında CVV alanı hata veriyor ama kartım aktif.,Ödeme,Hayır,Kart hatası
+MSG-023,"Benden habersiz yüksek tutarlı fatura kesilmiş, düzeltilmezse aboneliğimi iptal edeceğim.",Ödeme,Evet,Fatura + iptal tehdidi
+MSG-024,"İki kez çekim yapılmış, iade edilmezse üyeliğimi bugün kapatacağım.",Ödeme,Evet,Çift çekim + iptal niyeti
+MSG-025,"Bu fiyat artışı bütçemi aşıyor, faturam düşürülmezse yenilemeyi iptal edeceğim.",Ödeme,Evet,Fiyat + iptal niyeti
+MSG-026,"Yanlış faturalandırma yüzünden çok mağdur oldum, sorun çözülmezse ayrılacağım.",Ödeme,Evet,Fatura sorunu + ayrılma
+MSG-027,"Kartımdan izinsiz yenileme çekilmiş, paramı iade edip aboneliğimi sonlandırın.",Ödeme,Evet,İade + abonelik sonlandırma
+MSG-028,"Sürekli ödeme hatası alıyorum, düzelmezse başka platforma geçip aboneliği iptal edeceğim.",Ödeme,Evet,Ödeme hatası + iptal
+MSG-029,"Fatura tutarındaki hata nedeniyle artık devam etmek istemiyorum, iade ve iptal talep ediyorum.",Ödeme,Evet,Fatura + iptal
+MSG-030,"Ödeme dekontu gelmedi ve fazla çekim var, çözülmezse üyeliğimi durduracağım.",Ödeme,Evet,Fazla çekim + iptal
+MSG-031,Son güncellemeden sonra masaüstü uygulaması açılışta çöküyor.,Teknik Sorun,Hayır,Uygulama çökmesi
+MSG-032,Şifremi doğru girmeme rağmen oturum açma ekranında hata alıyorum.,Teknik Sorun,Hayır,Giriş hatası
+MSG-033,Video oynatıcı 10 dakika sonra donuyor ve ses görüntüden geri kalıyor.,Teknik Sorun,Hayır,Oynatma donması
+MSG-034,"Mobil uygulamada bildirimler hiç gelmiyor, ayarlarım açık görünüyor.",Teknik Sorun,Hayır,Bildirim sorunu
+MSG-035,CSV dosyasını içe aktarırken sayfa beyaz ekranda kalıyor.,Teknik Sorun,Hayır,Arayüz donması
+MSG-036,İki faktörlü doğrulama SMS kodu telefonuma ulaşmıyor.,Teknik Sorun,Hayır,2FA SMS hatası
+MSG-037,Tablet ile bilgisayar arasındaki izleme geçmişim senkronize olmuyor.,Teknik Sorun,Hayır,Senkronizasyon hatası
+MSG-038,Rapor indirme düğmesine bastığımda 500 sunucu hatası veriyor.,Teknik Sorun,Hayır,Sunucu hatası
+MSG-039,"Sayfa yüklenme süresi bugün aşırı yavaş, grafikler açılmıyor.",Teknik Sorun,Hayır,Performans sorunu
+MSG-040,Yeni cihaz eklerken maksimum cihaz sınırı hatası alıyorum ama tek cihazım var.,Teknik Sorun,Hayır,Cihaz limiti hatası
+MSG-041,"Karanlık modda yazılar okunmuyor, renk kontrastı bozulmuş.",Teknik Sorun,Hayır,Arayüz hatası
+MSG-042,Arama kutusuna Türkçe karakter yazınca sonuçlar boş dönüyor.,Teknik Sorun,Hayır,Arama hatası
+MSG-043,Oturumum her 2 dakikada bir kendiliğinden kapanıyor.,Teknik Sorun,Hayır,Oturum kopması
+MSG-044,Ses çıkış aygıtını değiştirdiğimde uygulama yanıt vermeyi durduruyor.,Teknik Sorun,Hayır,Ses hatası
+MSG-045,Android TV uygulamasında altyazılar ekrana sığmıyor.,Teknik Sorun,Hayır,Altyazı hatası
+MSG-046,"Yüklediğim profil fotoğrafı kaydedilmiyor, eski resim görünüyor.",Teknik Sorun,Hayır,Profil kaydetme
+MSG-047,Bağlantım hızlı olmasına rağmen yayın sürekli düşük çözünürlüğe düşüyor.,Teknik Sorun,Hayır,Kalite düşüşü
+MSG-048,API anahtarı oluştururken geçersiz istek hatası alıyorum.,Teknik Sorun,Hayır,API hatası
+MSG-049,Takvim filtresi seçildiğinde tarihler bir gün geri kayıyor.,Teknik Sorun,Hayır,Tarih filtresi hatası
+MSG-050,Safari tarayıcısında menü düğmeleri tıklanmıyor.,Teknik Sorun,Hayır,Tarayıcı uyumluluğu
+MSG-051,İndirdiğim içerikler çevrimdışı modda açılmıyor.,Teknik Sorun,Hayır,Çevrimdışı mod
+MSG-052,E-posta doğrulama bağlantısına tıklayınca süresi dolmuş uyarısı veriyor.,Teknik Sorun,Hayır,Doğrulama linki
+MSG-053,"Günlerdir uygulamaya giriş yapamıyorum, bu teknik sorun çözülmezse aboneliğimi iptal edeceğim.",Teknik Sorun,Evet,Giriş hatası + iptal
+MSG-054,"Sürekli çökme yüzünden işimi yapamıyorum, düzelmezse üyeliğimi kapatacağım.",Teknik Sorun,Evet,Çökme + iptal
+MSG-055,"Oynatma hatası bir haftadır giderilmedi, böyle devam ederse aboneliği sonlandıracağım.",Teknik Sorun,Evet,Oynatma + iptal
+MSG-056,"Senkronizasyon çalışmadığı için verim alamıyorum, çözülmezse ayrılmak zorundayım.",Teknik Sorun,Evet,Senkronizasyon + ayrılma
+MSG-057,"Her gün oturum hatası alıyorum, bugün çözülmezse aboneliğimi iptal etmeyi düşünüyorum.",Teknik Sorun,Evet,Oturum + iptal
+MSG-058,"Sunucu hataları yüzünden sistemi kullanamıyorum, bu hafta bitmeden iptal edeceğim.",Teknik Sorun,Evet,Sunucu + iptal
+MSG-059,"Cihaz doğrulama arızası yüzünden erişimim yok, düzelmezse yenilemeyi durduracağım.",Teknik Sorun,Evet,Erişim + yenileme durdurma
+MSG-060,"Performans sorunları yüzünden artık sabrım kalmadı, aboneliğimi kapatacağım.",Teknik Sorun,Evet,Performans + kapatma
+MSG-061,Aboneliğimi nasıl iptal edebilirim? Ay sonunda yenileme yapılmasını istemiyorum.,İptal Talebi,Evet,Doğrudan iptal talebi
+MSG-062,"Üyeliğimi tamamen kapatmak istiyorum, lütfen iptal işlemini başlatın.",İptal Talebi,Evet,Üyelik kapatma
+MSG-063,Otomatik yenilemeyi durdurup dönem sonunda aboneliğimi sonlandırmak istiyorum.,İptal Talebi,Evet,Yenileme durdurma
+MSG-064,"Artık hizmeti kullanmıyorum, ücretli aboneliğimi iptal eder misiniz?",İptal Talebi,Evet,Kullanmama + iptal
+MSG-065,Ücretli planımı iptal edip ücretsiz sürüme geçmek istiyorum.,İptal Talebi,Evet,Ücretsiz plana geçiş
+MSG-066,Hesabımı kalıcı olarak kapatmak ve aboneliğimi iptal etmek istiyorum.,İptal Talebi,Evet,Hesap kapatma
+MSG-067,"Önümüzdeki ay kartımdan çekim yapılmasını istemiyorum, üyeliğimi iptal edin.",İptal Talebi,Evet,Çekim istememe + iptal
+MSG-068,İhtiyacım kalmadığı için aboneliğimi sonlandırma talebi oluşturuyorum.,İptal Talebi,Evet,Sonlandırma talebi
+MSG-069,"İptal düğmesini ayarlarda bulamadım, aboneliğimi sizin kapatmanızı rica ederim.",İptal Talebi,Evet,Manuel iptal talebi
+MSG-070,Bu dönem bitiminde aboneliğimin yenilenmemesini ve iptal edilmesini istiyorum.,İptal Talebi,Evet,Dönem sonu iptal
+MSG-071,"Üyeliğimi bugün itibarıyla iptal etmek istiyorum, onay verir misiniz?",İptal Talebi,Evet,Anında iptal
+MSG-072,"Ekipçe başka bir araca geçtik, mevcut aboneliğimizi iptal etmemiz gerekiyor.",İptal Talebi,Evet,Başka araca geçiş
+MSG-073,Bütçe kesintisi nedeniyle ücretli aboneliğimi sonlandırmak zorundayım.,İptal Talebi,Evet,Bütçe + iptal
+MSG-074,"Deneme sürecim bitti, ücretli aboneliğimi devam ettirmek istemiyorum, iptal edin.",İptal Talebi,Evet,Devam etmeme + iptal
+MSG-075,"Aboneliğimi durdurmak istiyorum, ay sonu tekrar fatura kesilmesin.",İptal Talebi,Evet,Abonelik durdurma
+MSG-076,Hizmeti artık kullanmayacağım için üyeliğimi sonlandırmanızı rica ediyorum.,İptal Talebi,Evet,Kullanım sonu + iptal
+MSG-077,Lütfen aboneliğimi iptal listesine alın ve yenilemeyi kapatın.,İptal Talebi,Evet,Yenileme kapatma
+MSG-078,"Kendi hesabımdan iptal edemedim, ücretli aboneliğimi iptal edebilir misiniz?",İptal Talebi,Evet,Destek üzerinden iptal
+MSG-079,"Taşınma sürecim nedeniyle birkaç ay kullanamayacağım, aboneliğimi iptal etmek istiyorum.",İptal Talebi,Evet,Ara verme / iptal
+MSG-080,Şu anki paketimi iptal edip hesabımı pasife almak istiyorum.,İptal Talebi,Evet,Paket iptali
+MSG-081,Abonelik sözleşmemi dönem sonunda sonlandırmak için ne yapmalıyım?,İptal Talebi,Evet,Sözleşme sonlandırma
+MSG-082,"Ücretli üyeliğimi iptal ettikten sonra verilerim silinir mi, iptal başlatmak istiyorum?",İptal Talebi,Evet,İptal başlatma
+MSG-083,"Bir yılın ardından aboneliğimi sonlandırmaya karar verdim, lütfen iptal edin.",İptal Talebi,Evet,Üyelik sonlandırma
+MSG-084,"Kullanım sıklığım çok düştü, gereksiz ödeme yapmamak için aboneliğimi iptal ediyorum.",İptal Talebi,Evet,Düşük kullanım + iptal
+MSG-085,"Fatura kesilmeden önce aboneliğimi iptal etmem gerekiyor, yardımcı olur musunuz?",İptal Talebi,Evet,Fatura öncesi iptal
+MSG-086,Ücretsiz alternatif kullanacağım için aboneliğimi kapatmak istiyorum.,İptal Talebi,Evet,Alternatif + kapatma
+MSG-087,"Abonelik yenileme onayı vermiyorum, hesabımın iptal edilmesini talep ediyorum.",İptal Talebi,Evet,Yenileme reddi
+MSG-088,"Yıllık planımın bitiminde otomatik uzamasını istemiyorum, iptal kaydı açın.",İptal Talebi,Evet,Otomatik uzatma iptali
+MSG-089,İptal işlemi yapıldığında onay e-postası geliyor mu? Şu an iptal etmek istiyorum.,İptal Talebi,Evet,İptal onayı + talep
+MSG-090,"Ücretli aboneliğimden çıkmak istiyorum, çıkış işlemini başlatır mısınız?",İptal Talebi,Evet,Abonelikten çıkış
+MSG-091,Basic paketten Standard pakete geçersem mevcut kayıtlarım korunur mu?,Diğer,Hayır,Paket yükseltme sorusu
+MSG-092,"Yeni eklenen raporlama ekranı çok pratik olmuş, ekibinize teşekkürler.",Diğer,Hayır,Olumlu geri bildirim
+MSG-093,Profilimdeki iletişim e-posta adresini nasıl değiştirebilirim?,Diğer,Hayır,Hesap ayarı
+MSG-094,Ekip arkadaşlarımı sisteme davet etmek için kaç kullanıcı hakkım var?,Diğer,Hayır,Kullanıcı kotası
+MSG-095,Kullanım kılavuzunu PDF olarak indirebileceğim bir bağlantı var mı?,Diğer,Hayır,Dokümantasyon sorusu
+MSG-096,Veri dışa aktarma özelliğine Excel formatı eklemeyi düşünüyor musunuz?,Diğer,Hayır,Özellik isteği
+MSG-097,Arayüz dilini İngilizce yerine Türkçe olarak sabitleyebilir miyim?,Diğer,Hayır,Dil ayarı
+MSG-098,Haftalık özet bildirimlerini sadece pazartesi günleri almak istiyorum.,Diğer,Hayır,Bildirim tercihi
+MSG-099,Premium paketteki öncelikli destek saatleri hafta sonunu da kapsıyor mu?,Diğer,Hayır,Paket kapsamı
+MSG-100,Eğitim videolarınıza nereden ulaşabilirim?,Diğer,Hayır,Eğitim içeriği
+MSG-101,Kişisel verilerimin saklanma süresi hakkında bilgi alabilir miyim?,Diğer,Hayır,Gizlilik sorusu
+MSG-102,Müşteri temsilcimizle görüntülü tanıtım toplantısı planlayabilir miyiz?,Diğer,Hayır,Toplantı talebi
+MSG-103,Hesap sahibinin adını şirket unvanıyla değiştirmek istiyorum.,Diğer,Hayır,Profil güncelleme
+MSG-104,Oturum zaman aşımı süresini 60 dakikaya çıkarabilir miyiz?,Diğer,Hayır,Güvenlik ayarı
+MSG-105,Yıllık plana geçersem ne kadar indirim uygulanıyor?,Diğer,Hayır,Paket karşılaştırma
+MSG-106,Mobil uygulamayı iPad cihazıma da kurabilir miyim?,Diğer,Hayır,Cihaz bilgisi
+MSG-107,Geçen hafta görüştüğüm destek uzmanına teşekkürlerimi iletebilir misiniz?,Diğer,Hayır,Teşekkür mesajı
+MSG-108,Yeni özellik duyurularınızı takip edebileceğimiz bir bülten var mı?,Diğer,Hayır,Bülten sorusu
+MSG-109,İki farklı şubemiz için ayrı rapor filtresi tanımlayabilir miyiz?,Diğer,Hayır,Kullanım sorusu
+MSG-110,Kurumsal eğitim talebi için kiminle iletişime geçmeliyiz?,Diğer,Hayır,Kurumsal bilgi
+MSG-111,Hesabımdaki eski bildirimleri toplu olarak temizleyebilir miyim?,Diğer,Hayır,Bildirim temizliği
+MSG-112,Koyu tema seçeneği masaüstü sürümüne ne zaman gelecek?,Diğer,Hayır,Özellik sorusu
+MSG-113,Demo verilerini sıfırlayıp temiz bir çalışma alanı açabilir miyim?,Diğer,Hayır,Çalışma alanı sorusu
+MSG-114,Abonelik başlangıç tarihimi hesap özetinde nereden görebilirim?,Diğer,Hayır,Hesap özeti
+MSG-115,Destek çalışma saatleriniz hafta içi kaça kadar devam ediyor?,Diğer,Hayır,Çalışma saatleri
+MSG-116,Kullanıcı rollerine yeni bir yetki düzeyi eklenebiliyor mu?,Diğer,Hayır,Rol sorusu
+MSG-117,"Platformunuz genel olarak beklentimi karşıladı, iyi çalışmalar dilerim.",Diğer,Hayır,Genel memnuniyet
+MSG-118,"Hizmet genel beklentimi karşılamadı, bu yüzden artık kullanmayı bırakmayı düşünüyorum.",Diğer,Evet,Genel memnuniyetsizlik + ayrılma
+MSG-119,"Aradığım özellikleri bulamadım, gelecek ay devam etmeyip üyeliğimi kapatacağım.",Diğer,Evet,Özellik eksikliği + kapatma
+MSG-120,"Sistemi pek verimli kullanamadım, sanırım yakında aboneliğimden çıkacağım.",Diğer,Evet,Verimsizlik + çıkış niyeti
