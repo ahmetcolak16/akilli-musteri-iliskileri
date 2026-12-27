@@ -1,0 +1,1001 @@
+subscriber_id,snapshot_date,full_name,subscription_plan,scenario_outcome,resubscribed_in_followup,followup_window_logins
+SUB-0001,2026-12-05,Kerem Aydın,Standard,Geri döndü,true,5
+SUB-0002,2026-12-05,Canan Aydın,Standard,Geri döndü,false,5
+SUB-0003,2026-12-04,Zeynep Örnek,Standard,Sonuç bekliyor,,
+SUB-0004,2026-12-06,Ceren Erdem,Premium,Geri döndü,true,3
+SUB-0005,2026-12-03,Mert Kılıç,Basic,Geri döndü,false,5
+SUB-0006,2026-12-04,Mert Çelik,Premium,Dönmedi,false,0
+SUB-0007,2026-12-04,Ece Tekin,Basic,Sonuç bekliyor,,
+SUB-0008,2026-12-05,Ece Öztürk,Basic,Dönmedi,false,0
+SUB-0009,2026-12-03,Serkan Örnek,Basic,Dönmedi,false,0
+SUB-0010,2026-12-06,Ayşe Yılmaz,Basic,Sonuç bekliyor,,
+SUB-0011,2026-12-07,Barış Yılmaz,Basic,Sonuç bekliyor,,
+SUB-0012,2026-12-07,Eren Doğan,Premium,Geri döndü,false,5
+SUB-0013,2026-12-03,Selin Arslan,Basic,Sonuç bekliyor,,
+SUB-0014,2026-12-05,Ece Şahin,Basic,Dönmedi,false,0
+SUB-0015,2026-12-04,Zeynep Kurt,Standard,Dönmedi,false,0
+SUB-0016,2026-12-04,Seda Kılıç,Basic,Dönmedi,false,0
+SUB-0017,2026-12-07,Murat Kaya,Standard,Geri döndü,true,4
+SUB-0018,2026-12-03,Arda Örnek,Basic,Sonuç bekliyor,,
+SUB-0019,2026-12-07,İrem Örnek,Standard,Sonuç bekliyor,,
+SUB-0020,2026-12-06,Arda Kaya,Standard,Geri döndü,false,1
+SUB-0021,2026-12-06,Mert Tekin,Standard,Geri döndü,false,1
+SUB-0022,2026-12-07,Aslı Kılıç,Basic,Dönmedi,false,0
+SUB-0023,2026-12-05,Derya Doğan,Basic,Dönmedi,false,0
+SUB-0024,2026-12-06,Melis Öztürk,Premium,Geri döndü,true,5
+SUB-0025,2026-12-07,Ece Aydın,Basic,Sonuç bekliyor,,
+SUB-0026,2026-12-05,Oğuz Örnek,Basic,Geri döndü,true,3
+SUB-0027,2026-12-06,Defne Kaya,Basic,Dönmedi,false,0
+SUB-0028,2026-12-06,Defne Örnek,Standard,Geri döndü,false,2
+SUB-0029,2026-12-07,Mert Çelik,Basic,Geri döndü,true,5
+SUB-0030,2026-12-05,Gamze Doğan,Basic,Geri döndü,false,2
+SUB-0031,2026-12-05,Barış Aydın,Basic,Sonuç bekliyor,,
+SUB-0032,2026-12-03,Selin Kaya,Premium,Geri döndü,true,1
+SUB-0033,2026-12-05,Zeynep Erdem,Basic,Dönmedi,false,0
+SUB-0034,2026-12-06,Melis Doğan,Premium,Geri döndü,false,1
+SUB-0035,2026-12-07,Kerem Kılıç,Basic,Sonuç bekliyor,,
+SUB-0036,2026-12-04,Burak Doğan,Basic,Dönmedi,false,0
+SUB-0037,2026-12-03,Ece Örnek,Standard,Sonuç bekliyor,,
+SUB-0038,2026-12-03,Arda Çelik,Basic,Dönmedi,false,0
+SUB-0039,2026-12-05,Yusuf Demir,Basic,Dönmedi,false,0
+SUB-0040,2026-12-07,Zeynep Aydın,Basic,Geri döndü,false,7
+SUB-0041,2026-12-04,Barış Yılmaz,Standard,Dönmedi,false,0
+SUB-0042,2026-12-03,Oğuz Arslan,Standard,Dönmedi,false,0
+SUB-0043,2026-12-05,Zeynep Karaca,Basic,Dönmedi,false,0
+SUB-0044,2026-12-04,Gamze Yılmaz,Standard,Geri döndü,true,3
+SUB-0045,2026-12-06,Burak Doğan,Standard,Dönmedi,false,0
+SUB-0046,2026-12-05,Mert Çelik,Standard,Dönmedi,false,0
+SUB-0047,2026-12-05,Barış Şahin,Standard,Geri döndü,true,3
+SUB-0048,2026-12-06,Selin Aksoy,Premium,Sonuç bekliyor,,
+SUB-0049,2026-12-04,Kerem Arslan,Premium,Geri döndü,false,6
+SUB-0050,2026-12-05,Zeynep Tekin,Premium,Geri döndü,true,6
+SUB-0051,2026-12-04,Eren Kurt,Standard,Sonuç bekliyor,,
+SUB-0052,2026-12-03,Arda Doğan,Standard,Geri döndü,false,6
+SUB-0053,2026-12-03,Burak Yılmaz,Basic,Geri döndü,true,7
+SUB-0054,2026-12-03,Yusuf Aksoy,Premium,Geri döndü,false,6
+SUB-0055,2026-12-03,Ayşe Demir,Premium,Dönmedi,false,0
+SUB-0056,2026-12-07,Ece Çelik,Premium,Sonuç bekliyor,,
+SUB-0057,2026-12-07,Ceren Aksoy,Basic,Dönmedi,false,0
+SUB-0058,2026-12-07,Serkan Demir,Basic,Sonuç bekliyor,,
+SUB-0059,2026-12-06,Seda Demir,Standard,Dönmedi,false,0
+SUB-0060,2026-12-03,Buse Kaya,Standard,Sonuç bekliyor,,
+SUB-0061,2026-12-07,Serkan Şahin,Premium,Sonuç bekliyor,,
+SUB-0062,2026-12-04,Arda Demir,Premium,Sonuç bekliyor,,
+SUB-0063,2026-12-05,Zeynep Çelik,Premium,Dönmedi,false,0
+SUB-0064,2026-12-03,Aslı Yılmaz,Premium,Dönmedi,false,0
+SUB-0065,2026-12-03,Melis Bulut,Standard,Dönmedi,false,0
+SUB-0066,2026-12-04,Mert Erdem,Basic,Dönmedi,false,0
+SUB-0067,2026-12-06,Ece Doğan,Premium,Sonuç bekliyor,,
+SUB-0068,2026-12-04,Aslı Yıldız,Basic,Geri döndü,true,7
+SUB-0069,2026-12-05,Buse Kaya,Standard,Sonuç bekliyor,,
+SUB-0070,2026-12-06,Ayşe Doğan,Basic,Geri döndü,false,7
+SUB-0071,2026-12-06,Melis Karaca,Basic,Sonuç bekliyor,,
+SUB-0072,2026-12-07,Onur Yılmaz,Basic,Sonuç bekliyor,,
+SUB-0073,2026-12-03,Deniz Öztürk,Standard,Sonuç bekliyor,,
+SUB-0074,2026-12-06,Aslı Kaya,Standard,Geri döndü,true,6
+SUB-0075,2026-12-05,İrem Doğan,Standard,Geri döndü,true,2
+SUB-0076,2026-12-06,Kerem Tekin,Basic,Geri döndü,false,3
+SUB-0077,2026-12-04,Barış Koç,Basic,Sonuç bekliyor,,
+SUB-0078,2026-12-03,Selin Karaca,Standard,Dönmedi,false,0
+SUB-0079,2026-12-07,Elif Öztürk,Basic,Sonuç bekliyor,,
+SUB-0080,2026-12-07,Kaan Demir,Basic,Sonuç bekliyor,,
+SUB-0081,2026-12-04,Derya Öztürk,Standard,Dönmedi,false,0
+SUB-0082,2026-12-07,Selin Bulut,Standard,Dönmedi,false,0
+SUB-0083,2026-12-07,Mert Öztürk,Basic,Geri döndü,false,5
+SUB-0084,2026-12-05,Ayşe Polat,Standard,Geri döndü,false,7
+SUB-0085,2026-12-07,Tolga Koç,Standard,Dönmedi,false,0
+SUB-0086,2026-12-07,Selin Demir,Standard,Sonuç bekliyor,,
+SUB-0087,2026-12-05,Eren Aksoy,Standard,Geri döndü,false,3
+SUB-0088,2026-12-04,Gamze Karaca,Premium,Dönmedi,false,0
+SUB-0089,2026-12-05,Mert Doğan,Standard,Geri döndü,true,7
+SUB-0090,2026-12-03,Aslı Demir,Standard,Geri döndü,false,1
+SUB-0091,2026-12-03,Yusuf Polat,Basic,Geri döndü,true,6
+SUB-0092,2026-12-07,Defne Öztürk,Standard,Geri döndü,false,1
+SUB-0093,2026-12-03,Deniz Çelik,Standard,Sonuç bekliyor,,
+SUB-0094,2026-12-06,Derya Örnek,Premium,Sonuç bekliyor,,
+SUB-0095,2026-12-03,Buse Polat,Basic,Geri döndü,false,2
+SUB-0096,2026-12-03,Murat Aksoy,Standard,Dönmedi,false,0
+SUB-0097,2026-12-07,Kerem Aksoy,Standard,Sonuç bekliyor,,
+SUB-0098,2026-12-04,Elif Kaya,Basic,Sonuç bekliyor,,
+SUB-0099,2026-12-04,Eren Karaca,Standard,Geri döndü,false,4
+SUB-0100,2026-12-07,Selin Tekin,Basic,Geri döndü,true,2
+SUB-0101,2026-12-06,Oğuz Arslan,Premium,Dönmedi,false,0
+SUB-0102,2026-12-03,Defne Bulut,Basic,Geri döndü,false,3
+SUB-0103,2026-12-05,Tolga Bulut,Standard,Geri döndü,true,1
+SUB-0104,2026-12-04,Onur Polat,Basic,Geri döndü,false,3
+SUB-0105,2026-12-04,Mert Öztürk,Premium,Dönmedi,false,0
+SUB-0106,2026-12-04,Arda Kurt,Standard,Geri döndü,false,7
+SUB-0107,2026-12-04,Yusuf Örnek,Basic,Geri döndü,false,6
+SUB-0108,2026-12-03,Eren Kurt,Basic,Sonuç bekliyor,,
+SUB-0109,2026-12-04,Melis Arslan,Premium,Dönmedi,false,0
+SUB-0110,2026-12-05,Seda Doğan,Basic,Dönmedi,false,0
+SUB-0111,2026-12-05,Aslı Bulut,Premium,Sonuç bekliyor,,
+SUB-0112,2026-12-03,Ayşe Şahin,Premium,Sonuç bekliyor,,
+SUB-0113,2026-12-04,Seda Örnek,Standard,Dönmedi,false,0
+SUB-0114,2026-12-03,Murat Karaca,Basic,Sonuç bekliyor,,
+SUB-0115,2026-12-07,Serkan Aydın,Basic,Geri döndü,true,3
+SUB-0116,2026-12-06,Defne Koç,Premium,Sonuç bekliyor,,
+SUB-0117,2026-12-03,Kerem Koç,Basic,Dönmedi,false,0
+SUB-0118,2026-12-03,Canan Kılıç,Standard,Sonuç bekliyor,,
+SUB-0119,2026-12-05,Deniz Tekin,Basic,Sonuç bekliyor,,
+SUB-0120,2026-12-04,Arda Erdem,Premium,Dönmedi,false,0
+SUB-0121,2026-12-04,Eren Aksoy,Premium,Dönmedi,false,0
+SUB-0122,2026-12-03,İrem Polat,Basic,Dönmedi,false,0
+SUB-0123,2026-12-06,Kaan Karaca,Basic,Geri döndü,false,5
+SUB-0124,2026-12-07,Ece Kılıç,Standard,Dönmedi,false,0
+SUB-0125,2026-12-07,Serkan Kılıç,Standard,Dönmedi,false,0
+SUB-0126,2026-12-07,Buse Yılmaz,Basic,Sonuç bekliyor,,
+SUB-0127,2026-12-06,Barış Demir,Basic,Sonuç bekliyor,,
+SUB-0128,2026-12-07,Buse Demir,Basic,Sonuç bekliyor,,
+SUB-0129,2026-12-03,Barış Öztürk,Standard,Dönmedi,false,0
+SUB-0130,2026-12-06,Gamze Bulut,Premium,Dönmedi,false,0
+SUB-0131,2026-12-06,Aslı Kurt,Basic,Geri döndü,true,2
+SUB-0132,2026-12-07,Ece Kılıç,Standard,Geri döndü,true,2
+SUB-0133,2026-12-07,Emre Kaya,Premium,Geri döndü,true,2
+SUB-0134,2026-12-07,Kaan Öztürk,Basic,Dönmedi,false,0
+SUB-0135,2026-12-07,Canan Çelik,Standard,Sonuç bekliyor,,
+SUB-0136,2026-12-05,Mert Bulut,Basic,Dönmedi,false,0
+SUB-0137,2026-12-06,Defne Öztürk,Standard,Sonuç bekliyor,,
+SUB-0138,2026-12-07,Buse Polat,Basic,Sonuç bekliyor,,
+SUB-0139,2026-12-04,Canan Koç,Standard,Geri döndü,true,6
+SUB-0140,2026-12-07,Yusuf Çelik,Standard,Dönmedi,false,0
+SUB-0141,2026-12-04,Canan Aydın,Basic,Dönmedi,false,0
+SUB-0142,2026-12-05,Selin Koç,Basic,Dönmedi,false,0
+SUB-0143,2026-12-03,Mert Arslan,Standard,Sonuç bekliyor,,
+SUB-0144,2026-12-07,İrem Polat,Basic,Dönmedi,false,0
+SUB-0145,2026-12-04,Yusuf Kaya,Premium,Sonuç bekliyor,,
+SUB-0146,2026-12-07,Burak Şahin,Basic,Geri döndü,false,2
+SUB-0147,2026-12-04,Arda Çelik,Premium,Geri döndü,true,1
+SUB-0148,2026-12-05,Serkan Kaya,Basic,Sonuç bekliyor,,
+SUB-0149,2026-12-05,Ece Yılmaz,Premium,Geri döndü,true,5
+SUB-0150,2026-12-06,Derya Bulut,Standard,Geri döndü,true,2
+SUB-0151,2026-12-05,Ece Erdem,Standard,Geri döndü,false,1
+SUB-0152,2026-12-03,Derya Bulut,Basic,Sonuç bekliyor,,
+SUB-0153,2026-12-04,Derya Yıldız,Premium,Geri döndü,false,3
+SUB-0154,2026-12-06,Melis Arslan,Premium,Dönmedi,false,0
+SUB-0155,2026-12-04,Ayşe Örnek,Basic,Sonuç bekliyor,,
+SUB-0156,2026-12-04,Tolga Kılıç,Standard,Geri döndü,false,3
+SUB-0157,2026-12-06,Emre Tekin,Premium,Dönmedi,false,0
+SUB-0158,2026-12-05,Defne Çelik,Standard,Dönmedi,false,0
+SUB-0159,2026-12-03,Defne Aksoy,Standard,Dönmedi,false,0
+SUB-0160,2026-12-06,Burak Polat,Basic,Dönmedi,false,0
+SUB-0161,2026-12-06,Seda Doğan,Basic,Sonuç bekliyor,,
+SUB-0162,2026-12-06,Burak Şahin,Standard,Dönmedi,false,0
+SUB-0163,2026-12-07,Buse Tekin,Standard,Sonuç bekliyor,,
+SUB-0164,2026-12-06,Mert Polat,Basic,Sonuç bekliyor,,
+SUB-0165,2026-12-05,Serkan Kurt,Premium,Dönmedi,false,0
+SUB-0166,2026-12-04,Emre Tekin,Basic,Sonuç bekliyor,,
+SUB-0167,2026-12-04,Onur Aydın,Basic,Geri döndü,false,4
+SUB-0168,2026-12-04,Canan Aksoy,Basic,Dönmedi,false,0
+SUB-0169,2026-12-03,İrem Demir,Basic,Geri döndü,false,3
+SUB-0170,2026-12-07,Ece Öztürk,Basic,Geri döndü,true,3
+SUB-0171,2026-12-07,İrem Şahin,Basic,Geri döndü,false,4
+SUB-0172,2026-12-03,Selin Tekin,Basic,Geri döndü,false,1
+SUB-0173,2026-12-05,Barış Kılıç,Basic,Sonuç bekliyor,,
+SUB-0174,2026-12-06,Ceren Şahin,Premium,Sonuç bekliyor,,
+SUB-0175,2026-12-07,Arda Aksoy,Basic,Geri döndü,true,6
+SUB-0176,2026-12-05,Barış Demir,Premium,Dönmedi,false,0
+SUB-0177,2026-12-04,Serkan Doğan,Premium,Geri döndü,true,5
+SUB-0178,2026-12-04,Elif Koç,Premium,Geri döndü,true,7
+SUB-0179,2026-12-05,Zeynep Şahin,Premium,Sonuç bekliyor,,
+SUB-0180,2026-12-06,Aslı Aksoy,Basic,Dönmedi,false,0
+SUB-0181,2026-12-05,Elif Kurt,Basic,Dönmedi,false,0
+SUB-0182,2026-12-04,Mert Öztürk,Basic,Sonuç bekliyor,,
+SUB-0183,2026-12-07,Melis Öztürk,Basic,Geri döndü,true,2
+SUB-0184,2026-12-06,Derya Karaca,Basic,Sonuç bekliyor,,
+SUB-0185,2026-12-04,Mert Erdem,Basic,Sonuç bekliyor,,
+SUB-0186,2026-12-07,Defne Yıldız,Basic,Dönmedi,false,0
+SUB-0187,2026-12-07,Emre Kaya,Basic,Sonuç bekliyor,,
+SUB-0188,2026-12-06,Zeynep Tekin,Basic,Dönmedi,false,0
+SUB-0189,2026-12-07,Tolga Erdem,Premium,Dönmedi,false,0
+SUB-0190,2026-12-07,Derya Tekin,Basic,Geri döndü,true,7
+SUB-0191,2026-12-03,Seda Kılıç,Premium,Geri döndü,false,6
+SUB-0192,2026-12-04,Kerem Koç,Standard,Geri döndü,false,7
+SUB-0193,2026-12-07,Barış Yılmaz,Basic,Sonuç bekliyor,,
+SUB-0194,2026-12-05,İrem Karaca,Basic,Dönmedi,false,0
+SUB-0195,2026-12-04,Derya Yılmaz,Basic,Sonuç bekliyor,,
+SUB-0196,2026-12-03,Aslı Şahin,Standard,Geri döndü,false,5
+SUB-0197,2026-12-06,Aslı Tekin,Basic,Dönmedi,false,0
+SUB-0198,2026-12-07,Burak Doğan,Basic,Sonuç bekliyor,,
+SUB-0199,2026-12-04,Seda Kaya,Premium,Dönmedi,false,0
+SUB-0200,2026-12-03,Oğuz Örnek,Basic,Geri döndü,true,1
+SUB-0201,2026-12-04,Kaan Doğan,Standard,Sonuç bekliyor,,
+SUB-0202,2026-12-05,Deniz Kaya,Basic,Geri döndü,true,3
+SUB-0203,2026-12-04,Selin Kurt,Premium,Geri döndü,false,2
+SUB-0204,2026-12-07,Deniz Öztürk,Premium,Dönmedi,false,0
+SUB-0205,2026-12-03,Ece Karaca,Basic,Geri döndü,true,3
+SUB-0206,2026-12-06,Oğuz Polat,Standard,Geri döndü,true,7
+SUB-0207,2026-12-04,Defne Çelik,Standard,Sonuç bekliyor,,
+SUB-0208,2026-12-04,Canan Kaya,Standard,Dönmedi,false,0
+SUB-0209,2026-12-05,Derya Öztürk,Standard,Sonuç bekliyor,,
+SUB-0210,2026-12-05,Onur Erdem,Premium,Sonuç bekliyor,,
+SUB-0211,2026-12-07,Oğuz Arslan,Standard,Sonuç bekliyor,,
+SUB-0212,2026-12-05,Arda Doğan,Basic,Dönmedi,false,0
+SUB-0213,2026-12-05,Selin Öztürk,Standard,Dönmedi,false,0
+SUB-0214,2026-12-03,Serkan Polat,Premium,Geri döndü,false,6
+SUB-0215,2026-12-05,Defne Yılmaz,Premium,Geri döndü,true,6
+SUB-0216,2026-12-05,Melis Tekin,Standard,Dönmedi,false,0
+SUB-0217,2026-12-04,Zeynep Çelik,Premium,Sonuç bekliyor,,
+SUB-0218,2026-12-03,Yusuf Polat,Basic,Dönmedi,false,0
+SUB-0219,2026-12-05,Ece Kurt,Basic,Dönmedi,false,0
+SUB-0220,2026-12-03,Kerem Yıldız,Standard,Sonuç bekliyor,,
+SUB-0221,2026-12-07,Ceren Şahin,Premium,Geri döndü,false,2
+SUB-0222,2026-12-06,Emre Erdem,Premium,Dönmedi,false,0
+SUB-0223,2026-12-06,Tolga Polat,Basic,Dönmedi,false,0
+SUB-0224,2026-12-04,Burak Kaya,Basic,Sonuç bekliyor,,
+SUB-0225,2026-12-03,Yusuf Kaya,Basic,Geri döndü,false,1
+SUB-0226,2026-12-04,Kaan Demir,Premium,Dönmedi,false,0
+SUB-0227,2026-12-06,Tolga Öztürk,Standard,Geri döndü,true,5
+SUB-0228,2026-12-04,Zeynep Çelik,Basic,Dönmedi,false,0
+SUB-0229,2026-12-03,Barış Örnek,Standard,Dönmedi,false,0
+SUB-0230,2026-12-07,Tolga Karaca,Standard,Dönmedi,false,0
+SUB-0231,2026-12-05,Defne Yıldız,Premium,Geri döndü,false,7
+SUB-0232,2026-12-04,Buse Tekin,Basic,Dönmedi,false,0
+SUB-0233,2026-12-05,Gamze Yıldız,Premium,Sonuç bekliyor,,
+SUB-0234,2026-12-07,Ceren Erdem,Basic,Dönmedi,false,0
+SUB-0235,2026-12-03,Barış Kurt,Standard,Dönmedi,false,0
+SUB-0236,2026-12-07,Ece Tekin,Premium,Dönmedi,false,0
+SUB-0237,2026-12-04,Oğuz Aydın,Standard,Dönmedi,false,0
+SUB-0238,2026-12-07,Ece Yıldız,Standard,Sonuç bekliyor,,
+SUB-0239,2026-12-07,Ceren Tekin,Premium,Sonuç bekliyor,,
+SUB-0240,2026-12-04,Kaan Öztürk,Basic,Geri döndü,true,5
+SUB-0241,2026-12-03,Seda Koç,Premium,Sonuç bekliyor,,
+SUB-0242,2026-12-05,Mert Şahin,Basic,Dönmedi,false,0
+SUB-0243,2026-12-07,Murat Yılmaz,Basic,Geri döndü,true,6
+SUB-0244,2026-12-07,Mert Örnek,Standard,Sonuç bekliyor,,
+SUB-0245,2026-12-05,Canan Erdem,Basic,Dönmedi,false,0
+SUB-0246,2026-12-04,Ayşe Örnek,Standard,Sonuç bekliyor,,
+SUB-0247,2026-12-07,Mert Demir,Basic,Dönmedi,false,0
+SUB-0248,2026-12-07,Ayşe Kaya,Standard,Dönmedi,false,0
+SUB-0249,2026-12-07,Ayşe Karaca,Basic,Geri döndü,true,7
+SUB-0250,2026-12-04,Oğuz Bulut,Basic,Dönmedi,false,0
+SUB-0251,2026-12-05,Canan Doğan,Standard,Geri döndü,false,6
+SUB-0252,2026-12-03,Emre Kaya,Basic,Sonuç bekliyor,,
+SUB-0253,2026-12-06,Barış Kaya,Premium,Dönmedi,false,0
+SUB-0254,2026-12-04,Onur Çelik,Standard,Dönmedi,false,0
+SUB-0255,2026-12-03,Arda Doğan,Basic,Geri döndü,false,4
+SUB-0256,2026-12-06,Mert Kılıç,Standard,Geri döndü,true,6
+SUB-0257,2026-12-05,Yusuf Örnek,Standard,Dönmedi,false,0
+SUB-0258,2026-12-04,Elif Kaya,Premium,Geri döndü,false,7
+SUB-0259,2026-12-07,Serkan Kaya,Basic,Geri döndü,false,6
+SUB-0260,2026-12-05,Seda Şahin,Premium,Dönmedi,false,0
+SUB-0261,2026-12-05,Canan Polat,Basic,Sonuç bekliyor,,
+SUB-0262,2026-12-05,Derya Yıldız,Basic,Dönmedi,false,0
+SUB-0263,2026-12-03,Emre Örnek,Premium,Dönmedi,false,0
+SUB-0264,2026-12-06,İrem Polat,Premium,Dönmedi,false,0
+SUB-0265,2026-12-07,Zeynep Polat,Basic,Dönmedi,false,0
+SUB-0266,2026-12-03,Ece Erdem,Standard,Sonuç bekliyor,,
+SUB-0267,2026-12-07,Eren Örnek,Standard,Geri döndü,false,1
+SUB-0268,2026-12-03,Tolga Doğan,Standard,Geri döndü,false,4
+SUB-0269,2026-12-05,Deniz Tekin,Basic,Sonuç bekliyor,,
+SUB-0270,2026-12-03,Canan Kaya,Standard,Geri döndü,false,5
+SUB-0271,2026-12-06,Onur Örnek,Standard,Geri döndü,false,4
+SUB-0272,2026-12-03,Seda Kılıç,Standard,Sonuç bekliyor,,
+SUB-0273,2026-12-03,Yusuf Örnek,Basic,Geri döndü,false,1
+SUB-0274,2026-12-07,Yusuf Kılıç,Standard,Sonuç bekliyor,,
+SUB-0275,2026-12-07,Ceren Kurt,Basic,Geri döndü,true,3
+SUB-0276,2026-12-04,İrem Tekin,Basic,Dönmedi,false,0
+SUB-0277,2026-12-05,Oğuz Yıldız,Basic,Dönmedi,false,0
+SUB-0278,2026-12-06,Buse Doğan,Standard,Sonuç bekliyor,,
+SUB-0279,2026-12-03,Derya Arslan,Premium,Dönmedi,false,0
+SUB-0280,2026-12-04,Murat Kılıç,Standard,Geri döndü,true,4
+SUB-0281,2026-12-03,Kerem Arslan,Standard,Dönmedi,false,0
+SUB-0282,2026-12-03,Canan Şahin,Premium,Geri döndü,false,5
+SUB-0283,2026-12-07,Defne Koç,Premium,Dönmedi,false,0
+SUB-0284,2026-12-04,Ceren Karaca,Premium,Geri döndü,false,1
+SUB-0285,2026-12-03,Melis Kaya,Basic,Sonuç bekliyor,,
+SUB-0286,2026-12-03,Zeynep Tekin,Basic,Sonuç bekliyor,,
+SUB-0287,2026-12-04,Kaan Kurt,Basic,Dönmedi,false,0
+SUB-0288,2026-12-03,Murat Aydın,Basic,Dönmedi,false,0
+SUB-0289,2026-12-05,Defne Demir,Basic,Dönmedi,false,0
+SUB-0290,2026-12-05,Mert Erdem,Standard,Sonuç bekliyor,,
+SUB-0291,2026-12-05,Emre Arslan,Basic,Dönmedi,false,0
+SUB-0292,2026-12-03,Tolga Tekin,Standard,Sonuç bekliyor,,
+SUB-0293,2026-12-06,Elif Kaya,Standard,Dönmedi,false,0
+SUB-0294,2026-12-04,Gamze Kaya,Premium,Dönmedi,false,0
+SUB-0295,2026-12-06,Ece Aksoy,Basic,Sonuç bekliyor,,
+SUB-0296,2026-12-05,Ceren Tekin,Basic,Dönmedi,false,0
+SUB-0297,2026-12-06,Elif Tekin,Premium,Sonuç bekliyor,,
+SUB-0298,2026-12-06,Gamze Koç,Premium,Sonuç bekliyor,,
+SUB-0299,2026-12-07,Canan Örnek,Basic,Geri döndü,true,6
+SUB-0300,2026-12-05,Mert Arslan,Premium,Dönmedi,false,0
+SUB-0301,2026-12-05,Emre Polat,Premium,Sonuç bekliyor,,
+SUB-0302,2026-12-07,Yusuf Yılmaz,Standard,Sonuç bekliyor,,
+SUB-0303,2026-12-06,Seda Demir,Premium,Dönmedi,false,0
+SUB-0304,2026-12-06,Selin Şahin,Standard,Geri döndü,false,2
+SUB-0305,2026-12-04,Burak Yıldız,Premium,Sonuç bekliyor,,
+SUB-0306,2026-12-04,Mert Kaya,Standard,Geri döndü,false,4
+SUB-0307,2026-12-05,Murat Kılıç,Basic,Dönmedi,false,0
+SUB-0308,2026-12-03,Kerem Kılıç,Standard,Geri döndü,true,3
+SUB-0309,2026-12-06,Onur Arslan,Standard,Dönmedi,false,0
+SUB-0310,2026-12-05,Ayşe Yılmaz,Basic,Dönmedi,false,0
+SUB-0311,2026-12-07,Seda Arslan,Basic,Sonuç bekliyor,,
+SUB-0312,2026-12-07,Seda Kaya,Standard,Geri döndü,true,6
+SUB-0313,2026-12-03,Aslı Erdem,Premium,Geri döndü,true,5
+SUB-0314,2026-12-04,Ceren Koç,Standard,Dönmedi,false,0
+SUB-0315,2026-12-05,Seda Öztürk,Standard,Dönmedi,false,0
+SUB-0316,2026-12-07,Arda Örnek,Premium,Sonuç bekliyor,,
+SUB-0317,2026-12-07,Kaan Arslan,Standard,Sonuç bekliyor,,
+SUB-0318,2026-12-07,Aslı Çelik,Premium,Geri döndü,false,1
+SUB-0319,2026-12-07,Ceren Aksoy,Basic,Geri döndü,true,1
+SUB-0320,2026-12-05,Ece Karaca,Standard,Sonuç bekliyor,,
+SUB-0321,2026-12-06,Eren Doğan,Standard,Geri döndü,true,1
+SUB-0322,2026-12-07,Tolga Arslan,Premium,Geri döndü,true,1
+SUB-0323,2026-12-03,Serkan Koç,Basic,Sonuç bekliyor,,
+SUB-0324,2026-12-07,Gamze Koç,Standard,Geri döndü,true,2
+SUB-0325,2026-12-03,Aslı Polat,Standard,Sonuç bekliyor,,
+SUB-0326,2026-12-06,Ceren Doğan,Basic,Geri döndü,false,6
+SUB-0327,2026-12-07,Deniz Bulut,Premium,Geri döndü,false,3
+SUB-0328,2026-12-06,Yusuf Öztürk,Standard,Dönmedi,false,0
+SUB-0329,2026-12-05,Onur Aydın,Standard,Geri döndü,true,4
+SUB-0330,2026-12-06,Defne Kılıç,Basic,Geri döndü,false,7
+SUB-0331,2026-12-03,Elif Yıldız,Standard,Geri döndü,false,5
+SUB-0332,2026-12-06,Mert Kılıç,Basic,Dönmedi,false,0
+SUB-0333,2026-12-05,Canan Örnek,Basic,Dönmedi,false,0
+SUB-0334,2026-12-07,Murat Kurt,Basic,Sonuç bekliyor,,
+SUB-0335,2026-12-04,Deniz Demir,Basic,Sonuç bekliyor,,
+SUB-0336,2026-12-04,Gamze Erdem,Premium,Dönmedi,false,0
+SUB-0337,2026-12-07,Zeynep Erdem,Standard,Geri döndü,true,3
+SUB-0338,2026-12-03,Ceren Erdem,Premium,Dönmedi,false,0
+SUB-0339,2026-12-03,Derya Koç,Standard,Sonuç bekliyor,,
+SUB-0340,2026-12-04,Barış Tekin,Basic,Geri döndü,true,1
+SUB-0341,2026-12-03,Ece Polat,Standard,Geri döndü,false,1
+SUB-0342,2026-12-05,Mert Kurt,Standard,Sonuç bekliyor,,
+SUB-0343,2026-12-04,Deniz Polat,Standard,Geri döndü,false,5
+SUB-0344,2026-12-03,Yusuf Karaca,Basic,Dönmedi,false,0
+SUB-0345,2026-12-06,Murat Arslan,Standard,Sonuç bekliyor,,
+SUB-0346,2026-12-07,Serkan Kılıç,Standard,Sonuç bekliyor,,
+SUB-0347,2026-12-06,Melis Şahin,Basic,Geri döndü,false,6
+SUB-0348,2026-12-05,Elif Şahin,Basic,Geri döndü,true,7
+SUB-0349,2026-12-06,Onur Kurt,Basic,Dönmedi,false,0
+SUB-0350,2026-12-07,İrem Doğan,Standard,Geri döndü,true,2
+SUB-0351,2026-12-05,Zeynep Koç,Basic,Dönmedi,false,0
+SUB-0352,2026-12-03,Deniz Kaya,Basic,Geri döndü,true,6
+SUB-0353,2026-12-06,Onur Arslan,Premium,Geri döndü,false,1
+SUB-0354,2026-12-07,Oğuz Kaya,Basic,Dönmedi,false,0
+SUB-0355,2026-12-03,Ece Yıldız,Basic,Dönmedi,false,0
+SUB-0356,2026-12-07,Elif Demir,Standard,Geri döndü,false,2
+SUB-0357,2026-12-03,Ceren Yıldız,Standard,Dönmedi,false,0
+SUB-0358,2026-12-06,İrem Şahin,Basic,Sonuç bekliyor,,
+SUB-0359,2026-12-06,Arda Yıldız,Standard,Sonuç bekliyor,,
+SUB-0360,2026-12-05,Eren Arslan,Standard,Geri döndü,false,2
+SUB-0361,2026-12-06,Burak Çelik,Standard,Geri döndü,true,4
+SUB-0362,2026-12-03,Selin Aydın,Premium,Dönmedi,false,0
+SUB-0363,2026-12-06,Arda Karaca,Basic,Dönmedi,false,0
+SUB-0364,2026-12-06,Derya Kurt,Standard,Sonuç bekliyor,,
+SUB-0365,2026-12-07,Eren Yılmaz,Standard,Geri döndü,false,7
+SUB-0366,2026-12-05,Canan Tekin,Basic,Sonuç bekliyor,,
+SUB-0367,2026-12-07,Elif Karaca,Standard,Sonuç bekliyor,,
+SUB-0368,2026-12-05,Kaan Çelik,Standard,Dönmedi,false,0
+SUB-0369,2026-12-04,Defne Örnek,Basic,Geri döndü,true,2
+SUB-0370,2026-12-06,Elif Kurt,Premium,Sonuç bekliyor,,
+SUB-0371,2026-12-03,Kerem Koç,Standard,Dönmedi,false,0
+SUB-0372,2026-12-05,Deniz Koç,Standard,Geri döndü,true,5
+SUB-0373,2026-12-05,Tolga Demir,Standard,Sonuç bekliyor,,
+SUB-0374,2026-12-07,İrem Erdem,Premium,Dönmedi,false,0
+SUB-0375,2026-12-07,Tolga Yılmaz,Standard,Geri döndü,false,4
+SUB-0376,2026-12-05,Yusuf Öztürk,Basic,Geri döndü,false,5
+SUB-0377,2026-12-06,Zeynep Doğan,Standard,Geri döndü,false,3
+SUB-0378,2026-12-04,Aslı Şahin,Basic,Dönmedi,false,0
+SUB-0379,2026-12-05,Yusuf Tekin,Basic,Dönmedi,false,0
+SUB-0380,2026-12-03,Derya Doğan,Basic,Dönmedi,false,0
+SUB-0381,2026-12-06,Ayşe Örnek,Standard,Geri döndü,true,3
+SUB-0382,2026-12-04,Gamze Çelik,Standard,Sonuç bekliyor,,
+SUB-0383,2026-12-06,Seda Yılmaz,Premium,Sonuç bekliyor,,
+SUB-0384,2026-12-05,Mert Aydın,Basic,Sonuç bekliyor,,
+SUB-0385,2026-12-03,Derya Şahin,Basic,Dönmedi,false,0
+SUB-0386,2026-12-04,Oğuz Çelik,Premium,Geri döndü,false,4
+SUB-0387,2026-12-03,Yusuf Arslan,Basic,Dönmedi,false,0
+SUB-0388,2026-12-07,Kaan Bulut,Standard,Geri döndü,true,1
+SUB-0389,2026-12-07,Gamze Çelik,Basic,Dönmedi,false,0
+SUB-0390,2026-12-03,Mert Çelik,Premium,Sonuç bekliyor,,
+SUB-0391,2026-12-03,Aslı Kaya,Standard,Dönmedi,false,0
+SUB-0392,2026-12-03,Yusuf Erdem,Premium,Sonuç bekliyor,,
+SUB-0393,2026-12-05,Kaan Karaca,Basic,Dönmedi,false,0
+SUB-0394,2026-12-05,Ayşe Yılmaz,Standard,Sonuç bekliyor,,
+SUB-0395,2026-12-06,Arda Şahin,Standard,Sonuç bekliyor,,
+SUB-0396,2026-12-04,Seda Çelik,Basic,Sonuç bekliyor,,
+SUB-0397,2026-12-04,Aslı Demir,Premium,Geri döndü,false,3
+SUB-0398,2026-12-05,Burak Erdem,Premium,Sonuç bekliyor,,
+SUB-0399,2026-12-03,Mert Doğan,Basic,Sonuç bekliyor,,
+SUB-0400,2026-12-05,Ece Kılıç,Standard,Dönmedi,false,0
+SUB-0401,2026-12-06,Aslı Kurt,Premium,Dönmedi,false,0
+SUB-0402,2026-12-03,Defne Çelik,Standard,Sonuç bekliyor,,
+SUB-0403,2026-12-03,Deniz Çelik,Standard,Geri döndü,true,4
+SUB-0404,2026-12-06,Selin Öztürk,Basic,Geri döndü,false,4
+SUB-0405,2026-12-05,Buse Bulut,Basic,Geri döndü,false,5
+SUB-0406,2026-12-04,Selin Kaya,Basic,Sonuç bekliyor,,
+SUB-0407,2026-12-03,Ceren Arslan,Basic,Geri döndü,true,3
+SUB-0408,2026-12-04,Deniz Kılıç,Standard,Dönmedi,false,0
+SUB-0409,2026-12-06,Ece Koç,Standard,Geri döndü,true,4
+SUB-0410,2026-12-06,Aslı Tekin,Standard,Dönmedi,false,0
+SUB-0411,2026-12-03,Ceren Aksoy,Standard,Geri döndü,false,3
+SUB-0412,2026-12-04,Kerem Yıldız,Premium,Geri döndü,true,6
+SUB-0413,2026-12-05,Canan Tekin,Basic,Sonuç bekliyor,,
+SUB-0414,2026-12-06,Onur Çelik,Basic,Dönmedi,false,0
+SUB-0415,2026-12-07,Serkan Öztürk,Standard,Sonuç bekliyor,,
+SUB-0416,2026-12-04,Eren Kılıç,Basic,Sonuç bekliyor,,
+SUB-0417,2026-12-07,Defne Öztürk,Premium,Dönmedi,false,0
+SUB-0418,2026-12-03,Melis Çelik,Standard,Sonuç bekliyor,,
+SUB-0419,2026-12-06,Onur Yıldız,Standard,Geri döndü,true,3
+SUB-0420,2026-12-05,Aslı Koç,Standard,Geri döndü,false,4
+SUB-0421,2026-12-05,Elif Demir,Basic,Sonuç bekliyor,,
+SUB-0422,2026-12-07,Ece Yılmaz,Standard,Sonuç bekliyor,,
+SUB-0423,2026-12-07,Barış Çelik,Basic,Sonuç bekliyor,,
+SUB-0424,2026-12-05,Eren Koç,Basic,Sonuç bekliyor,,
+SUB-0425,2026-12-03,Zeynep Yıldız,Standard,Sonuç bekliyor,,
+SUB-0426,2026-12-06,Defne Çelik,Standard,Geri döndü,false,4
+SUB-0427,2026-12-03,Murat Aksoy,Standard,Sonuç bekliyor,,
+SUB-0428,2026-12-03,Mert Arslan,Basic,Geri döndü,true,3
+SUB-0429,2026-12-05,Gamze Kurt,Basic,Geri döndü,true,4
+SUB-0430,2026-12-07,Elif Erdem,Standard,Dönmedi,false,0
+SUB-0431,2026-12-04,İrem Bulut,Standard,Sonuç bekliyor,,
+SUB-0432,2026-12-04,Melis Şahin,Basic,Dönmedi,false,0
+SUB-0433,2026-12-03,Barış Kurt,Basic,Dönmedi,false,0
+SUB-0434,2026-12-05,Murat Aksoy,Standard,Sonuç bekliyor,,
+SUB-0435,2026-12-06,İrem Yıldız,Basic,Sonuç bekliyor,,
+SUB-0436,2026-12-06,Ceren Örnek,Standard,Dönmedi,false,0
+SUB-0437,2026-12-07,Oğuz Kurt,Basic,Geri döndü,true,4
+SUB-0438,2026-12-05,Emre Arslan,Standard,Sonuç bekliyor,,
+SUB-0439,2026-12-05,Tolga Aydın,Basic,Sonuç bekliyor,,
+SUB-0440,2026-12-07,Eren Aydın,Premium,Sonuç bekliyor,,
+SUB-0441,2026-12-03,Yusuf Karaca,Basic,Geri döndü,true,3
+SUB-0442,2026-12-05,Aslı Yıldız,Premium,Sonuç bekliyor,,
+SUB-0443,2026-12-04,Tolga Bulut,Premium,Sonuç bekliyor,,
+SUB-0444,2026-12-04,Murat Yılmaz,Standard,Dönmedi,false,0
+SUB-0445,2026-12-03,Burak Demir,Standard,Geri döndü,false,5
+SUB-0446,2026-12-04,Mert Yılmaz,Basic,Dönmedi,false,0
+SUB-0447,2026-12-03,Canan Doğan,Standard,Geri döndü,false,1
+SUB-0448,2026-12-05,Oğuz Doğan,Standard,Dönmedi,false,0
+SUB-0449,2026-12-06,Derya Koç,Premium,Geri döndü,false,6
+SUB-0450,2026-12-05,Onur Kurt,Standard,Dönmedi,false,0
+SUB-0451,2026-12-05,Selin Şahin,Standard,Dönmedi,false,0
+SUB-0452,2026-12-06,Eren Kurt,Premium,Dönmedi,false,0
+SUB-0453,2026-12-03,Elif Karaca,Standard,Geri döndü,false,2
+SUB-0454,2026-12-06,Zeynep Yıldız,Premium,Sonuç bekliyor,,
+SUB-0455,2026-12-04,Elif Aydın,Premium,Sonuç bekliyor,,
+SUB-0456,2026-12-04,Selin Kılıç,Premium,Geri döndü,true,7
+SUB-0457,2026-12-04,Onur Şahin,Standard,Geri döndü,true,4
+SUB-0458,2026-12-04,Yusuf Demir,Premium,Geri döndü,false,2
+SUB-0459,2026-12-06,Derya Arslan,Basic,Geri döndü,false,1
+SUB-0460,2026-12-04,Arda Polat,Standard,Dönmedi,false,0
+SUB-0461,2026-12-07,Gamze Şahin,Basic,Sonuç bekliyor,,
+SUB-0462,2026-12-03,Onur Yıldız,Premium,Dönmedi,false,0
+SUB-0463,2026-12-03,Yusuf Bulut,Standard,Geri döndü,false,4
+SUB-0464,2026-12-03,Selin Şahin,Basic,Sonuç bekliyor,,
+SUB-0465,2026-12-04,Serkan Yıldız,Basic,Dönmedi,false,0
+SUB-0466,2026-12-05,Canan Yılmaz,Basic,Dönmedi,false,0
+SUB-0467,2026-12-03,Gamze Aydın,Premium,Geri döndü,true,6
+SUB-0468,2026-12-03,Selin Yıldız,Standard,Sonuç bekliyor,,
+SUB-0469,2026-12-03,Serkan Doğan,Standard,Sonuç bekliyor,,
+SUB-0470,2026-12-06,Barış Erdem,Standard,Sonuç bekliyor,,
+SUB-0471,2026-12-03,Buse Polat,Premium,Geri döndü,true,2
+SUB-0472,2026-12-03,Elif Kaya,Standard,Geri döndü,false,6
+SUB-0473,2026-12-05,Buse Aydın,Premium,Sonuç bekliyor,,
+SUB-0474,2026-12-04,Ece Aydın,Premium,Geri döndü,false,1
+SUB-0475,2026-12-07,Elif Yılmaz,Standard,Dönmedi,false,0
+SUB-0476,2026-12-07,Serkan Kılıç,Basic,Sonuç bekliyor,,
+SUB-0477,2026-12-03,Zeynep Kaya,Standard,Sonuç bekliyor,,
+SUB-0478,2026-12-07,Mert Şahin,Standard,Geri döndü,true,6
+SUB-0479,2026-12-07,Zeynep Karaca,Standard,Dönmedi,false,0
+SUB-0480,2026-12-07,Buse Çelik,Standard,Dönmedi,false,0
+SUB-0481,2026-12-06,Emre Kaya,Premium,Dönmedi,false,0
+SUB-0482,2026-12-05,Oğuz Tekin,Premium,Geri döndü,true,7
+SUB-0483,2026-12-05,Burak Aksoy,Basic,Sonuç bekliyor,,
+SUB-0484,2026-12-05,Ceren Yıldız,Basic,Sonuç bekliyor,,
+SUB-0485,2026-12-06,Elif Yılmaz,Premium,Sonuç bekliyor,,
+SUB-0486,2026-12-03,İrem Yıldız,Premium,Dönmedi,false,0
+SUB-0487,2026-12-06,Aslı Koç,Standard,Geri döndü,true,1
+SUB-0488,2026-12-03,Defne Öztürk,Standard,Dönmedi,false,0
+SUB-0489,2026-12-04,Canan Tekin,Basic,Geri döndü,true,6
+SUB-0490,2026-12-05,Gamze Kılıç,Premium,Dönmedi,false,0
+SUB-0491,2026-12-06,Ece Aksoy,Standard,Dönmedi,false,0
+SUB-0492,2026-12-04,Canan Örnek,Basic,Dönmedi,false,0
+SUB-0493,2026-12-07,Defne Kaya,Premium,Dönmedi,false,0
+SUB-0494,2026-12-03,Aslı Yıldız,Basic,Sonuç bekliyor,,
+SUB-0495,2026-12-03,Kaan Polat,Basic,Geri döndü,true,4
+SUB-0496,2026-12-04,Emre Kurt,Basic,Dönmedi,false,0
+SUB-0497,2026-12-03,Oğuz Kaya,Standard,Geri döndü,false,6
+SUB-0498,2026-12-03,Onur Aydın,Premium,Sonuç bekliyor,,
+SUB-0499,2026-12-06,İrem Aksoy,Basic,Geri döndü,true,2
+SUB-0500,2026-12-03,Eren Kılıç,Standard,Sonuç bekliyor,,
+SUB-0501,2026-12-06,Aslı Polat,Basic,Dönmedi,false,0
+SUB-0502,2026-12-03,Barış Kaya,Standard,Dönmedi,false,0
+SUB-0503,2026-12-07,Kerem Yıldız,Basic,Sonuç bekliyor,,
+SUB-0504,2026-12-03,Zeynep Aksoy,Basic,Dönmedi,false,0
+SUB-0505,2026-12-04,Seda Aksoy,Standard,Dönmedi,false,0
+SUB-0506,2026-12-04,Barış Şahin,Standard,Dönmedi,false,0
+SUB-0507,2026-12-05,Onur Karaca,Standard,Dönmedi,false,0
+SUB-0508,2026-12-04,Barış Tekin,Standard,Geri döndü,true,5
+SUB-0509,2026-12-03,Seda Yılmaz,Standard,Geri döndü,true,7
+SUB-0510,2026-12-04,Aslı Örnek,Standard,Sonuç bekliyor,,
+SUB-0511,2026-12-04,Elif Polat,Basic,Geri döndü,false,5
+SUB-0512,2026-12-04,Seda Bulut,Basic,Sonuç bekliyor,,
+SUB-0513,2026-12-04,Kerem Karaca,Basic,Dönmedi,false,0
+SUB-0514,2026-12-05,Aslı Doğan,Basic,Geri döndü,true,4
+SUB-0515,2026-12-07,Serkan Kaya,Basic,Geri döndü,false,1
+SUB-0516,2026-12-04,Tolga Kurt,Premium,Dönmedi,false,0
+SUB-0517,2026-12-06,Melis Aydın,Standard,Dönmedi,false,0
+SUB-0518,2026-12-03,Buse Tekin,Basic,Geri döndü,true,2
+SUB-0519,2026-12-05,Ceren Kılıç,Premium,Dönmedi,false,0
+SUB-0520,2026-12-05,Aslı Yılmaz,Standard,Geri döndü,true,7
+SUB-0521,2026-12-06,Buse Örnek,Premium,Geri döndü,true,5
+SUB-0522,2026-12-04,Serkan Yıldız,Premium,Geri döndü,true,5
+SUB-0523,2026-12-03,Tolga Aydın,Standard,Sonuç bekliyor,,
+SUB-0524,2026-12-06,Kaan Karaca,Premium,Dönmedi,false,0
+SUB-0525,2026-12-05,Tolga Doğan,Premium,Sonuç bekliyor,,
+SUB-0526,2026-12-05,Arda Örnek,Basic,Sonuç bekliyor,,
+SUB-0527,2026-12-04,İrem Örnek,Standard,Sonuç bekliyor,,
+SUB-0528,2026-12-06,Mert Erdem,Standard,Sonuç bekliyor,,
+SUB-0529,2026-12-06,Seda Demir,Standard,Geri döndü,false,2
+SUB-0530,2026-12-06,Canan Kurt,Basic,Dönmedi,false,0
+SUB-0531,2026-12-07,Aslı Erdem,Basic,Sonuç bekliyor,,
+SUB-0532,2026-12-03,Elif Bulut,Basic,Dönmedi,false,0
+SUB-0533,2026-12-06,Kaan Karaca,Standard,Sonuç bekliyor,,
+SUB-0534,2026-12-07,Serkan Doğan,Basic,Geri döndü,true,7
+SUB-0535,2026-12-05,Buse Karaca,Basic,Geri döndü,false,5
+SUB-0536,2026-12-03,Emre Kurt,Premium,Geri döndü,false,7
+SUB-0537,2026-12-06,Ceren Karaca,Premium,Sonuç bekliyor,,
+SUB-0538,2026-12-04,Ayşe Doğan,Basic,Sonuç bekliyor,,
+SUB-0539,2026-12-06,Kerem Kaya,Basic,Geri döndü,true,3
+SUB-0540,2026-12-03,Onur Çelik,Basic,Sonuç bekliyor,,
+SUB-0541,2026-12-04,Barış Erdem,Standard,Geri döndü,true,6
+SUB-0542,2026-12-04,Gamze Arslan,Premium,Sonuç bekliyor,,
+SUB-0543,2026-12-06,Burak Çelik,Standard,Sonuç bekliyor,,
+SUB-0544,2026-12-04,Emre Polat,Premium,Sonuç bekliyor,,
+SUB-0545,2026-12-04,Serkan Öztürk,Premium,Dönmedi,false,0
+SUB-0546,2026-12-03,Ceren Doğan,Standard,Dönmedi,false,0
+SUB-0547,2026-12-03,Melis Kılıç,Basic,Geri döndü,true,4
+SUB-0548,2026-12-04,Serkan Örnek,Basic,Dönmedi,false,0
+SUB-0549,2026-12-07,Buse Aydın,Premium,Geri döndü,true,5
+SUB-0550,2026-12-04,Oğuz Doğan,Standard,Dönmedi,false,0
+SUB-0551,2026-12-03,Murat Şahin,Basic,Geri döndü,true,1
+SUB-0552,2026-12-03,Murat Çelik,Basic,Dönmedi,false,0
+SUB-0553,2026-12-03,Zeynep Arslan,Basic,Dönmedi,false,0
+SUB-0554,2026-12-05,Eren Çelik,Standard,Dönmedi,false,0
+SUB-0555,2026-12-05,Derya Tekin,Basic,Dönmedi,false,0
+SUB-0556,2026-12-04,Melis Arslan,Premium,Geri döndü,false,6
+SUB-0557,2026-12-06,Ayşe Karaca,Basic,Dönmedi,false,0
+SUB-0558,2026-12-06,Kaan Tekin,Basic,Sonuç bekliyor,,
+SUB-0559,2026-12-07,Murat Doğan,Standard,Geri döndü,true,2
+SUB-0560,2026-12-05,Murat Doğan,Standard,Sonuç bekliyor,,
+SUB-0561,2026-12-04,Mert Aksoy,Basic,Sonuç bekliyor,,
+SUB-0562,2026-12-03,Arda Arslan,Basic,Geri döndü,true,4
+SUB-0563,2026-12-03,Burak Demir,Premium,Dönmedi,false,0
+SUB-0564,2026-12-04,Yusuf Örnek,Standard,Dönmedi,false,0
+SUB-0565,2026-12-04,Oğuz Tekin,Standard,Sonuç bekliyor,,
+SUB-0566,2026-12-05,Onur Yılmaz,Basic,Geri döndü,true,2
+SUB-0567,2026-12-04,Arda Koç,Premium,Dönmedi,false,0
+SUB-0568,2026-12-06,Aslı Yıldız,Standard,Geri döndü,true,2
+SUB-0569,2026-12-04,Seda Erdem,Standard,Dönmedi,false,0
+SUB-0570,2026-12-07,Selin Örnek,Standard,Geri döndü,true,2
+SUB-0571,2026-12-06,Kaan Tekin,Basic,Sonuç bekliyor,,
+SUB-0572,2026-12-05,Aslı Demir,Basic,Geri döndü,false,6
+SUB-0573,2026-12-03,Oğuz Yıldız,Standard,Sonuç bekliyor,,
+SUB-0574,2026-12-03,Barış Örnek,Standard,Geri döndü,true,1
+SUB-0575,2026-12-05,Arda Örnek,Basic,Dönmedi,false,0
+SUB-0576,2026-12-05,Seda Yılmaz,Standard,Dönmedi,false,0
+SUB-0577,2026-12-03,Serkan Aksoy,Premium,Sonuç bekliyor,,
+SUB-0578,2026-12-04,Mert Örnek,Basic,Dönmedi,false,0
+SUB-0579,2026-12-03,Deniz Polat,Basic,Sonuç bekliyor,,
+SUB-0580,2026-12-07,Barış Çelik,Premium,Dönmedi,false,0
+SUB-0581,2026-12-07,Deniz Örnek,Standard,Sonuç bekliyor,,
+SUB-0582,2026-12-05,Yusuf Şahin,Standard,Dönmedi,false,0
+SUB-0583,2026-12-04,Onur Tekin,Standard,Geri döndü,false,6
+SUB-0584,2026-12-05,Derya Yılmaz,Basic,Sonuç bekliyor,,
+SUB-0585,2026-12-07,Murat Yıldız,Basic,Sonuç bekliyor,,
+SUB-0586,2026-12-03,İrem Aydın,Premium,Sonuç bekliyor,,
+SUB-0587,2026-12-03,Burak Aksoy,Standard,Sonuç bekliyor,,
+SUB-0588,2026-12-04,Elif Kaya,Premium,Geri döndü,true,3
+SUB-0589,2026-12-07,Ece Arslan,Basic,Geri döndü,false,6
+SUB-0590,2026-12-07,Defne Erdem,Premium,Geri döndü,true,4
+SUB-0591,2026-12-03,Kerem Öztürk,Basic,Dönmedi,false,0
+SUB-0592,2026-12-07,Ece Arslan,Standard,Dönmedi,false,0
+SUB-0593,2026-12-03,Mert Aydın,Standard,Dönmedi,false,0
+SUB-0594,2026-12-04,Eren Kılıç,Standard,Geri döndü,true,6
+SUB-0595,2026-12-03,Kaan Koç,Standard,Geri döndü,true,6
+SUB-0596,2026-12-03,Melis Karaca,Premium,Geri döndü,true,7
+SUB-0597,2026-12-06,Yusuf Bulut,Basic,Geri döndü,true,2
+SUB-0598,2026-12-05,Aslı Yılmaz,Standard,Dönmedi,false,0
+SUB-0599,2026-12-05,Murat Şahin,Basic,Sonuç bekliyor,,
+SUB-0600,2026-12-05,Seda Erdem,Standard,Geri döndü,false,2
+SUB-0601,2026-12-04,Emre Kılıç,Premium,Dönmedi,false,0
+SUB-0602,2026-12-06,Arda Kaya,Basic,Geri döndü,true,2
+SUB-0603,2026-12-06,Aslı Demir,Basic,Geri döndü,false,3
+SUB-0604,2026-12-07,Buse Kılıç,Basic,Dönmedi,false,0
+SUB-0605,2026-12-07,Tolga Çelik,Basic,Sonuç bekliyor,,
+SUB-0606,2026-12-04,Derya Polat,Basic,Sonuç bekliyor,,
+SUB-0607,2026-12-04,Derya Demir,Premium,Sonuç bekliyor,,
+SUB-0608,2026-12-07,Oğuz Kurt,Basic,Dönmedi,false,0
+SUB-0609,2026-12-06,Oğuz Tekin,Standard,Sonuç bekliyor,,
+SUB-0610,2026-12-04,Deniz Doğan,Basic,Geri döndü,true,4
+SUB-0611,2026-12-04,Eren Koç,Basic,Geri döndü,true,6
+SUB-0612,2026-12-06,Zeynep Bulut,Standard,Geri döndü,true,4
+SUB-0613,2026-12-07,İrem Erdem,Basic,Sonuç bekliyor,,
+SUB-0614,2026-12-03,Aslı Koç,Standard,Sonuç bekliyor,,
+SUB-0615,2026-12-06,Arda Öztürk,Standard,Sonuç bekliyor,,
+SUB-0616,2026-12-05,Zeynep Polat,Standard,Dönmedi,false,0
+SUB-0617,2026-12-03,Kerem Tekin,Standard,Geri döndü,false,3
+SUB-0618,2026-12-07,Seda Yılmaz,Standard,Dönmedi,false,0
+SUB-0619,2026-12-03,Ayşe Örnek,Basic,Geri döndü,true,6
+SUB-0620,2026-12-03,Kaan Arslan,Basic,Geri döndü,true,2
+SUB-0621,2026-12-05,Burak Koç,Standard,Geri döndü,false,5
+SUB-0622,2026-12-03,Buse Polat,Basic,Sonuç bekliyor,,
+SUB-0623,2026-12-03,Eren Çelik,Standard,Dönmedi,false,0
+SUB-0624,2026-12-03,Ayşe Çelik,Premium,Sonuç bekliyor,,
+SUB-0625,2026-12-05,Derya Aydın,Standard,Geri döndü,true,6
+SUB-0626,2026-12-03,Tolga Kaya,Standard,Sonuç bekliyor,,
+SUB-0627,2026-12-05,Aslı Koç,Premium,Dönmedi,false,0
+SUB-0628,2026-12-06,Elif Polat,Standard,Dönmedi,false,0
+SUB-0629,2026-12-06,Melis Polat,Basic,Sonuç bekliyor,,
+SUB-0630,2026-12-04,Defne Kurt,Basic,Geri döndü,false,2
+SUB-0631,2026-12-07,Kaan Şahin,Standard,Sonuç bekliyor,,
+SUB-0632,2026-12-03,Mert Yılmaz,Basic,Dönmedi,false,0
+SUB-0633,2026-12-05,Selin Çelik,Basic,Sonuç bekliyor,,
+SUB-0634,2026-12-06,Ece Demir,Standard,Dönmedi,false,0
+SUB-0635,2026-12-03,Elif Demir,Standard,Geri döndü,false,6
+SUB-0636,2026-12-03,Tolga Doğan,Basic,Geri döndü,false,4
+SUB-0637,2026-12-04,Kaan Doğan,Basic,Sonuç bekliyor,,
+SUB-0638,2026-12-06,Defne Öztürk,Standard,Sonuç bekliyor,,
+SUB-0639,2026-12-07,Aslı Yılmaz,Standard,Geri döndü,false,1
+SUB-0640,2026-12-03,Zeynep Yıldız,Standard,Dönmedi,false,0
+SUB-0641,2026-12-06,Buse Kaya,Basic,Sonuç bekliyor,,
+SUB-0642,2026-12-06,Murat Doğan,Standard,Dönmedi,false,0
+SUB-0643,2026-12-06,İrem Erdem,Standard,Geri döndü,true,5
+SUB-0644,2026-12-05,Serkan Bulut,Basic,Dönmedi,false,0
+SUB-0645,2026-12-04,Elif Öztürk,Standard,Geri döndü,true,5
+SUB-0646,2026-12-07,Murat Kılıç,Premium,Sonuç bekliyor,,
+SUB-0647,2026-12-05,Emre Örnek,Basic,Dönmedi,false,0
+SUB-0648,2026-12-04,Mert Yıldız,Standard,Geri döndü,false,4
+SUB-0649,2026-12-05,Melis Arslan,Basic,Sonuç bekliyor,,
+SUB-0650,2026-12-06,Eren Şahin,Basic,Geri döndü,false,7
+SUB-0651,2026-12-06,Ceren Karaca,Basic,Geri döndü,false,6
+SUB-0652,2026-12-03,Murat Erdem,Standard,Sonuç bekliyor,,
+SUB-0653,2026-12-03,Serkan Koç,Basic,Dönmedi,false,0
+SUB-0654,2026-12-07,Aslı Şahin,Basic,Sonuç bekliyor,,
+SUB-0655,2026-12-07,Barış Kılıç,Premium,Sonuç bekliyor,,
+SUB-0656,2026-12-06,Serkan Şahin,Standard,Dönmedi,false,0
+SUB-0657,2026-12-04,Ceren Çelik,Standard,Sonuç bekliyor,,
+SUB-0658,2026-12-03,Deniz Demir,Standard,Sonuç bekliyor,,
+SUB-0659,2026-12-04,Zeynep Şahin,Standard,Dönmedi,false,0
+SUB-0660,2026-12-03,Canan Aydın,Basic,Dönmedi,false,0
+SUB-0661,2026-12-07,Serkan Aydın,Basic,Sonuç bekliyor,,
+SUB-0662,2026-12-03,Eren Koç,Basic,Dönmedi,false,0
+SUB-0663,2026-12-05,Barış Örnek,Basic,Dönmedi,false,0
+SUB-0664,2026-12-04,Elif Tekin,Basic,Sonuç bekliyor,,
+SUB-0665,2026-12-05,Melis Yıldız,Standard,Geri döndü,false,4
+SUB-0666,2026-12-05,Burak Tekin,Standard,Dönmedi,false,0
+SUB-0667,2026-12-04,Onur Tekin,Basic,Dönmedi,false,0
+SUB-0668,2026-12-03,Aslı Öztürk,Standard,Dönmedi,false,0
+SUB-0669,2026-12-04,Serkan Aydın,Premium,Sonuç bekliyor,,
+SUB-0670,2026-12-05,İrem Öztürk,Basic,Geri döndü,true,1
+SUB-0671,2026-12-06,Buse Yıldız,Premium,Sonuç bekliyor,,
+SUB-0672,2026-12-05,Eren Çelik,Basic,Dönmedi,false,0
+SUB-0673,2026-12-07,Elif Kılıç,Premium,Geri döndü,false,1
+SUB-0674,2026-12-04,Ayşe Arslan,Basic,Geri döndü,true,4
+SUB-0675,2026-12-03,Kaan Şahin,Premium,Dönmedi,false,0
+SUB-0676,2026-12-04,Seda Demir,Premium,Dönmedi,false,0
+SUB-0677,2026-12-06,Ece Öztürk,Premium,Sonuç bekliyor,,
+SUB-0678,2026-12-07,Burak Karaca,Premium,Dönmedi,false,0
+SUB-0679,2026-12-07,Arda Tekin,Premium,Geri döndü,true,4
+SUB-0680,2026-12-07,Emre Bulut,Standard,Sonuç bekliyor,,
+SUB-0681,2026-12-06,Selin Aksoy,Basic,Geri döndü,true,3
+SUB-0682,2026-12-06,Selin Polat,Premium,Geri döndü,false,2
+SUB-0683,2026-12-06,Mert Karaca,Premium,Sonuç bekliyor,,
+SUB-0684,2026-12-06,Zeynep Demir,Basic,Dönmedi,false,0
+SUB-0685,2026-12-03,Yusuf Karaca,Basic,Geri döndü,false,6
+SUB-0686,2026-12-07,Kaan Öztürk,Basic,Dönmedi,false,0
+SUB-0687,2026-12-07,Seda Kaya,Basic,Sonuç bekliyor,,
+SUB-0688,2026-12-05,Deniz Yıldız,Basic,Geri döndü,true,1
+SUB-0689,2026-12-07,Elif Karaca,Basic,Sonuç bekliyor,,
+SUB-0690,2026-12-07,Murat Kurt,Standard,Sonuç bekliyor,,
+SUB-0691,2026-12-06,Deniz Tekin,Basic,Dönmedi,false,0
+SUB-0692,2026-12-06,Ece Öztürk,Premium,Dönmedi,false,0
+SUB-0693,2026-12-06,Kerem Yıldız,Basic,Sonuç bekliyor,,
+SUB-0694,2026-12-07,Tolga Yılmaz,Premium,Sonuç bekliyor,,
+SUB-0695,2026-12-07,Barış Koç,Premium,Geri döndü,false,3
+SUB-0696,2026-12-05,Oğuz Tekin,Premium,Dönmedi,false,0
+SUB-0697,2026-12-05,İrem Çelik,Premium,Geri döndü,true,2
+SUB-0698,2026-12-03,Kaan Şahin,Basic,Sonuç bekliyor,,
+SUB-0699,2026-12-04,Ceren Yıldız,Standard,Geri döndü,false,7
+SUB-0700,2026-12-06,Oğuz Kurt,Basic,Sonuç bekliyor,,
+SUB-0701,2026-12-07,Mert Doğan,Basic,Geri döndü,false,4
+SUB-0702,2026-12-04,Serkan Karaca,Basic,Dönmedi,false,0
+SUB-0703,2026-12-04,Serkan Erdem,Standard,Geri döndü,true,2
+SUB-0704,2026-12-05,Tolga Kılıç,Standard,Geri döndü,true,3
+SUB-0705,2026-12-07,Canan Bulut,Standard,Sonuç bekliyor,,
+SUB-0706,2026-12-06,Elif Tekin,Standard,Dönmedi,false,0
+SUB-0707,2026-12-05,Canan Kaya,Standard,Dönmedi,false,0
+SUB-0708,2026-12-06,Ceren Kaya,Standard,Geri döndü,false,6
+SUB-0709,2026-12-07,Oğuz Yılmaz,Basic,Dönmedi,false,0
+SUB-0710,2026-12-07,Onur Çelik,Standard,Geri döndü,false,4
+SUB-0711,2026-12-04,Oğuz Koç,Standard,Sonuç bekliyor,,
+SUB-0712,2026-12-04,Kerem Yıldız,Standard,Sonuç bekliyor,,
+SUB-0713,2026-12-05,Kaan Tekin,Standard,Sonuç bekliyor,,
+SUB-0714,2026-12-07,Eren Demir,Standard,Sonuç bekliyor,,
+SUB-0715,2026-12-07,Ayşe Demir,Standard,Geri döndü,true,6
+SUB-0716,2026-12-06,Defne Kaya,Premium,Geri döndü,false,3
+SUB-0717,2026-12-03,Melis Bulut,Premium,Dönmedi,false,0
+SUB-0718,2026-12-07,Ceren Tekin,Basic,Geri döndü,false,2
+SUB-0719,2026-12-05,Burak Öztürk,Standard,Dönmedi,false,0
+SUB-0720,2026-12-04,Aslı Kaya,Standard,Geri döndü,false,7
+SUB-0721,2026-12-05,Ayşe Kurt,Basic,Geri döndü,false,1
+SUB-0722,2026-12-05,Selin Kılıç,Standard,Geri döndü,true,2
+SUB-0723,2026-12-03,Derya Aksoy,Premium,Sonuç bekliyor,,
+SUB-0724,2026-12-03,Ayşe Kaya,Standard,Sonuç bekliyor,,
+SUB-0725,2026-12-04,Eren Kaya,Premium,Dönmedi,false,0
+SUB-0726,2026-12-03,Oğuz Tekin,Premium,Geri döndü,false,5
+SUB-0727,2026-12-03,Barış Demir,Premium,Dönmedi,false,0
+SUB-0728,2026-12-03,Murat Kurt,Standard,Geri döndü,false,6
+SUB-0729,2026-12-06,Barış Şahin,Standard,Dönmedi,false,0
+SUB-0730,2026-12-06,Oğuz Tekin,Basic,Geri döndü,false,2
+SUB-0731,2026-12-06,Arda Yılmaz,Basic,Dönmedi,false,0
+SUB-0732,2026-12-04,Ece Örnek,Basic,Sonuç bekliyor,,
+SUB-0733,2026-12-04,Ece Demir,Basic,Dönmedi,false,0
+SUB-0734,2026-12-07,Selin Koç,Basic,Sonuç bekliyor,,
+SUB-0735,2026-12-07,Elif Kılıç,Basic,Dönmedi,false,0
+SUB-0736,2026-12-04,Buse Kaya,Standard,Sonuç bekliyor,,
+SUB-0737,2026-12-05,Onur Çelik,Standard,Geri döndü,true,4
+SUB-0738,2026-12-06,Ayşe Doğan,Standard,Sonuç bekliyor,,
+SUB-0739,2026-12-04,Onur Bulut,Basic,Sonuç bekliyor,,
+SUB-0740,2026-12-04,Kaan Öztürk,Standard,Dönmedi,false,0
+SUB-0741,2026-12-07,Ceren Karaca,Basic,Geri döndü,false,5
+SUB-0742,2026-12-03,Zeynep Öztürk,Standard,Dönmedi,false,0
+SUB-0743,2026-12-03,Burak Şahin,Standard,Sonuç bekliyor,,
+SUB-0744,2026-12-07,Aslı Yılmaz,Standard,Dönmedi,false,0
+SUB-0745,2026-12-06,Serkan Erdem,Basic,Dönmedi,false,0
+SUB-0746,2026-12-06,Tolga Polat,Basic,Geri döndü,false,3
+SUB-0747,2026-12-05,Elif Aydın,Basic,Dönmedi,false,0
+SUB-0748,2026-12-06,Murat Koç,Basic,Sonuç bekliyor,,
+SUB-0749,2026-12-07,Tolga Örnek,Basic,Geri döndü,false,3
+SUB-0750,2026-12-04,Eren Bulut,Basic,Sonuç bekliyor,,
+SUB-0751,2026-12-04,Ece Aydın,Basic,Sonuç bekliyor,,
+SUB-0752,2026-12-07,Onur Aksoy,Standard,Dönmedi,false,0
+SUB-0753,2026-12-05,Gamze Yılmaz,Basic,Geri döndü,true,7
+SUB-0754,2026-12-05,Oğuz Bulut,Basic,Sonuç bekliyor,,
+SUB-0755,2026-12-07,Defne Aydın,Basic,Geri döndü,false,6
+SUB-0756,2026-12-03,Derya Tekin,Premium,Geri döndü,true,2
+SUB-0757,2026-12-05,Arda Kaya,Standard,Sonuç bekliyor,,
+SUB-0758,2026-12-05,Burak Demir,Basic,Sonuç bekliyor,,
+SUB-0759,2026-12-03,Buse Aydın,Standard,Geri döndü,true,3
+SUB-0760,2026-12-06,Derya Bulut,Standard,Geri döndü,true,1
+SUB-0761,2026-12-06,İrem Çelik,Basic,Sonuç bekliyor,,
+SUB-0762,2026-12-07,Derya Bulut,Standard,Dönmedi,false,0
+SUB-0763,2026-12-04,Seda Tekin,Basic,Dönmedi,false,0
+SUB-0764,2026-12-05,Barış Demir,Premium,Sonuç bekliyor,,
+SUB-0765,2026-12-06,Murat Polat,Basic,Geri döndü,true,7
+SUB-0766,2026-12-06,Selin Örnek,Basic,Sonuç bekliyor,,
+SUB-0767,2026-12-04,Derya Tekin,Premium,Sonuç bekliyor,,
+SUB-0768,2026-12-05,Zeynep Erdem,Standard,Geri döndü,false,4
+SUB-0769,2026-12-04,Ceren Yıldız,Premium,Sonuç bekliyor,,
+SUB-0770,2026-12-06,Kaan Erdem,Standard,Geri döndü,true,7
+SUB-0771,2026-12-05,Ece Kurt,Standard,Sonuç bekliyor,,
+SUB-0772,2026-12-06,Elif Erdem,Standard,Sonuç bekliyor,,
+SUB-0773,2026-12-06,Buse Kurt,Standard,Sonuç bekliyor,,
+SUB-0774,2026-12-07,Ayşe Aksoy,Standard,Geri döndü,true,4
+SUB-0775,2026-12-06,Gamze Yılmaz,Premium,Geri döndü,true,3
+SUB-0776,2026-12-06,Kaan Örnek,Basic,Geri döndü,true,5
+SUB-0777,2026-12-04,Selin Yılmaz,Premium,Dönmedi,false,0
+SUB-0778,2026-12-04,Kaan Kaya,Standard,Geri döndü,false,3
+SUB-0779,2026-12-07,Arda Arslan,Premium,Sonuç bekliyor,,
+SUB-0780,2026-12-03,Derya Karaca,Basic,Geri döndü,false,2
+SUB-0781,2026-12-07,Arda Arslan,Standard,Dönmedi,false,0
+SUB-0782,2026-12-07,Canan Çelik,Premium,Geri döndü,false,3
+SUB-0783,2026-12-04,Elif Örnek,Basic,Geri döndü,false,2
+SUB-0784,2026-12-07,Ayşe Öztürk,Premium,Geri döndü,true,4
+SUB-0785,2026-12-04,Defne Yılmaz,Basic,Dönmedi,false,0
+SUB-0786,2026-12-07,Mert Şahin,Standard,Geri döndü,true,5
+SUB-0787,2026-12-05,Defne Doğan,Basic,Geri döndü,false,1
+SUB-0788,2026-12-07,Seda Örnek,Basic,Sonuç bekliyor,,
+SUB-0789,2026-12-07,Yusuf Karaca,Basic,Sonuç bekliyor,,
+SUB-0790,2026-12-04,Aslı Kılıç,Standard,Geri döndü,false,5
+SUB-0791,2026-12-07,Burak Arslan,Basic,Sonuç bekliyor,,
+SUB-0792,2026-12-04,Derya Çelik,Basic,Sonuç bekliyor,,
+SUB-0793,2026-12-07,Seda Aksoy,Standard,Geri döndü,true,7
+SUB-0794,2026-12-03,Zeynep Polat,Basic,Dönmedi,false,0
+SUB-0795,2026-12-06,Burak Arslan,Premium,Geri döndü,true,1
+SUB-0796,2026-12-06,Yusuf Yıldız,Premium,Sonuç bekliyor,,
+SUB-0797,2026-12-05,Gamze Doğan,Premium,Dönmedi,false,0
+SUB-0798,2026-12-04,Ceren Yılmaz,Basic,Dönmedi,false,0
+SUB-0799,2026-12-06,Aslı Öztürk,Premium,Geri döndü,false,5
+SUB-0800,2026-12-07,Ceren Arslan,Standard,Dönmedi,false,0
+SUB-0801,2026-12-03,Kerem Tekin,Standard,Dönmedi,false,0
+SUB-0802,2026-12-07,Barış Şahin,Standard,Sonuç bekliyor,,
+SUB-0803,2026-12-03,Selin Kurt,Basic,Sonuç bekliyor,,
+SUB-0804,2026-12-05,Tolga Bulut,Premium,Sonuç bekliyor,,
+SUB-0805,2026-12-07,Onur Örnek,Standard,Geri döndü,true,7
+SUB-0806,2026-12-07,Onur Şahin,Basic,Sonuç bekliyor,,
+SUB-0807,2026-12-05,Eren Doğan,Basic,Dönmedi,false,0
+SUB-0808,2026-12-03,Buse Bulut,Basic,Dönmedi,false,0
+SUB-0809,2026-12-03,Yusuf Örnek,Premium,Dönmedi,false,0
+SUB-0810,2026-12-03,Canan Bulut,Premium,Dönmedi,false,0
+SUB-0811,2026-12-07,Kerem Arslan,Standard,Dönmedi,false,0
+SUB-0812,2026-12-03,Emre Çelik,Premium,Sonuç bekliyor,,
+SUB-0813,2026-12-03,Tolga Aksoy,Basic,Dönmedi,false,0
+SUB-0814,2026-12-05,Emre Arslan,Standard,Dönmedi,false,0
+SUB-0815,2026-12-05,Emre Örnek,Basic,Sonuç bekliyor,,
+SUB-0816,2026-12-05,Kaan Yılmaz,Premium,Dönmedi,false,0
+SUB-0817,2026-12-04,Defne Kılıç,Premium,Dönmedi,false,0
+SUB-0818,2026-12-04,Buse Polat,Standard,Geri döndü,false,4
+SUB-0819,2026-12-04,Defne Yılmaz,Standard,Dönmedi,false,0
+SUB-0820,2026-12-04,Barış Kurt,Basic,Geri döndü,false,3
+SUB-0821,2026-12-07,Gamze Karaca,Basic,Dönmedi,false,0
+SUB-0822,2026-12-07,Barış Karaca,Basic,Geri döndü,false,1
+SUB-0823,2026-12-03,Melis Çelik,Standard,Sonuç bekliyor,,
+SUB-0824,2026-12-03,Ayşe Doğan,Premium,Sonuç bekliyor,,
+SUB-0825,2026-12-07,Onur Koç,Standard,Geri döndü,false,6
+SUB-0826,2026-12-06,Emre Erdem,Basic,Geri döndü,false,7
+SUB-0827,2026-12-07,Ayşe Demir,Basic,Dönmedi,false,0
+SUB-0828,2026-12-07,Ece Bulut,Premium,Dönmedi,false,0
+SUB-0829,2026-12-04,Canan Kılıç,Standard,Geri döndü,true,3
+SUB-0830,2026-12-03,Ceren Doğan,Standard,Dönmedi,false,0
+SUB-0831,2026-12-04,Serkan Tekin,Basic,Sonuç bekliyor,,
+SUB-0832,2026-12-03,Eren Öztürk,Standard,Sonuç bekliyor,,
+SUB-0833,2026-12-07,Derya Tekin,Standard,Dönmedi,false,0
+SUB-0834,2026-12-07,Mert Demir,Premium,Geri döndü,false,4
+SUB-0835,2026-12-05,Murat Öztürk,Basic,Dönmedi,false,0
+SUB-0836,2026-12-07,Zeynep Tekin,Premium,Geri döndü,false,1
+SUB-0837,2026-12-05,Zeynep Koç,Basic,Dönmedi,false,0
+SUB-0838,2026-12-07,Kaan Arslan,Standard,Dönmedi,false,0
+SUB-0839,2026-12-06,Oğuz Örnek,Standard,Geri döndü,true,2
+SUB-0840,2026-12-06,Arda Doğan,Basic,Sonuç bekliyor,,
+SUB-0841,2026-12-04,İrem Çelik,Premium,Geri döndü,false,5
+SUB-0842,2026-12-07,Canan Tekin,Premium,Geri döndü,true,1
+SUB-0843,2026-12-05,Canan Polat,Basic,Dönmedi,false,0
+SUB-0844,2026-12-05,Onur Bulut,Basic,Geri döndü,false,7
+SUB-0845,2026-12-04,Serkan Arslan,Basic,Sonuç bekliyor,,
+SUB-0846,2026-12-06,Oğuz Arslan,Basic,Sonuç bekliyor,,
+SUB-0847,2026-12-06,Derya Doğan,Standard,Dönmedi,false,0
+SUB-0848,2026-12-03,Emre Tekin,Standard,Geri döndü,true,4
+SUB-0849,2026-12-03,Selin Örnek,Standard,Sonuç bekliyor,,
+SUB-0850,2026-12-03,Canan Öztürk,Basic,Geri döndü,false,6
+SUB-0851,2026-12-06,Murat Kurt,Premium,Geri döndü,true,6
+SUB-0852,2026-12-04,Barış Aydın,Premium,Geri döndü,true,5
+SUB-0853,2026-12-04,Gamze Erdem,Standard,Geri döndü,false,5
+SUB-0854,2026-12-04,Melis Kaya,Standard,Sonuç bekliyor,,
+SUB-0855,2026-12-05,Elif Aydın,Standard,Sonuç bekliyor,,
+SUB-0856,2026-12-04,Barış Kılıç,Premium,Dönmedi,false,0
+SUB-0857,2026-12-06,Derya Polat,Standard,Dönmedi,false,0
+SUB-0858,2026-12-07,Serkan Aksoy,Standard,Sonuç bekliyor,,
+SUB-0859,2026-12-03,Emre Karaca,Standard,Sonuç bekliyor,,
+SUB-0860,2026-12-03,Mert Demir,Standard,Sonuç bekliyor,,
+SUB-0861,2026-12-06,Derya Demir,Standard,Geri döndü,true,7
+SUB-0862,2026-12-04,Ece Koç,Standard,Geri döndü,true,1
+SUB-0863,2026-12-04,Ece Tekin,Basic,Sonuç bekliyor,,
+SUB-0864,2026-12-03,Yusuf Arslan,Basic,Sonuç bekliyor,,
+SUB-0865,2026-12-04,Buse Bulut,Basic,Geri döndü,true,3
+SUB-0866,2026-12-06,Ayşe Öztürk,Basic,Geri döndü,false,4
+SUB-0867,2026-12-04,Barış Demir,Premium,Sonuç bekliyor,,
+SUB-0868,2026-12-07,Seda Kılıç,Premium,Sonuç bekliyor,,
+SUB-0869,2026-12-05,Melis Koç,Standard,Sonuç bekliyor,,
+SUB-0870,2026-12-03,Onur Kılıç,Standard,Geri döndü,false,3
+SUB-0871,2026-12-03,Melis Çelik,Standard,Geri döndü,false,1
+SUB-0872,2026-12-04,Elif Örnek,Premium,Dönmedi,false,0
+SUB-0873,2026-12-04,Burak Bulut,Standard,Sonuç bekliyor,,
+SUB-0874,2026-12-03,Murat Erdem,Standard,Dönmedi,false,0
+SUB-0875,2026-12-05,Onur Kaya,Standard,Dönmedi,false,0
+SUB-0876,2026-12-06,İrem Aydın,Premium,Geri döndü,true,1
+SUB-0877,2026-12-07,Barış Arslan,Basic,Dönmedi,false,0
+SUB-0878,2026-12-07,Eren Örnek,Basic,Sonuç bekliyor,,
+SUB-0879,2026-12-07,Elif Bulut,Basic,Sonuç bekliyor,,
+SUB-0880,2026-12-06,Defne Tekin,Premium,Geri döndü,false,7
+SUB-0881,2026-12-05,Eren Demir,Standard,Geri döndü,false,6
+SUB-0882,2026-12-05,Selin Bulut,Premium,Dönmedi,false,0
+SUB-0883,2026-12-05,Burak Aksoy,Basic,Geri döndü,true,7
+SUB-0884,2026-12-06,Aslı Öztürk,Basic,Geri döndü,false,5
+SUB-0885,2026-12-07,Eren Aksoy,Basic,Sonuç bekliyor,,
+SUB-0886,2026-12-05,Melis Kaya,Basic,Geri döndü,false,2
+SUB-0887,2026-12-07,Seda Karaca,Basic,Dönmedi,false,0
+SUB-0888,2026-12-06,Onur Öztürk,Basic,Dönmedi,false,0
+SUB-0889,2026-12-04,Eren Kaya,Standard,Sonuç bekliyor,,
+SUB-0890,2026-12-04,Kerem Şahin,Standard,Sonuç bekliyor,,
+SUB-0891,2026-12-05,Ece Çelik,Basic,Geri döndü,true,1
+SUB-0892,2026-12-03,Burak Arslan,Basic,Geri döndü,false,4
+SUB-0893,2026-12-03,Derya Polat,Basic,Sonuç bekliyor,,
+SUB-0894,2026-12-07,Eren Polat,Standard,Sonuç bekliyor,,
+SUB-0895,2026-12-06,Kaan Tekin,Basic,Dönmedi,false,0
+SUB-0896,2026-12-06,Zeynep Şahin,Basic,Sonuç bekliyor,,
+SUB-0897,2026-12-06,İrem Çelik,Premium,Dönmedi,false,0
+SUB-0898,2026-12-04,Canan Kılıç,Standard,Sonuç bekliyor,,
+SUB-0899,2026-12-07,Kerem Kaya,Basic,Sonuç bekliyor,,
+SUB-0900,2026-12-07,Gamze Kurt,Basic,Sonuç bekliyor,,
+SUB-0901,2026-12-03,Yusuf Örnek,Standard,Geri döndü,true,1
+SUB-0902,2026-12-03,Oğuz Yıldız,Basic,Sonuç bekliyor,,
+SUB-0903,2026-12-05,Onur Aksoy,Standard,Sonuç bekliyor,,
+SUB-0904,2026-12-03,Elif Koç,Basic,Sonuç bekliyor,,
+SUB-0905,2026-12-07,Murat Polat,Basic,Sonuç bekliyor,,
+SUB-0906,2026-12-03,Onur Kılıç,Standard,Sonuç bekliyor,,
+SUB-0907,2026-12-06,Melis Şahin,Standard,Sonuç bekliyor,,
+SUB-0908,2026-12-03,Barış Öztürk,Premium,Dönmedi,false,0
+SUB-0909,2026-12-07,İrem Polat,Premium,Sonuç bekliyor,,
+SUB-0910,2026-12-06,Kaan Örnek,Standard,Sonuç bekliyor,,
+SUB-0911,2026-12-07,Arda Demir,Standard,Geri döndü,true,3
+SUB-0912,2026-12-06,Oğuz Şahin,Premium,Dönmedi,false,0
+SUB-0913,2026-12-03,Emre Demir,Premium,Sonuç bekliyor,,
+SUB-0914,2026-12-04,Ece Şahin,Standard,Sonuç bekliyor,,
+SUB-0915,2026-12-03,Onur Öztürk,Premium,Dönmedi,false,0
+SUB-0916,2026-12-04,Ece Koç,Premium,Sonuç bekliyor,,
+SUB-0917,2026-12-03,Kerem Koç,Basic,Dönmedi,false,0
+SUB-0918,2026-12-06,Arda Doğan,Basic,Geri döndü,true,6
+SUB-0919,2026-12-06,Oğuz Karaca,Standard,Sonuç bekliyor,,
+SUB-0920,2026-12-05,Ceren Koç,Standard,Dönmedi,false,0
+SUB-0921,2026-12-07,Ayşe Polat,Basic,Sonuç bekliyor,,
+SUB-0922,2026-12-05,Tolga Aksoy,Premium,Geri döndü,true,5
+SUB-0923,2026-12-06,Emre Kurt,Premium,Sonuç bekliyor,,
+SUB-0924,2026-12-07,Gamze Örnek,Standard,Dönmedi,false,0
+SUB-0925,2026-12-03,Melis Bulut,Basic,Geri döndü,false,2
+SUB-0926,2026-12-05,Mert Yılmaz,Premium,Geri döndü,true,5
+SUB-0927,2026-12-03,Ayşe Kurt,Basic,Dönmedi,false,0
+SUB-0928,2026-12-04,Arda Aydın,Standard,Sonuç bekliyor,,
+SUB-0929,2026-12-07,Yusuf Erdem,Standard,Sonuç bekliyor,,
+SUB-0930,2026-12-06,Serkan Polat,Standard,Sonuç bekliyor,,
+SUB-0931,2026-12-04,Buse Polat,Premium,Geri döndü,false,1
+SUB-0932,2026-12-06,Serkan Aydın,Basic,Dönmedi,false,0
+SUB-0933,2026-12-04,Mert Örnek,Premium,Dönmedi,false,0
+SUB-0934,2026-12-05,Gamze Kılıç,Premium,Sonuç bekliyor,,
+SUB-0935,2026-12-04,Mert Tekin,Premium,Geri döndü,false,2
+SUB-0936,2026-12-04,Buse Koç,Standard,Sonuç bekliyor,,
+SUB-0937,2026-12-07,Arda Şahin,Basic,Sonuç bekliyor,,
+SUB-0938,2026-12-07,Buse Demir,Basic,Dönmedi,false,0
+SUB-0939,2026-12-05,Seda Koç,Premium,Sonuç bekliyor,,
+SUB-0940,2026-12-07,Ceren Aksoy,Basic,Geri döndü,false,3
+SUB-0941,2026-12-05,Gamze Örnek,Standard,Geri döndü,true,6
+SUB-0942,2026-12-07,Defne Arslan,Basic,Sonuç bekliyor,,
+SUB-0943,2026-12-03,Selin Yıldız,Premium,Geri döndü,true,7
+SUB-0944,2026-12-06,Emre Erdem,Basic,Dönmedi,false,0
+SUB-0945,2026-12-06,Defne Örnek,Basic,Geri döndü,false,2
+SUB-0946,2026-12-07,Oğuz Arslan,Basic,Geri döndü,true,1
+SUB-0947,2026-12-04,Aslı Örnek,Standard,Dönmedi,false,0
+SUB-0948,2026-12-06,Oğuz Karaca,Standard,Sonuç bekliyor,,
+SUB-0949,2026-12-07,Ece Demir,Premium,Sonuç bekliyor,,
+SUB-0950,2026-12-06,Murat Demir,Premium,Geri döndü,false,4
+SUB-0951,2026-12-07,Seda Çelik,Basic,Sonuç bekliyor,,
+SUB-0952,2026-12-03,Aslı Koç,Standard,Geri döndü,false,7
+SUB-0953,2026-12-05,Onur Erdem,Basic,Sonuç bekliyor,,
+SUB-0954,2026-12-06,Zeynep Yıldız,Premium,Dönmedi,false,0
+SUB-0955,2026-12-04,Melis Tekin,Premium,Dönmedi,false,0
+SUB-0956,2026-12-05,Oğuz Aksoy,Premium,Sonuç bekliyor,,
+SUB-0957,2026-12-07,Deniz Şahin,Basic,Dönmedi,false,0
+SUB-0958,2026-12-03,Serkan Şahin,Basic,Dönmedi,false,0
+SUB-0959,2026-12-06,Ceren Çelik,Premium,Dönmedi,false,0
+SUB-0960,2026-12-03,Ayşe Yılmaz,Standard,Sonuç bekliyor,,
+SUB-0961,2026-12-06,Arda Örnek,Standard,Geri döndü,true,3
+SUB-0962,2026-12-03,Murat Örnek,Basic,Geri döndü,true,3
+SUB-0963,2026-12-03,Barış Aksoy,Basic,Sonuç bekliyor,,
+SUB-0964,2026-12-05,Murat Aydın,Basic,Dönmedi,false,0
+SUB-0965,2026-12-03,Tolga Karaca,Premium,Geri döndü,true,4
+SUB-0966,2026-12-06,Eren Yılmaz,Premium,Dönmedi,false,0
+SUB-0967,2026-12-06,Gamze Koç,Standard,Dönmedi,false,0
+SUB-0968,2026-12-05,Melis Koç,Basic,Sonuç bekliyor,,
+SUB-0969,2026-12-03,Derya Demir,Basic,Dönmedi,false,0
+SUB-0970,2026-12-07,Selin Demir,Premium,Dönmedi,false,0
+SUB-0971,2026-12-07,Derya Öztürk,Standard,Dönmedi,false,0
+SUB-0972,2026-12-03,Tolga Arslan,Basic,Sonuç bekliyor,,
+SUB-0973,2026-12-04,Eren Erdem,Basic,Dönmedi,false,0
+SUB-0974,2026-12-04,Aslı Bulut,Standard,Dönmedi,false,0
+SUB-0975,2026-12-07,Aslı Kaya,Basic,Sonuç bekliyor,,
+SUB-0976,2026-12-07,Ece Kılıç,Premium,Geri döndü,false,3
+SUB-0977,2026-12-04,Tolga Arslan,Standard,Sonuç bekliyor,,
+SUB-0978,2026-12-03,Deniz Aydın,Premium,Dönmedi,false,0
+SUB-0979,2026-12-03,Kerem Kurt,Basic,Geri döndü,false,5
+SUB-0980,2026-12-04,Serkan Aydın,Standard,Geri döndü,false,2
+SUB-0981,2026-12-05,Buse Arslan,Basic,Geri döndü,true,3
+SUB-0982,2026-12-07,Kerem Çelik,Basic,Geri döndü,false,4
+SUB-0983,2026-12-03,Murat Kaya,Standard,Dönmedi,false,0
+SUB-0984,2026-12-06,Barış Çelik,Basic,Geri döndü,true,2
+SUB-0985,2026-12-03,Barış Kılıç,Standard,Geri döndü,true,2
+SUB-0986,2026-12-04,Mert Kurt,Standard,Dönmedi,false,0
+SUB-0987,2026-12-05,Emre Arslan,Premium,Dönmedi,false,0
+SUB-0988,2026-12-06,Aslı Yıldız,Basic,Geri döndü,true,4
+SUB-0989,2026-12-05,Derya Yıldız,Standard,Dönmedi,false,0
+SUB-0990,2026-12-06,Kaan Çelik,Standard,Sonuç bekliyor,,
+SUB-0991,2026-12-07,Serkan Bulut,Premium,Dönmedi,false,0
+SUB-0992,2026-12-06,Tolga Arslan,Basic,Geri döndü,true,6
+SUB-0993,2026-12-05,Tolga Polat,Basic,Sonuç bekliyor,,
+SUB-0994,2026-12-07,Oğuz Koç,Basic,Sonuç bekliyor,,
+SUB-0995,2026-12-07,Onur Çelik,Standard,Sonuç bekliyor,,
+SUB-0996,2026-12-03,Barış Kılıç,Basic,Sonuç bekliyor,,
+SUB-0997,2026-12-04,Barış Çelik,Basic,Dönmedi,false,0
+SUB-0998,2026-12-04,Serkan Kurt,Standard,Dönmedi,false,0
+SUB-0999,2026-12-04,Serkan Aksoy,Basic,Dönmedi,false,0
+SUB-1000,2026-12-04,Kaan Tekin,Basic,Dönmedi,false,0

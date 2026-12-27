@@ -3,6 +3,11 @@ import FilterDropdown from "./FilterDropdown";
 import SubscriberDetailPanel from "./SubscriberDetailPanel";
 
 const PAGE_SIZE = 6;
+const EXTRA_FILTERS = [
+  { name: "decision", id: "Decision", label: "Karar", choices: [["", "Tümü"], ["approved", "Onaylandı"], ["rejected", "Reddedildi"], ["undecided", "Kararsız"]] },
+  { name: "category", id: "Category", label: "Mesaj sınıfı", choices: [["", "Tümü"], ...["Ödeme", "Teknik Sorun", "İptal Talebi", "Diğer"].map(x => [x, x])] },
+  { name: "cancellation_intent", id: "CancellationIntent", label: "İptal niyeti", choices: [["", "Tümü"], ["true", "Evet"], ["false", "Hayır"]] },
+].map(f => ({ ...f, options: f.choices.map(([, label]) => label) }));
 
 const REVIEW_OPTIONS = ["Tümü", "İncelenmedi", "İncelendi"];
 const RISK_OPTIONS = ["Tümü", "Yüksek Risk", "Orta Risk", "Düşük Risk"];
@@ -67,6 +72,7 @@ export default function SubscribersView({
   analysisId,
   canDecide,
   updateBudget,
+  onTourEvent,
 }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [reviewFilter, setReviewFilter] = useState("Tümü");
@@ -76,8 +82,9 @@ export default function SubscribersView({
   const [currentPage, setCurrentPage] = useState(1);
   const [openDropdown, setOpenDropdown] = useState(null);
   const [emptyTopOffset, setEmptyTopOffset] = useState(40);
-  const filtersGroupRef = useRef(null);
   const tableRef = useRef(null);
+  const layoutRef = useRef(null);
+  const [reservedHeight, setReservedHeight] = useState(0);
   const tableHeadRef = useRef(null);
   const tableBodyRef = useRef(null);
   const paginationRef = useRef(null);
@@ -89,8 +96,7 @@ export default function SubscribersView({
 
     function handleDocumentClick(event) {
       if (
-        filtersGroupRef.current &&
-        !filtersGroupRef.current.contains(event.target)
+        !event.target.closest(".filter-dropdown")
       ) {
         setOpenDropdown(null);
       }
@@ -140,8 +146,10 @@ export default function SubscribersView({
       "Son 30 gün": "last30",
     }[dateFilter],
   });
-  const token = q + "#" + revision;
-  const active = response?.token === token ? response : null;
+  // Keep the last successful rows visible when refreshing the same query.
+  // A change of analysis, filter, or page still requires a new result set.
+  const queryKey = JSON.stringify([analysisId, q]);
+  const active = response?.queryKey === queryKey ? response : null;
   useEffect(() => {
     const c = new AbortController();
     const timer = setTimeout(async () => {
@@ -160,27 +168,57 @@ export default function SubscribersView({
           return;
         }
         setResponse({
-          token,
+          queryKey,
           rows: result.items.map(subscriber),
           total: result.total,
         });
       } catch (e) {
-        if (!c.signal.aborted) setResponse({ token, error: e.message });
+        if (!c.signal.aborted) {
+          setResponse((previous) => ({
+            ...(previous?.queryKey === queryKey ? previous : {}),
+            queryKey,
+            error: e.message,
+          }));
+        }
       }
     }, 120);
     return () => {
       clearTimeout(timer);
       c.abort();
     };
-  }, [token, analysisId, q, currentPage]);
+  }, [queryKey, revision, analysisId, q, currentPage]);
   const total = active?.total ?? 0,
     pageCount = Math.max(1, Math.ceil(total / 6)),
     safePage = currentPage;
   const pageSubscribers = active?.rows ?? [],
     hasSubscribers = pageSubscribers.length > 0;
   const activeSelectedId = selectedId,
-    isDetailOpen = !!selectedId,
-    handleSelectRow = setSelectedId;
+    isDetailOpen = !!selectedId;
+
+  function handleSelectRow(id) {
+    if (id === selectedId) return;
+    const grid = layoutRef.current;
+    const scroller = grid?.closest("main");
+    // A shorter loading panel must not shrink the scrollable area below
+    // the current viewport, otherwise the browser clamps scrollTop.
+    const minHeight = scroller?.scrollTop > 0
+      ? Math.ceil(scroller.clientHeight -
+          (grid.getBoundingClientRect().top - scroller.getBoundingClientRect().top))
+      : 0;
+    setReservedHeight(Math.max(0, minHeight));
+    setSelectedId(id);
+  }
+
+  // Release the temporary extra space after the user returns to the top.
+  useEffect(() => {
+    if (!reservedHeight || !selectedId) return;
+    const scroller = layoutRef.current?.closest("main");
+    function releaseAtTop() {
+      if (scroller.scrollTop <= 1) setReservedHeight(0);
+    }
+    scroller?.addEventListener("scroll", releaseAtTop, { passive: true });
+    return () => scroller?.removeEventListener("scroll", releaseAtTop);
+  }, [reservedHeight, selectedId]);
   const viewportHeight = 445;
   useEffect(() => {
     if (shouldFocusCurrentPageRef.current) {
@@ -245,7 +283,6 @@ export default function SubscribersView({
         </div>
 
         <div
-          ref={filtersGroupRef}
           className="flex flex-wrap items-center gap-2.5 overflow-visible"
         >
           <FilterDropdown
@@ -318,55 +355,43 @@ export default function SubscribersView({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {Object.entries({
-          decision: [
-            "Karar",
-            ["approved", "Onaylandı"],
-            ["rejected", "Reddedildi"],
-            ["undecided", "Kararsız"],
-          ],
-          category: [
-            "Mesaj sınıfı",
-            ...["Ödeme", "Teknik Sorun", "İptal Talebi", "Diğer"].map((x) => [
-              x,
-              x,
-            ]),
-          ],
-          cancellation_intent: [
-            "İptal niyeti",
-            ["true", "Evet"],
-            ["false", "Hayır"],
-          ],
-        }).map(([name, [label, ...opts]]) => (
-          <select
-            className="field text-xs"
-            aria-label={label}
+      <div className="flex flex-wrap items-center gap-2.5 relative z-10">
+        {EXTRA_FILTERS.map(({ name, id, label, choices, options }) => (
+          <FilterDropdown
             key={name}
-            value={extra[name] || ""}
-            onChange={(e) => {
+            idPrefix={id}
+            prefix={label}
+            value={choices.find(([v]) => v === (extra[name] || ""))?.[1] || "Tümü"}
+            options={options}
+            wide
+            isOpen={openDropdown === id}
+            onToggle={() => setOpenDropdown(prev => prev === id ? null : id)}
+            onClose={() => setOpenDropdown(null)}
+            onSelect={(val) => {
               setSelectedId(null);
               setCurrentPage(1);
-              setExtra({ ...extra, [name]: e.target.value });
+              setExtra(prev => ({ ...prev, [name]: choices.find(([, l]) => l === val)[0] }));
             }}
-          >
-            <option value="">{label} · Tümü</option>
-            {opts.map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
+          />
         ))}
         {active?.error && (
-          <button className="secondary" onClick={() => refresh((x) => x + 1)}>
-            Tekrar dene
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {hasSubscribers && (
+              <span role="alert">Liste güncellenemedi. Son alınan sonuçlar gösteriliyor.</span>
+            )}
+            <button className="secondary" onClick={() => refresh((x) => x + 1)}>
+              Tekrar dene
+            </button>
+          </div>
         )}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div
+        ref={layoutRef}
+        className="subscriber-layout grid grid-cols-1 gap-5 items-start content-start"
+        style={selectedId && reservedHeight ? { minHeight: reservedHeight } : undefined}
+      >
         <section
-          className="lg:col-span-8 bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col"
+          className="min-w-0 bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col"
           data-purpose="subscribers-table-card"
         >
           <div className="relative">
@@ -588,6 +613,8 @@ export default function SubscribersView({
           <SubscriberDetailPanel
             key={selectedId}
             id={selectedId}
+            onTourEvent={onTourEvent}
+            summary={pageSubscribers.find((subscriber) => subscriber.id === selectedId)}
             analysisId={analysisId}
             canDecide={canDecide}
             onClose={() => setSelectedId(null)}
@@ -597,8 +624,12 @@ export default function SubscribersView({
             }}
           />
         ) : (
-          <aside className="box lg:col-span-4 text-slate-500">
-            Ayrıntıları görmek için listeden bir abone seçin.
+          <aside className="box detail-empty text-slate-500">
+            <div className="detail-empty-icon" aria-hidden="true">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2" strokeLinecap="round"/></svg>
+            </div>
+            <h2 className="font-semibold text-slate-800 mt-3">Abone ayrıntıları</h2>
+            <p className="mt-1 text-sm">Ayrıntıları görmek için listeden bir abone seçin.</p>
           </aside>
         )}
       </div>

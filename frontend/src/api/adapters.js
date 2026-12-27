@@ -79,6 +79,14 @@ export function detail(x) {
       x.decision === null,
   };
 }
+// The optimizer appends resource constraints in a final parenthesized sentence.
+export function splitRecommendationRationale(value) {
+  const text = typeof value === "string" ? value.trim() : "";
+  const match = text.match(/\s+\(((?:Bütçe(?: ve destek kapasitesi)?|Destek kapasitesi) kısıtı nedeniyle [\s\S]+)\)$/u);
+  return match
+    ? { reason: text.slice(0, match.index).trim(), constraint: match[1] }
+    : { reason: text, constraint: null };
+}
 export function reviewPath(row, visibleResultId) {
   return row && row.id === visibleResultId && !row.reviewed
     ? "/api/results/" + row.id + "/review"

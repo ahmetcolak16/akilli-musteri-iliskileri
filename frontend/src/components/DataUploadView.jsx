@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { uploadCsvFile, validateCsvFile } from "../api/importsClient";
+import { uploadCsvFile, validateCsvFile, isAlreadyImported } from "../api/importsClient";
 
 const sizeFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
 const sizeUnits = ["bayt", "KB", "MB", "GB", "TB", "PB"];
@@ -14,7 +14,7 @@ function formatSize(bytes) {
   return `${sizeFormat.format(value)} ${sizeUnits[unit]}`;
 }
 
-export default function DataUploadView({ onImported }) {
+export default function DataUploadView({ onImported, onTourEvent }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -61,6 +61,7 @@ export default function DataUploadView({ onImported }) {
 
     setSelectedFile(file);
     setUploadResponse(null);
+    onTourEvent?.("csv-selected");
     announce(`Dosya seçildi. ${file.name}, ${formatSize(file.size)}.`, {
       visible: false,
       tone: "info",
@@ -130,7 +131,14 @@ export default function DataUploadView({ onImported }) {
     try {
       const response = await uploadCsvFile(selectedFile);
       setUploadResponse(response);
-      if (response.ok) onImported(response.body.analysis_id);
+      if (response.ok && response.body.analysis_id) {
+        onImported(response.body.analysis_id);
+        onTourEvent?.("csv-imported");
+      } else if (response.ok && isAlreadyImported(response.body)) {
+        onTourEvent?.("csv-already-imported");
+      } else {
+        onTourEvent?.("csv-import-incomplete");
+      }
 
       if (!response.ok) {
         announce(
@@ -140,7 +148,12 @@ export default function DataUploadView({ onImported }) {
       } else {
         const { imported_count: importedCount, rejected_count: rejectedCount } =
           response.body;
-        if (importedCount === 0) {
+        if (isAlreadyImported(response.body)) {
+          announce("Kayıtlar zaten sistemde mevcut. Yeni analiz başlatılmadı.", {
+            visible: false,
+            tone: "info",
+          });
+        } else if (importedCount === 0) {
           announce(
             "0 abone kaydedildi. Dosyada içe aktarılabilecek geçerli kayıt bulunamadı.",
             { visible: false, tone: "error" },
@@ -158,6 +171,7 @@ export default function DataUploadView({ onImported }) {
         }
       }
     } catch (error) {
+      onTourEvent?.("csv-import-incomplete");
       announce(error.message || "Dosya yükleme sırasında bir hata oluştu.", {
         visible: true,
         tone: "error",
@@ -331,10 +345,13 @@ function UploadResultPanel({ response }) {
   const rejectedCount = body.rejected_count ?? 0;
   const rowErrors = Array.isArray(body.errors) ? body.errors : [];
 
+  const isDuplicateOnly = isAlreadyImported(body);
   const isZeroValid = importedCount === 0;
   const isPartial = importedCount > 0 && rejectedCount > 0;
 
-  const summaryToneClass = isZeroValid
+  const summaryToneClass = isDuplicateOnly
+    ? "border-blue-200 bg-blue-50 text-blue-800"
+    : isZeroValid
     ? "border-rose-200 bg-rose-50 text-rose-900"
     : isPartial
       ? "border-amber-200 bg-amber-50 text-amber-900"
@@ -343,7 +360,10 @@ function UploadResultPanel({ response }) {
   let summaryHeading = `${importedCount} abone kaydedildi.`;
   let summaryDetail = "Tüm veri satırları doğrulamadan geçti.";
 
-  if (isPartial) {
+  if (isDuplicateOnly) {
+    summaryHeading = `${rejectedCount} kayıt zaten sistemde mevcut.`;
+    summaryDetail = "Önceki kayıtlar korundu. Yeni abone kaydedilmedi ve yeni analiz başlatılmadı.";
+  } else if (isPartial) {
     summaryHeading = `${importedCount} abone kaydedildi, ${rejectedCount} satır aktarılmadı.`;
     summaryDetail =
       "Doğrulamadan geçen kayıtlar kaydedildi. Hatalı satırlar aşağıda listelenmiştir.";
@@ -399,7 +419,7 @@ function UploadResultPanel({ response }) {
         <p className="font-semibold text-slate-900">Analiz durumu</p>
         {isZeroValid ? (
           <p className="mt-1 text-slate-600">
-            Geçerli kayıt bulunmadığı için analiz başlatılmadı.
+            {isDuplicateOnly ? "Kayıtlar zaten mevcut olduğu için yeni analiz başlatılmadı." : "Geçerli kayıt bulunmadığı için analiz başlatılmadı."}
           </p>
         ) : (
           <p className="mt-1 text-slate-600">

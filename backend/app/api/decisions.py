@@ -67,7 +67,7 @@ def decide(
     decisions: DecisionStore = Depends(get_decision_store),
     user: UserAccount = Depends(current_user),
 ) -> DecisionOut:
-    """Onay ayrılan kaynağı harcar ve "Sonuç bekliyor" takibi açar; ret kaynağı serbest bırakır."""
+    """Onay ayrılan kaynağı harcar ve varsa tanımlı senaryo sonucuyla takip açar; ret kaynağı serbest bırakır."""
     try:
         return DecisionOut(**decisions.decide(recommendation_id, user.user_id, body.decision))
     except DecisionRefused as refused:

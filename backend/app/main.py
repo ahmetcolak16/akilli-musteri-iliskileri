@@ -40,6 +40,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         else:
             if interrupted:
                 logger.warning("Yarıda kalan %d analiz başarısız olarak işaretlendi.", interrupted)
+        if repository.decisions is not None:
+            try:
+                updated = repository.decisions.apply_demo_outcomes()
+                if updated:
+                    logger.info("%d örnek müdahale takip kaydına sentetik senaryo yüklendi.", updated)
+            except (RepositoryError, OSError, ValueError):
+                logger.exception("Demo takipleri güncellenemedi.")
         get_analyzer()  # model ilk yüklemeyi beklemeden hazırlanır
         if settings.analyzer == "fake":
             logger.warning("ANALYZER=fake: analiz sonuçları örnektir, gerçek model çıktısı değildir.")

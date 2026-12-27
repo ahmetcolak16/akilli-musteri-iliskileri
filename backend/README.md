@@ -111,7 +111,7 @@ cd backend
 4. `GET /api/analyses/{analysis_id}/subscribers` → 9 abone; birinin `analysis_result_id` değeri alınır.
 5. `GET /api/results/{analysis_result_id}` → ayrıntı ve öneri. `PUT .../review` → "incelendi".
 6. `has_recommendation: true` ise `POST /api/recommendations/{recommendation_id}/decision` → 201.
-7. `GET /api/analyses/{analysis_id}/outcomes` → onaylanan kayıt "Sonuç bekliyor" durumundadır.
+7. `GET /api/analyses/{analysis_id}/outcomes` → onaylanan kayıt tanımlı sentetik senaryo sonucunu; eşleşme yoksa "Sonuç bekliyor" durumunu gösterir.
 
 Aynı CSV aynı veritabanına ikinci kez yüklenirse 0 kabul döner ve analiz başlamaz.
 
@@ -384,7 +384,7 @@ HTTP 201  {"decision_id": "90", "recommendation_id": "82", "decision": "approved
 
 | Karar | Ayrılan bütçe ve destek hakkı | Takip |
 |---|---|---|
-| Onay | Harcanır (`consumed`) | "Sonuç bekliyor" kaydı açılır, bitiş tarihi boştur |
+| Onay | Harcanır (`consumed`) | Tanımlı demo sonucu veya "Sonuç bekliyor" kaydı açılır, bitiş tarihi boştur |
 | Ret | Serbest kalır (`released`) | Açılmaz, yeni teklif de üretilmez |
 
 Kaynak gerektirmeyen kullanım rehberinde `resource_status` iki kararda da `none` kalır.
@@ -410,7 +410,7 @@ bitmemiş analizde liste boştur.
 - `summary` (`returned_count`, `not_returned_count`, `pending_count`) bütün onaylı takipleri sayar; filtre ve sayfa
   değiştirmez. `total` ise filtreye uyanların sayısıdır.
 - Takip süresi ekipçe kararlaşmadığı için `followup_ends_at` boştur. Sonucu değiştiren bir işlem sözleşmede yoktur;
-  API sonuç üretmez, kayıtlar "Sonuç bekliyor" kalır.
+  API yalnızca önceden tanımlı örnek senaryoları uygular; eşleşmeyen kayıtlar "Sonuç bekliyor" kalır. Küçük örnek JSON ve 1000 abonelik sabit CSV kullanılır, gerçek müdahale başarısı ölçülmez. Eski boş takipler sunucu açılışında doldurulur; kararlar ve bütçe değişmez.
 - `is_simulated_scenario: true` olan kayıtta ekran sentetik senaryo etiketi göstermelidir.
 
 ## Kullanıcılar ve ayarlar: /api/users, /api/settings
