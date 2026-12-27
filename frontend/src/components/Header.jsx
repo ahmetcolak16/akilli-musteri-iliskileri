@@ -44,6 +44,7 @@ export default function Header({
   currentRole,
   user,
   logout,
+  onHelp,
 }) {
   const [isDark, setIsDark] = useState(
     () => document.documentElement.dataset.theme === "dark",
@@ -128,6 +129,19 @@ export default function Header({
       </div>
 
       <div className="flex shrink-0 items-center gap-3 sm:gap-5">
+        <button
+          id="helpToggle"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-slate-500 hover:bg-slate-50 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
+          type="button"
+          aria-label="Uygulama rehberi"
+          title="Uygulama rehberi"
+          onClick={onHelp}
+        >
+          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.1 9a3 3 0 0 1 5.9.5c0 2-3 2.3-3 4.2M12 17h.01" />
+          </svg>
+        </button>
         <button
           id="themeToggle"
           className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-slate-500 hover:bg-slate-50 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"

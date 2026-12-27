@@ -190,6 +190,10 @@ class DecisionRefused(Exception):
 
 
 class DecisionStore(Protocol):
+    def apply_demo_outcomes(self) -> int:
+        """Önceden tanımlı, boş demo takiplerini tamamlar."""
+        ...
+
     def decide(self, recommendation_id: str, user_id: int, decision: str) -> dict[str, Any]:
         """Kararı ve onayda takibi birlikte yazar. Öneri uygun değilse `DecisionRefused`."""
         ...

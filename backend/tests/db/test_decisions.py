@@ -263,3 +263,45 @@ def test_deciding_while_a_new_analysis_replaces_the_offers(
     approved = outcomes.count(201)
     assert resources(pg_client, first)["consumed"] == (pytest.approx(89.85 * approved), approved)
     assert resources(pg_client, first)["reserved"] == (0, 0)
+
+
+@pytest.mark.parametrize("status,flag,logins", [
+    ("Geri döndü", True, 3), ("Dönmedi", False, 0), ("Sonuç bekliyor", None, None),
+])
+def test_approved_predefined_demo_outcome(pg_client, rows, uid, monkeypatch, status, flag, logins):
+    from app.services.demo_outcomes import DemoOutcome
+
+    monkeypatch.setattr(postgres_decisions, "find_demo_outcome",
+                        lambda row: DemoOutcome(status, flag, logins, "Demo test"))
+    analysis_id, _, recommendation_id = offer(pg_client, uid, VIP)
+    response = decide(pg_client, recommendation_id)
+    assert response.status_code == 201
+    assert response.json()["outcome_status"] == status
+    assert resources(pg_client, analysis_id) == CONSUMED
+    _, [outcome] = stored(rows, recommendation_id)
+    assert outcome["outcome_status"] == status
+    assert outcome["resubscribed_in_followup"] == flag
+    assert outcome["followup_window_logins"] == logins
+    assert (outcome["resolved_at"] is None) == (status == "Sonuç bekliyor")
+    assert outcome["followup_ends_at"] is None
+    result = pg_client.get(f"/api/analyses/{analysis_id}/outcomes")
+    assert result.status_code == 200
+    assert result.json()["items"][0]["outcome_status"] == status
+
+
+def test_existing_demo_followup_backfills_once(pg_client, pg_repo, rows, uid, monkeypatch):
+    from app.services.demo_outcomes import DemoOutcome
+
+    analysis_id, _, recommendation_id = offer(pg_client, uid, VIP)
+    assert decide(pg_client, recommendation_id).json()["outcome_status"] == "Sonuç bekliyor"
+    _, [before] = stored(rows, recommendation_id)
+    monkeypatch.setattr(postgres_decisions, "find_demo_outcome", lambda row:
+        DemoOutcome("Geri döndü", False, 2, "Demo test") if row["subscriber_id"].startswith(uid) else None)
+    assert pg_repo.decisions.apply_demo_outcomes() == 1
+    _, [after] = stored(rows, recommendation_id)
+    assert after["outcome_status"] == "Geri döndü"
+    assert after["followup_started_at"] == before["followup_started_at"]
+    assert after["resolved_at"] >= before["followup_started_at"]
+    assert resources(pg_client, analysis_id) == CONSUMED
+    assert pg_repo.decisions.apply_demo_outcomes() == 0
+    assert stored(rows, recommendation_id)[1][0] == after

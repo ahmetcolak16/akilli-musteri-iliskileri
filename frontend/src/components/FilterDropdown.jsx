@@ -9,6 +9,7 @@ export default function FilterDropdown({
   onToggle,
   onClose,
   onSelect,
+  wide = false,
 }) {
   const containerRef = useRef(null);
   const triggerRef = useRef(null);
@@ -64,15 +65,16 @@ export default function FilterDropdown({
   return (
     <div
       ref={containerRef}
-      className="relative inline-flex filter-dropdown items-center text-xs"
+      className={`relative inline-flex filter-dropdown items-center text-xs${wide ? " filter-dropdown-wide" : ""}`}
       id={`dropdown${idPrefix}Container`}
     >
       <button
         ref={triggerRef}
         aria-expanded={isOpen ? "true" : "false"}
         aria-haspopup="listbox"
+        aria-label={`${prefix}: ${value}`}
         aria-controls={`menu${idPrefix}`}
-        className="bg-white border border-slate-200 text-slate-700 font-normal py-1.5 pl-3 pr-2.5 rounded-md hover:bg-slate-50 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer flex items-center gap-2 shadow-sm transition-colors"
+        className="bg-white border border-slate-200 text-slate-700 font-normal py-1.5 pl-3 pr-2.5 rounded-md hover:bg-slate-50 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer flex items-center justify-between gap-3 shadow-sm transition-colors"
         id={`btnDropdown${idPrefix}`}
         type="button"
         onClick={(event) => {

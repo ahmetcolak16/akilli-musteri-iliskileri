@@ -3,12 +3,11 @@ export default function OutcomePreviewView({
   total,
   labels,
   colors,
-  simulated,
 }) {
   const resolved = counts[0] + counts[1];
   return (
-    <div className="grid lg:grid-cols-3 gap-5">
-      <section className="box lg:col-span-2 space-y-6">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <section className="box min-w-0 lg:col-span-2 space-y-6">
         <h2 className="text-lg font-semibold">
           Onaylanan müdahalelerin dağılımı
         </h2>
@@ -28,9 +27,8 @@ export default function OutcomePreviewView({
             </div>
           </div>
         ))}
-        {simulated && <b>Sentetik senaryo</b>}
       </section>
-      <aside className="box space-y-4">
+      <aside className="box min-w-0 space-y-4">
         <h3>Kesinleşen sonuçlarda dönüş oranı</h3>
         <strong className="text-4xl block">
           {resolved

@@ -58,3 +58,18 @@ export async function uploadCsvFile(file) {
     return { ok: false, body: e.data, status: e.status };
   }
 }
+
+// The API returns row-level messages rather than a duplicate error code.
+export function isAlreadyImported(body) {
+  const errors = body?.errors;
+  return body?.imported_count === 0 &&
+    body.rejected_count > 0 &&
+    Array.isArray(errors) &&
+    new Set(errors.map(({ row }) => row)).size === body.rejected_count &&
+    errors.every(({ message }) =>
+      typeof message === "string" &&
+      message.startsWith("Yinelenen kayıt:") &&
+      message.includes("tarihli kaydı sistemde zaten var. Önceki kayıt korundu.") &&
+      !message.includes(" · ")
+    );
+}

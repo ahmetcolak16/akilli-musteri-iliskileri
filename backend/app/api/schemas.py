@@ -188,7 +188,7 @@ class DecisionOut(ContractModel):
     decision: Literal["approved", "rejected"]
     decided_at: datetime
     resource_status: Literal["none", "consumed", "released"]
-    outcome_status: Literal["Sonuç bekliyor"] | None = Field(description="Rette null; takip açılmaz.")
+    outcome_status: Literal["Sonuç bekliyor", "Geri döndü", "Dönmedi"] | None = Field(description="Rette null; takip açılmaz.")
 
 
 OutcomeStatus = Literal["Sonuç bekliyor", "Geri döndü", "Dönmedi"]

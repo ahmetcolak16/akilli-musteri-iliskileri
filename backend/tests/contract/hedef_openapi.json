@@ -4938,7 +4938,7 @@
               },
               "outcome_status": {
                 "enum": [
-                  "Sonuç bekliyor"
+                  "Sonuç bekliyor", "Geri döndü", "Dönmedi"
                 ]
               }
             },

@@ -6,7 +6,7 @@ const labels = ["Geri döndü", "Dönmedi", "Sonuç bekliyor"];
 const colors = ["#059669", "#dc2626", "#d97706"];
 const date = (x) =>
   x ? new Date(x).toLocaleDateString("tr-TR") : "Belirlenmedi";
-export default function InterventionsView({ analysisId, preview }) {
+export default function InterventionsView({ analysisId, preview, onTourEvent }) {
   const [page, setPage] = useState(1),
     [filter, setFilter] = useState(""),
     [data, setData] = useState(),
@@ -89,18 +89,20 @@ export default function InterventionsView({ analysisId, preview }) {
               </div>
             ))}
           </div>
+          {data.items.some((x) => x.is_simulated_scenario) && (
+            <p className="text-sm text-slate-500">Sonuçlar önceden tanımlı sentetik senaryolardır; gerçek müşteri davranışını veya müdahale başarısını ölçmez.</p>
+          )}
           {preview ? (
             <OutcomePreviewView
               counts={counts}
               total={total}
               labels={labels}
               colors={colors}
-              simulated={data.items.some((x) => x.is_simulated_scenario)}
             />
           ) : (
             <div className="grid lg:grid-cols-4 gap-4 items-start">
               <div className="lg:col-span-3 space-y-3">
-                <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
                   {data.items.map((x) => (
                     <article key={x.outcome_id} className="box space-y-3">
                       <div>
@@ -120,21 +122,23 @@ export default function InterventionsView({ analysisId, preview }) {
                       {x.is_simulated_scenario && (
                         <b className="text-xs">Sentetik senaryo</b>
                       )}
-                      <details>
-                        <summary className="cursor-pointer">
-                          Takip ayrıntıları
+                      <details className="followup-details" onToggle={(event) => {
+                        if (event.currentTarget.open) onTourEvent?.("followup-opened");
+                      }}>
+                        <summary className="followup-summary bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-50">
+                          <span className="flex items-center gap-2">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" strokeLinecap="round"/></svg>
+                            Takip ayrıntıları
+                          </span>
+                          <svg className="followup-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round"/></svg>
                         </summary>
-                        <p>Başlangıç {date(x.followup_started_at)}</p>
-                        <p>Bitiş {date(x.followup_ends_at)}</p>
-                        <p>Giriş sayısı {x.followup_window_logins ?? "—"}</p>
-                        <p>
-                          Yeniden abone oldu mu?{" "}
-                          {x.resubscribed_in_followup == null
-                            ? "—"
-                            : x.resubscribed_in_followup
-                              ? "Evet"
-                              : "Hayır"}
-                        </p>
+                        <dl className="followup-data">
+                          <div><dt>Başlangıç</dt><dd>{date(x.followup_started_at)}</dd></div>
+                          <div><dt>Bitiş</dt><dd>{date(x.followup_ends_at)}</dd></div>
+                          {x.resolved_at && <div><dt>Sonuç kayıt tarihi</dt><dd>{date(x.resolved_at)}</dd></div>}
+                          <div><dt>Giriş sayısı</dt><dd>{x.followup_window_logins ?? "—"}</dd></div>
+                          <div><dt>Yeniden abone oldu mu?</dt><dd>{x.resubscribed_in_followup == null ? "—" : x.resubscribed_in_followup ? "Evet" : "Hayır"}</dd></div>
+                        </dl>
                       </details>
                     </article>
                   ))}
